@@ -819,4 +819,131 @@
         return;
       }
 
-      allCountEl.textContent = String(
+      allCountEl.textContent = String(posts.length);
+
+      const mine = posts.filter((p) => p.author_username === currentUser);
+      mineCountEl.textContent = String(mine.length);
+      myPostsEl.innerHTML = "";
+      if (!mine.length) {
+        myPostsEl.innerHTML = `<div class="empty-state">Zatím nemáš žádné zveřejněné vzkazy.</div>`;
+      } else {
+        mine.forEach((p) => myPostsEl.appendChild(renderPostCard(p, true)));
+      }
+
+      const cityQuery = normalizeText(cityFilterInput.value);
+      const filteredPosts = cityQuery
+        ? posts.filter((p) => normalizeText(p.city).includes(cityQuery))
+        : posts;
+
+      allPostsEl.innerHTML = "";
+      if (!filteredPosts.length) {
+        allPostsEl.innerHTML = cityQuery
+          ? `<div class="empty-state">Pro město „${escapeHtml(cityFilterInput.value.trim())}“ nejsou žádné aktivní vzkazy.</div>`
+          : `<div class="empty-state">Zatím nejsou zveřejněny žádné vzkazy.</div>`;
+      } else {
+        filteredPosts.forEach((p) => allPostsEl.appendChild(renderPostCard(p, currentIsAdmin)));
+      }
+    }
+
+    async function loadPosts() {
+      if (!currentUser) {
+        updateAuthUI();
+        return;
+      }
+      try {
+        const data = await apiFetch("/posts");
+        cachedPosts = data.posts || [];
+        renderPostsLists(cachedPosts);
+      } catch (err) {
+        allPostsEl.innerHTML = `<p class="status-err">${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function loadUsersList() {
+      if (!currentUser) return;
+      try {
+        const data = await apiFetch("/users");
+        const users = data.users || [];
+        knownUsersList.innerHTML = users.map((u) => `<option value="${escapeHtml(u)}"></option>`).join("");
+      } catch {
+        // ignorovat, pokud endpoint /users není dostupný
+      }
+    }
+
+    async function loadDirectMessages() {
+      if (!currentUser) return;
+      const recipient = dmRecipientInput.value.trim().toLowerCase();
+      if (!recipient) {
+        dmThread.innerHTML = `<div class="muted">Zadej uživatelské jméno příjemce pro načtení soukromé konverzace.</div>`;
+        return;
+      }
+      try {
+        const data = await apiFetch(`/dm/${encodeURIComponent(recipient)}`);
+        const messages = data.messages || [];
+        if (!messages.length) {
+          dmThread.innerHTML = `<div class="muted">Zatím žádné soukromé zprávy s uživatelem <strong>${escapeHtml(recipient)}</strong>.</div>`;
+          return;
+        }
+        dmThread.innerHTML = messages.map((m) => {
+          const isMe = m.sender_username === currentUser;
+          return `<div class="dm-msg ${isMe ? "dm-me" : "dm-other"}">
+            <div class="dm-meta">${escapeHtml(m.sender_username)}</div>
+            <div>${escapeHtml(m.text)}</div>
+          </div>`;
+        }).join("");
+        dmThread.scrollTop = dmThread.scrollHeight;
+      } catch (err) {
+        dmThread.innerHTML = `<div class="status-err" style="margin:0;">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    dmRecipientInput.addEventListener("change", loadDirectMessages);
+    refreshDmBtn.addEventListener("click", loadDirectMessages);
+
+    dmForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setMsg(dmMsg, "");
+      if (!currentUser) {
+        setMsg(dmMsg, "Nejdřív se přihlas.", true);
+        return;
+      }
+      const recipient = dmRecipientInput.value.trim().toLowerCase();
+      const text = dmTextInput.value.trim();
+      if (!recipient || !text) {
+        setMsg(dmMsg, "Vyplň příjemce i text zprávy.", true);
+        return;
+      }
+      try {
+        await apiFetch(`/dm/${encodeURIComponent(recipient)}`, {
+          method: "POST",
+          body: JSON.stringify({ text }),
+        });
+        dmTextInput.value = "";
+        await loadDirectMessages();
+      } catch (err) {
+        setMsg(dmMsg, err.message, true);
+      }
+    });
+
+    cityFilterInput.addEventListener("input", () => renderPostsLists(cachedPosts));
+    clearFilterBtn.addEventListener("click", () => {
+      cityFilterInput.value = "";
+      renderPostsLists(cachedPosts);
+    });
+
+    postForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setMsg(postMsg, "");
+      if (!currentUser) {
+        setMsg(postMsg, "Nejdřív se nahoře přihlas uživatelským jménem a heslem.", true);
+        return;
+      }
+
+      try {
+        await apiFetch("/posts", {
+          method: "POST",
+          body: JSON.stringify({
+            city: document.getElementById("cityInput").value.trim(),
+            place: document.getElementById("placeInput").value.trim(),
+            event_date: document.getElementById("dateInput").value.trim(),
+            event_time: document.getElementById("timeInput").value.trim(),
