@@ -128,3 +128,396 @@
           <label for="otpInput">6místný kód z e-mailu</label>
           <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
           <button id="verifyCodeBtn" type="button">Ověřit a přihlásit</button>
+        </div>
+
+        <div id="authFeedback"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Nový vzkaz</h2>
+      <form id="encounterForm">
+        <label for="city">Město *</label>
+        <input id="city" type="text" required placeholder="např. Šenov" />
+
+        <label for="locationLabel">Místo *</label>
+        <input id="locationLabel" type="text" required placeholder="např. Radniční náměstí" />
+
+        <div class="row">
+          <div style="flex: 1; min-width: 150px;">
+            <label for="encounterDate">Datum *</label>
+            <input id="encounterDate" type="date" required />
+          </div>
+          <div style="flex: 1; min-width: 150px;">
+            <label for="timeWindow">Čas *</label>
+            <input id="timeWindow" type="text" required placeholder="např. 9hod." />
+          </div>
+        </div>
+
+        <label for="personDescription">Popis osoby *</label>
+        <input id="personDescription" type="text" required placeholder="např. Červená bunda a černé kalhoty" />
+
+        <label for="message">Vzkaz *</label>
+        <textarea id="message" required placeholder="Napiš svůj vzkaz..."></textarea>
+
+        <button type="submit">Zveřejnit vzkaz</button>
+        <div id="postFeedback"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Moje vzkazy</h2>
+      <div id="myEncountersList" class="muted">Přihlas se e-mailem pro zobrazení tvých vzkazů.</div>
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <h2 style="margin: 0;">Aktivní vzkazy</h2>
+        <button id="refreshBtn" class="secondary small" type="button">Obnovit</button>
+      </div>
+      <div id="activeEncountersList" class="muted" style="margin-top: 10px;">Načítám...</div>
+    </div>
+
+    <div class="card">
+      <h2>Moje konverzace</h2>
+      <div id="threadsList" class="muted">Přihlas se e-mailem pro zobrazení konverzací.</div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://znovuspojeni-api.onrender.com";
+    const TOKEN_KEY = "znovuspojeni_auth_token";
+    const EMAIL_KEY = "znovuspojeni_auth_email";
+
+    let state = {
+      authenticated: false,
+      userId: null,
+      encounters: [],
+      threads: []
+    };
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY) || "";
+    }
+
+    function setSession(token, email) {
+      if (token && email) {
+        localStorage.setItem(TOKEN_KEY, token);
+        localStorage.setItem(EMAIL_KEY, email);
+      } else {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(EMAIL_KEY);
+      }
+      updateAuthUI();
+    }
+
+    function updateAuthUI() {
+      const savedEmail = localStorage.getItem(EMAIL_KEY) || "";
+      const hasToken = Boolean(getToken());
+      const statusEl = document.getElementById("authStatusText");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      if (hasToken && savedEmail) {
+        statusEl.textContent = `Přihlášen jako ${savedEmail}`;
+        logoutBtn.classList.remove("hidden");
+      } else {
+        statusEl.textContent = "Nejsi přihlášen – zadej e-mail a ověř kód";
+        logoutBtn.classList.add("hidden");
+      }
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (options.body && !headers.has("Content-Type")) {
+        headers.set("Content-Type", "application/json");
+      }
+      const token = getToken();
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+      const resp = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        if (resp.status === 401) {
+          setSession("", "");
+        }
+        throw new Error(data.error || `Chyba požadavku (${resp.status})`);
+      }
+      return data;
+    }
+
+    function setFeedback(elId, text, isError = false) {
+      const el = document.getElementById(elId);
+      el.className = isError ? "status-err" : "status-ok";
+      el.textContent = text;
+    }
+
+    function renderMyEncounters() {
+      const box = document.getElementById("myEncountersList");
+      if (!state.authenticated || !state.userId) {
+        box.className = "muted";
+        box.textContent = "Přihlas se e-mailem pro zobrazení tvých vzkazů.";
+        return;
+      }
+
+      const mine = state.encounters.filter((e) => e.authorId === state.userId);
+      if (!mine.length) {
+        box.className = "muted";
+        box.textContent = "Zatím nemáš žádné zveřejněné vzkazy.";
+        return;
+      }
+
+      box.className = "";
+      box.innerHTML = "";
+      for (const enc of mine) {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div class="row-between">
+            <span class="badge">Tvůj vzkaz</span>
+            <button class="danger" type="button" data-del-id="${enc.id}">Smazat</button>
+          </div>
+          <div style="margin-top:8px;"><strong>${escapeHtml(enc.city)} · ${escapeHtml(enc.locationLabel)} · ${escapeHtml(enc.encounterDate)} · ${escapeHtml(enc.timeWindow)}</strong></div>
+          <div class="muted">Popis osoby: ${escapeHtml(enc.personDescription)}</div>
+          <div style="margin-top:6px;">${escapeHtml(enc.message)}</div>
+        `;
+        div.querySelector("[data-del-id]").addEventListener("click", async () => {
+          if (!confirm("Opravdu chceš tento vzkaz smazat?")) return;
+          try {
+            await apiFetch(`/api/encounters/${encodeURIComponent(enc.id)}`, { method: "DELETE" });
+            await loadBootstrap();
+          } catch (err) {
+            alert(err.message);
+          }
+        });
+        box.appendChild(div);
+      }
+    }
+
+    function renderActiveEncounters() {
+      const box = document.getElementById("activeEncountersList");
+      if (!state.encounters.length) {
+        box.className = "muted";
+        box.textContent = "Žádné aktivní vzkazy.";
+        return;
+      }
+
+      box.className = "";
+      box.innerHTML = "";
+      for (const enc of state.encounters) {
+        const isMine = state.authenticated && enc.authorId === state.userId;
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div><strong>${escapeHtml(enc.city)} · ${escapeHtml(enc.locationLabel)} · ${escapeHtml(enc.encounterDate)} · ${escapeHtml(enc.timeWindow)}</strong></div>
+          <div class="muted">Popis osoby: ${escapeHtml(enc.personDescription)}</div>
+          <div style="margin-top:6px;">${escapeHtml(enc.message)}</div>
+          <div style="margin-top:10px;">
+            ${isMine
+              ? `<span class="badge">Tvůj vzkaz</span>`
+              : `<button class="secondary small" type="button" data-reply-toggle="${enc.id}">Reagovat</button>`
+            }
+          </div>
+          <div class="hidden" data-reply-box="${enc.id}" style="margin-top:10px;">
+            <textarea placeholder="Napiš úvodní reakci..." data-reply-text="${enc.id}"></textarea>
+            <button class="small" type="button" data-reply-send="${enc.id}">Odeslat reakci</button>
+          </div>
+        `;
+
+        const toggleBtn = div.querySelector(`[data-reply-toggle="${enc.id}"]`);
+        if (toggleBtn) {
+          toggleBtn.addEventListener("click", () => {
+            if (!state.authenticated) {
+              alert("Nejdříve se přihlas přes e-mail a ověř kód.");
+              return;
+            }
+            const rBox = div.querySelector(`[data-reply-box="${enc.id}"]`);
+            rBox.classList.toggle("hidden");
+          });
+
+          div.querySelector(`[data-reply-send="${enc.id}"]`).addEventListener("click", async () => {
+            const ta = div.querySelector(`[data-reply-text="${enc.id}"]`);
+            const text = ta.value.trim();
+            if (!text) return;
+            try {
+              await apiFetch(`/api/encounters/${encodeURIComponent(enc.id)}/threads`, {
+                method: "POST",
+                body: JSON.stringify({ message: text })
+              });
+              ta.value = "";
+              div.querySelector(`[data-reply-box="${enc.id}"]`).classList.add("hidden");
+              await loadBootstrap();
+            } catch (err) {
+              alert(err.message);
+            }
+          });
+        }
+
+        box.appendChild(div);
+      }
+    }
+
+    function renderThreadsList() {
+      const box = document.getElementById("threadsList");
+      if (!state.authenticated) {
+        box.className = "muted";
+        box.textContent = "Přihlas se e-mailem pro zobrazení konverzací.";
+        return;
+      }
+      if (!state.threads.length) {
+        box.className = "muted";
+        box.textContent = "Zatím nemáš žádné konverzace.";
+        return;
+      }
+
+      box.className = "";
+      box.innerHTML = "";
+      for (const thr of state.threads) {
+        const div = document.createElement("div");
+        div.className = "item";
+
+        const msgsHtml = (thr.messages || []).map((m) => {
+          const sender = m.senderLabel || (m.isMine ? "Ty" : "Druhá strana");
+          return `
+            <div class="msg-box">
+              <div class="msg-meta">${escapeHtml(sender)}</div>
+              <div>${escapeHtml(m.body)}</div>
+            </div>
+          `;
+        }).join("");
+
+        div.innerHTML = `
+          <div class="muted">Vlákno #${escapeHtml(thr.id)} · stav: ${escapeHtml(thr.status)}</div>
+          ${msgsHtml}
+          <div style="margin-top:10px;">
+            <input type="text" placeholder="Odpovědět ve vlákně..." data-msg-input="${thr.id}" />
+            <button class="small" type="button" data-msg-send="${thr.id}">Poslat zprávu</button>
+            <div data-msg-err="${thr.id}" class="status-err"></div>
+          </div>
+        `;
+
+        div.querySelector(`[data-msg-send="${thr.id}"]`).addEventListener("click", async () => {
+          const inp = div.querySelector(`[data-msg-input="${thr.id}"]`);
+          const errEl = div.querySelector(`[data-msg-err="${thr.id}"]`);
+          errEl.textContent = "";
+          const body = inp.value.trim();
+          if (!body) return;
+
+          try {
+            await apiFetch(`/api/threads/${encodeURIComponent(thr.id)}/messages`, {
+              method: "POST",
+              body: JSON.stringify({ body })
+            });
+            inp.value = "";
+            await loadBootstrap();
+          } catch (err) {
+            errEl.textContent = `Chyba: ${err.message}`;
+          }
+        });
+
+        box.appendChild(div);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function loadBootstrap() {
+      updateAuthUI();
+      try {
+        const data = await apiFetch("/api/bootstrap");
+        state.authenticated = Boolean(data.authenticated);
+        state.userId = data.userId || null;
+        state.encounters = Array.isArray(data.encounters) ? data.encounters : [];
+        state.threads = Array.isArray(data.threads) ? data.threads : [];
+      } catch {
+        state.authenticated = false;
+        state.userId = null;
+        state.threads = [];
+      }
+      renderMyEncounters();
+      renderActiveEncounters();
+      renderThreadsList();
+    }
+
+    document.getElementById("requestCodeBtn").addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      setFeedback("authFeedback", "");
+      try {
+        const res = await apiFetch("/api/auth/request-code", {
+          method: "POST",
+          body: JSON.stringify({ email })
+        });
+        document.getElementById("otpStep").classList.remove("hidden");
+        setFeedback("authFeedback", res.message || "Kód odeslán.", false);
+      } catch (err) {
+        setFeedback("authFeedback", err.message, true);
+      }
+    });
+
+    document.getElementById("verifyCodeBtn").addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const code = document.getElementById("otpInput").value.trim();
+      setFeedback("authFeedback", "");
+      try {
+        const res = await apiFetch("/api/auth/verify-code", {
+          method: "POST",
+          body: JSON.stringify({ email, code })
+        });
+        setSession(res.token, res.email);
+        document.getElementById("otpInput").value = "";
+        document.getElementById("otpStep").classList.add("hidden");
+        setFeedback("authFeedback", "Úspěšně přihlášeno.", false);
+        await loadBootstrap();
+      } catch (err) {
+        setFeedback("authFeedback", err.message, true);
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      setSession("", "");
+      setFeedback("authFeedback", "Byl jsi odhlášen.", false);
+      await loadBootstrap();
+    });
+
+    document.getElementById("encounterForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setFeedback("postFeedback", "");
+      if (!state.authenticated) {
+        setFeedback("postFeedback", "Nejdříve se přihlas e-mailem a ověř kód.", true);
+        return;
+      }
+
+      const payload = {
+        city: document.getElementById("city").value.trim(),
+        locationLabel: document.getElementById("locationLabel").value.trim(),
+        encounterDate: document.getElementById("encounterDate").value,
+        timeWindow: document.getElementById("timeWindow").value.trim(),
+        personDescription: document.getElementById("personDescription").value.trim(),
+        message: document.getElementById("message").value.trim()
+      };
+
+      try {
+        await apiFetch("/api/encounters", {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        e.target.reset();
+        setFeedback("postFeedback", "Vzkaz byl zveřejněn.", false);
+        await loadBootstrap();
+      } catch (err) {
+        setFeedback("postFeedback", err.message, true);
+      }
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadBootstrap);
+
+    loadBootstrap();
+  </script>
+</body>
+</html>
