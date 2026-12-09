@@ -6,16 +6,14 @@
   <title>ZnovuSpojení</title>
   <style>
     :root {
-      --bg: #0f131a;
-      --card: #181e29;
-      --card-2: #1f2736;
-      --text: #eef2f7;
-      --muted: #9aa6b8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
       --danger: #dc2626;
-      --danger-hover: #b91c1c;
-      --border: #2b3548;
       --ok: #22c55e;
       --err: #f87171;
     }
@@ -28,7 +26,7 @@
       line-height: 1.45;
     }
     .wrap {
-      max-width: 720px;
+      max-width: 680px;
       margin: 0 auto;
       padding: 16px;
       display: grid;
@@ -37,487 +35,389 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 16px;
     }
-    h1, h2, h3 { margin: 0 0 10px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-    input, textarea, button {
-      font: inherit;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
+    h1, h2 { margin: 0 0 8px; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.15rem; }
+    .muted { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
+    label { display: block; font-size: 0.9rem; margin: 10px 0 4px; color: #cbd5e1; }
     input, textarea {
       width: 100%;
-      background: var(--card-2);
-      color: var(--text);
       padding: 10px 12px;
-      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
     }
     textarea { min-height: 84px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
+      border: 0;
+      border-radius: 8px;
       padding: 10px 14px;
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
+      color: #fff;
+      background: var(--primary);
     }
-    button:hover { background: var(--accent-hover); }
-    button.secondary {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    button.danger {
-      background: var(--danger);
-      padding: 6px 10px;
-      font-size: 13px;
-    }
-    button.danger:hover { background: var(--danger-hover); }
-    button.small { padding: 7px 11px; font-size: 13px; }
-    .muted { color: var(--muted); font-size: 14px; }
-    .badge {
-      display: inline-block;
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-    .msg-box {
-      background: var(--bg);
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #334155; }
+    button.danger { background: var(--danger); padding: 6px 10px; font-size: 0.85rem; }
+    .status-ok { color: var(--ok); font-size: 0.9rem; margin-top: 8px; }
+    .status-err { color: var(--err); font-size: 0.9rem; margin-top: 8px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .post {
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 10px;
-      margin-top: 8px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #0f172a;
     }
-    .msg-meta { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
-    .status-ok { color: var(--ok); font-size: 13px; margin-top: 6px; }
-    .status-err { color: var(--err); font-size: 13px; margin-top: 6px; }
-    .hidden { display: none; }
+    .post-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .meta { font-weight: 700; font-size: 0.95rem; }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+    .replies { margin-top: 10px; padding-top: 8px; border-top: 1px solid #1e293b; }
+    .reply { font-size: 0.9rem; color: #cbd5e1; margin: 4px 0; }
+    .reply-form { display: flex; gap: 8px; margin-top: 8px; }
+    .reply-form input { padding: 8px 10px; font-size: 0.9rem; }
+    .reply-form button { padding: 8px 12px; font-size: 0.88rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <div class="row-between">
+      <div class="topbar">
         <div>
           <h1>ZnovuSpojení</h1>
-          <div class="muted" id="authStatusText">Přihlášení přes jednorázový kód na e-mail</div>
+          <p id="authStatus" class="muted">Nejsi přihlášen – zadej uživatelské jméno a heslo</p>
         </div>
-        <button id="logoutBtn" class="secondary small hidden" type="button">Odhlásit</button>
+        <button id="logoutBtn" class="secondary" style="display:none;">Odhlásit</button>
       </div>
 
-      <div id="loginBox" style="margin-top: 12px;">
-        <label for="emailInput">Tvůj e-mail</label>
-        <input id="emailInput" type="email" placeholder="např. dusan.pisar@seznam.cz" autocomplete="email" />
-        <button id="requestCodeBtn" type="button">Poslat ověřovací kód</button>
+      <div id="authBox">
+        <label for="usernameInput">Uživatelské jméno</label>
+        <input id="usernameInput" type="text" placeholder="např. dusan" autocomplete="username" />
 
-        <div id="otpStep" class="hidden" style="margin-top: 14px;">
-          <label for="otpInput">6místný kód z e-mailu</label>
-          <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
-          <button id="verifyCodeBtn" type="button">Ověřit a přihlásit</button>
+        <label for="passwordInput">Heslo (min. 6 znaků)</label>
+        <input id="passwordInput" type="password" placeholder="Zadej heslo" autocomplete="current-password" />
+
+        <div class="btns">
+          <button id="loginBtn" type="button">Přihlásit se</button>
+          <button id="registerBtn" type="button" class="secondary">Vytvořit nový účet</button>
         </div>
-
-        <div id="authFeedback"></div>
       </div>
+
+      <div id="authMsg"></div>
     </div>
 
     <div class="card">
       <h2>Nový vzkaz</h2>
-      <form id="encounterForm">
-        <label for="city">Město *</label>
-        <input id="city" type="text" required placeholder="např. Šenov" />
+      <form id="postForm">
+        <label for="cityInput">Město *</label>
+        <input id="cityInput" type="text" placeholder="např. Šenov" required />
 
-        <label for="locationLabel">Místo *</label>
-        <input id="locationLabel" type="text" required placeholder="např. Radniční náměstí" />
+        <label for="placeInput">Místo *</label>
+        <input id="placeInput" type="text" placeholder="např. Radniční náměstí" required />
 
-        <div class="row">
-          <div style="flex: 1; min-width: 150px;">
-            <label for="encounterDate">Datum *</label>
-            <input id="encounterDate" type="date" required />
+        <div class="row2">
+          <div>
+            <label for="dateInput">Datum *</label>
+            <input id="dateInput" type="text" placeholder="např. 9. 12. 2026" required />
           </div>
-          <div style="flex: 1; min-width: 150px;">
-            <label for="timeWindow">Čas *</label>
-            <input id="timeWindow" type="text" required placeholder="např. 9hod." />
+          <div>
+            <label for="timeInput">Čas *</label>
+            <input id="timeInput" type="text" placeholder="např. 9hod." required />
           </div>
         </div>
 
-        <label for="personDescription">Popis osoby *</label>
-        <input id="personDescription" type="text" required placeholder="např. Červená bunda a černé kalhoty" />
+        <label for="personInput">Popis osoby *</label>
+        <input id="personInput" type="text" placeholder="např. Červená bunda a černé kalhoty" required />
 
-        <label for="message">Vzkaz *</label>
-        <textarea id="message" required placeholder="Napiš svůj vzkaz..."></textarea>
+        <label for="messageInput">Vzkaz *</label>
+        <textarea id="messageInput" placeholder="Napiš svůj vzkaz..." required></textarea>
 
-        <button type="submit">Zveřejnit vzkaz</button>
-        <div id="postFeedback"></div>
+        <div class="btns">
+          <button type="submit">Zveřejnit vzkaz</button>
+        </div>
       </form>
+      <div id="postMsg"></div>
     </div>
 
     <div class="card">
       <h2>Moje vzkazy</h2>
-      <div id="myEncountersList" class="muted">Přihlas se e-mailem pro zobrazení tvých vzkazů.</div>
+      <div id="myPosts"></div>
     </div>
 
     <div class="card">
-      <div class="row-between">
-        <h2 style="margin: 0;">Aktivní vzkazy</h2>
-        <button id="refreshBtn" class="secondary small" type="button">Obnovit</button>
+      <div class="topbar">
+        <h2 style="margin:0;">Aktivní vzkazy</h2>
+        <button id="refreshBtn" type="button" class="secondary">Obnovit</button>
       </div>
-      <div id="activeEncountersList" class="muted" style="margin-top: 10px;">Načítám...</div>
-    </div>
-
-    <div class="card">
-      <h2>Moje konverzace</h2>
-      <div id="threadsList" class="muted">Přihlas se e-mailem pro zobrazení konverzací.</div>
+      <div id="allPosts"></div>
     </div>
   </div>
 
   <script>
-    const API_BASE = "https://znovuspojeni-api.onrender.com";
-    const TOKEN_KEY = "znovuspojeni_auth_token";
-    const EMAIL_KEY = "znovuspojeni_auth_email";
+    const API_URL = "https://znovuspojeni-api.onrender.com";
+    const TOKEN_KEY = "znovuspojeni_token";
+    let currentUser = null;
 
-    let state = {
-      authenticated: false,
-      userId: null,
-      encounters: [],
-      threads: []
-    };
+    const authStatus = document.getElementById("authStatus");
+    const authBox = document.getElementById("authBox");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const usernameInput = document.getElementById("usernameInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const registerBtn = document.getElementById("registerBtn");
+    const authMsg = document.getElementById("authMsg");
+
+    const postForm = document.getElementById("postForm");
+    const postMsg = document.getElementById("postMsg");
+    const myPostsEl = document.getElementById("myPosts");
+    const allPostsEl = document.getElementById("allPosts");
+    const refreshBtn = document.getElementById("refreshBtn");
 
     function getToken() {
       return localStorage.getItem(TOKEN_KEY) || "";
     }
 
-    function setSession(token, email) {
-      if (token && email) {
-        localStorage.setItem(TOKEN_KEY, token);
-        localStorage.setItem(EMAIL_KEY, email);
-      } else {
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem(EMAIL_KEY);
-      }
-      updateAuthUI();
+    function setToken(token) {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
+    }
+
+    function setMsg(el, text, isError = false) {
+      el.className = text ? (isError ? "status-err" : "status-ok") : "";
+      el.textContent = text || "";
     }
 
     function updateAuthUI() {
-      const savedEmail = localStorage.getItem(EMAIL_KEY) || "";
-      const hasToken = Boolean(getToken());
-      const statusEl = document.getElementById("authStatusText");
-      const logoutBtn = document.getElementById("logoutBtn");
-
-      if (hasToken && savedEmail) {
-        statusEl.textContent = `Přihlášen jako ${savedEmail}`;
-        logoutBtn.classList.remove("hidden");
+      if (currentUser) {
+        authStatus.textContent = `Přihlášen jako ${currentUser}`;
+        authBox.style.display = "none";
+        logoutBtn.style.display = "inline-block";
       } else {
-        statusEl.textContent = "Nejsi přihlášen – zadej e-mail a ověř kód";
-        logoutBtn.classList.add("hidden");
+        authStatus.textContent = "Nejsi přihlášen – zadej uživatelské jméno a heslo";
+        authBox.style.display = "block";
+        logoutBtn.style.display = "none";
       }
     }
 
     async function apiFetch(path, options = {}) {
-      const headers = new Headers(options.headers || {});
-      if (options.body && !headers.has("Content-Type")) {
-        headers.set("Content-Type", "application/json");
-      }
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
       const token = getToken();
-      if (token) {
-        headers.set("Authorization", `Bearer ${token}`);
-      }
-      const resp = await fetch(`${API_BASE}${path}`, { ...options, headers });
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) {
-        if (resp.status === 401) {
-          setSession("", "");
-        }
-        throw new Error(data.error || `Chyba požadavku (${resp.status})`);
-      }
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Chyba serveru (${res.status})`);
       return data;
     }
 
-    function setFeedback(elId, text, isError = false) {
-      const el = document.getElementById(elId);
-      el.className = isError ? "status-err" : "status-ok";
-      el.textContent = text;
+    async function checkSession() {
+      const token = getToken();
+      if (!token) {
+        currentUser = null;
+        updateAuthUI();
+        return;
+      }
+      try {
+        const data = await apiFetch("/auth/me");
+        currentUser = data.username || null;
+        if (!currentUser) setToken("");
+      } catch {
+        currentUser = null;
+      }
+      updateAuthUI();
     }
 
-    function renderMyEncounters() {
-      const box = document.getElementById("myEncountersList");
-      if (!state.authenticated || !state.userId) {
-        box.className = "muted";
-        box.textContent = "Přihlas se e-mailem pro zobrazení tvých vzkazů.";
+    async function handleAuth(endpoint) {
+      setMsg(authMsg, "");
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+      if (!username || !password) {
+        setMsg(authMsg, "Vyplň uživatelské jméno i heslo.", true);
         return;
       }
-
-      const mine = state.encounters.filter((e) => e.authorId === state.userId);
-      if (!mine.length) {
-        box.className = "muted";
-        box.textContent = "Zatím nemáš žádné zveřejněné vzkazy.";
-        return;
-      }
-
-      box.className = "";
-      box.innerHTML = "";
-      for (const enc of mine) {
-        const div = document.createElement("div");
-        div.className = "item";
-        div.innerHTML = `
-          <div class="row-between">
-            <span class="badge">Tvůj vzkaz</span>
-            <button class="danger" type="button" data-del-id="${enc.id}">Smazat</button>
-          </div>
-          <div style="margin-top:8px;"><strong>${escapeHtml(enc.city)} · ${escapeHtml(enc.locationLabel)} · ${escapeHtml(enc.encounterDate)} · ${escapeHtml(enc.timeWindow)}</strong></div>
-          <div class="muted">Popis osoby: ${escapeHtml(enc.personDescription)}</div>
-          <div style="margin-top:6px;">${escapeHtml(enc.message)}</div>
-        `;
-        div.querySelector("[data-del-id]").addEventListener("click", async () => {
-          if (!confirm("Opravdu chceš tento vzkaz smazat?")) return;
-          try {
-            await apiFetch(`/api/encounters/${encodeURIComponent(enc.id)}`, { method: "DELETE" });
-            await loadBootstrap();
-          } catch (err) {
-            alert(err.message);
-          }
+      try {
+        const data = await apiFetch(endpoint, {
+          method: "POST",
+          body: JSON.stringify({ username, password }),
         });
-        box.appendChild(div);
+        setToken(data.token);
+        currentUser = data.username;
+        passwordInput.value = "";
+        updateAuthUI();
+        setMsg(authMsg, endpoint === "/auth/register" ? "Účet vytvořen a přihlášen." : "Úspěšně přihlášeno.");
+        await loadPosts();
+      } catch (err) {
+        setMsg(authMsg, err.message, true);
       }
     }
 
-    function renderActiveEncounters() {
-      const box = document.getElementById("activeEncountersList");
-      if (!state.encounters.length) {
-        box.className = "muted";
-        box.textContent = "Žádné aktivní vzkazy.";
-        return;
-      }
+    loginBtn.addEventListener("click", () => handleAuth("/auth/login"));
+    registerBtn.addEventListener("click", () => handleAuth("/auth/register"));
 
-      box.className = "";
-      box.innerHTML = "";
-      for (const enc of state.encounters) {
-        const isMine = state.authenticated && enc.authorId === state.userId;
-        const div = document.createElement("div");
-        div.className = "item";
-        div.innerHTML = `
-          <div><strong>${escapeHtml(enc.city)} · ${escapeHtml(enc.locationLabel)} · ${escapeHtml(enc.encounterDate)} · ${escapeHtml(enc.timeWindow)}</strong></div>
-          <div class="muted">Popis osoby: ${escapeHtml(enc.personDescription)}</div>
-          <div style="margin-top:6px;">${escapeHtml(enc.message)}</div>
-          <div style="margin-top:10px;">
-            ${isMine
-              ? `<span class="badge">Tvůj vzkaz</span>`
-              : `<button class="secondary small" type="button" data-reply-toggle="${enc.id}">Reagovat</button>`
-            }
-          </div>
-          <div class="hidden" data-reply-box="${enc.id}" style="margin-top:10px;">
-            <textarea placeholder="Napiš úvodní reakci..." data-reply-text="${enc.id}"></textarea>
-            <button class="small" type="button" data-reply-send="${enc.id}">Odeslat reakci</button>
-          </div>
-        `;
-
-        const toggleBtn = div.querySelector(`[data-reply-toggle="${enc.id}"]`);
-        if (toggleBtn) {
-          toggleBtn.addEventListener("click", () => {
-            if (!state.authenticated) {
-              alert("Nejdříve se přihlas přes e-mail a ověř kód.");
-              return;
-            }
-            const rBox = div.querySelector(`[data-reply-box="${enc.id}"]`);
-            rBox.classList.toggle("hidden");
-          });
-
-          div.querySelector(`[data-reply-send="${enc.id}"]`).addEventListener("click", async () => {
-            const ta = div.querySelector(`[data-reply-text="${enc.id}"]`);
-            const text = ta.value.trim();
-            if (!text) return;
-            try {
-              await apiFetch(`/api/encounters/${encodeURIComponent(enc.id)}/threads`, {
-                method: "POST",
-                body: JSON.stringify({ message: text })
-              });
-              ta.value = "";
-              div.querySelector(`[data-reply-box="${enc.id}"]`).classList.add("hidden");
-              await loadBootstrap();
-            } catch (err) {
-              alert(err.message);
-            }
-          });
-        }
-
-        box.appendChild(div);
-      }
-    }
-
-    function renderThreadsList() {
-      const box = document.getElementById("threadsList");
-      if (!state.authenticated) {
-        box.className = "muted";
-        box.textContent = "Přihlas se e-mailem pro zobrazení konverzací.";
-        return;
-      }
-      if (!state.threads.length) {
-        box.className = "muted";
-        box.textContent = "Zatím nemáš žádné konverzace.";
-        return;
-      }
-
-      box.className = "";
-      box.innerHTML = "";
-      for (const thr of state.threads) {
-        const div = document.createElement("div");
-        div.className = "item";
-
-        const msgsHtml = (thr.messages || []).map((m) => {
-          const sender = m.senderLabel || (m.isMine ? "Ty" : "Druhá strana");
-          return `
-            <div class="msg-box">
-              <div class="msg-meta">${escapeHtml(sender)}</div>
-              <div>${escapeHtml(m.body)}</div>
-            </div>
-          `;
-        }).join("");
-
-        div.innerHTML = `
-          <div class="muted">Vlákno #${escapeHtml(thr.id)} · stav: ${escapeHtml(thr.status)}</div>
-          ${msgsHtml}
-          <div style="margin-top:10px;">
-            <input type="text" placeholder="Odpovědět ve vlákně..." data-msg-input="${thr.id}" />
-            <button class="small" type="button" data-msg-send="${thr.id}">Poslat zprávu</button>
-            <div data-msg-err="${thr.id}" class="status-err"></div>
-          </div>
-        `;
-
-        div.querySelector(`[data-msg-send="${thr.id}"]`).addEventListener("click", async () => {
-          const inp = div.querySelector(`[data-msg-input="${thr.id}"]`);
-          const errEl = div.querySelector(`[data-msg-err="${thr.id}"]`);
-          errEl.textContent = "";
-          const body = inp.value.trim();
-          if (!body) return;
-
-          try {
-            await apiFetch(`/api/threads/${encodeURIComponent(thr.id)}/messages`, {
-              method: "POST",
-              body: JSON.stringify({ body })
-            });
-            inp.value = "";
-            await loadBootstrap();
-          } catch (err) {
-            errEl.textContent = `Chyba: ${err.message}`;
-          }
-        });
-
-        box.appendChild(div);
-      }
-    }
+    logoutBtn.addEventListener("click", async () => {
+      setToken("");
+      currentUser = null;
+      updateAuthUI();
+      setMsg(authMsg, "Byl jsi odhlášen.");
+      await loadPosts();
+    });
 
     function escapeHtml(str) {
-      return String(str ?? "")
+      return String(str || "")
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
     }
 
-    async function loadBootstrap() {
-      updateAuthUI();
+    async function loadReplies(postId, container) {
       try {
-        const data = await apiFetch("/api/bootstrap");
-        state.authenticated = Boolean(data.authenticated);
-        state.userId = data.userId || null;
-        state.encounters = Array.isArray(data.encounters) ? data.encounters : [];
-        state.threads = Array.isArray(data.threads) ? data.threads : [];
+        const data = await apiFetch(`/posts/${postId}/replies`);
+        const replies = data.replies || [];
+        container.innerHTML = replies.length
+          ? replies.map((r) => `<div class="reply"><strong>${escapeHtml(r.author_username)}:</strong> ${escapeHtml(r.text)}</div>`).join("")
+          : `<div class="reply" style="color:#64748b;">Zatím žádné reakce.</div>`;
       } catch {
-        state.authenticated = false;
-        state.userId = null;
-        state.threads = [];
+        container.innerHTML = `<div class="reply" style="color:#f87171;">Reakce se nepodařilo načíst.</div>`;
       }
-      renderMyEncounters();
-      renderActiveEncounters();
-      renderThreadsList();
     }
 
-    document.getElementById("requestCodeBtn").addEventListener("click", async () => {
-      const email = document.getElementById("emailInput").value.trim();
-      setFeedback("authFeedback", "");
-      try {
-        const res = await apiFetch("/api/auth/request-code", {
-          method: "POST",
-          body: JSON.stringify({ email })
+    function renderPostCard(post, allowDelete) {
+      const div = document.createElement("div");
+      div.className = "post";
+      const isMine = currentUser && post.author_username === currentUser;
+
+      div.innerHTML = `
+        <div class="post-head">
+          <div class="meta">${escapeHtml(post.city)} · ${escapeHtml(post.place)} · ${escapeHtml(post.event_date)} · ${escapeHtml(post.event_time)}</div>
+          ${allowDelete && isMine ? `<button class="danger" data-del="${post.id}">Smazat</button>` : `<span class="badge">${escapeHtml(post.author_username)}</span>`}
+        </div>
+        <div class="muted" style="margin:6px 0;">Popis osoby: ${escapeHtml(post.person_desc)}</div>
+        <div>${escapeHtml(post.message)}</div>
+        <div class="replies" id="replies-${post.id}"></div>
+        ${currentUser ? `
+          <form class="reply-form" data-reply-post="${post.id}">
+            <input type="text" placeholder="Napsat reakci..." required />
+            <button type="submit">Reagovat</button>
+          </form>
+        ` : ""}
+      `;
+
+      const delBtn = div.querySelector("[data-del]");
+      if (delBtn) {
+        delBtn.addEventListener("click", async () => {
+          try {
+            await apiFetch(`/posts/${post.id}`, { method: "DELETE" });
+            await loadPosts();
+          } catch (err) {
+            alert(err.message);
+          }
         });
-        document.getElementById("otpStep").classList.remove("hidden");
-        setFeedback("authFeedback", res.message || "Kód odeslán.", false);
-      } catch (err) {
-        setFeedback("authFeedback", err.message, true);
       }
-    });
 
-    document.getElementById("verifyCodeBtn").addEventListener("click", async () => {
-      const email = document.getElementById("emailInput").value.trim();
-      const code = document.getElementById("otpInput").value.trim();
-      setFeedback("authFeedback", "");
-      try {
-        const res = await apiFetch("/api/auth/verify-code", {
-          method: "POST",
-          body: JSON.stringify({ email, code })
+      const replyForm = div.querySelector("[data-reply-post]");
+      if (replyForm) {
+        replyForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const input = replyForm.querySelector("input");
+          const text = input.value.trim();
+          if (!text) return;
+          try {
+            await apiFetch(`/posts/${post.id}/replies`, {
+              method: "POST",
+              body: JSON.stringify({ text }),
+            });
+            input.value = "";
+            await loadReplies(post.id, div.querySelector(`#replies-${post.id}`));
+          } catch (err) {
+            alert(err.message);
+          }
         });
-        setSession(res.token, res.email);
-        document.getElementById("otpInput").value = "";
-        document.getElementById("otpStep").classList.add("hidden");
-        setFeedback("authFeedback", "Úspěšně přihlášeno.", false);
-        await loadBootstrap();
-      } catch (err) {
-        setFeedback("authFeedback", err.message, true);
       }
-    });
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      setSession("", "");
-      setFeedback("authFeedback", "Byl jsi odhlášen.", false);
-      await loadBootstrap();
-    });
+      loadReplies(post.id, div.querySelector(`#replies-${post.id}`));
+      return div;
+    }
 
-    document.getElementById("encounterForm").addEventListener("submit", async (e) => {
+    async function loadPosts() {
+      try {
+        const data = await apiFetch("/posts");
+        const posts = data.posts || [];
+
+        myPostsEl.innerHTML = "";
+        if (!currentUser) {
+          myPostsEl.innerHTML = `<p class="muted">Přihlas se uživatelským jménem a heslem pro zobrazení svých vzkazů.</p>`;
+        } else {
+          const mine = posts.filter((p) => p.author_username === currentUser);
+          if (!mine.length) {
+            myPostsEl.innerHTML = `<p class="muted">Zatím nemáš žádné zveřejněné vzkazy.</p>`;
+          } else {
+            mine.forEach((p) => myPostsEl.appendChild(renderPostCard(p, true)));
+          }
+        }
+
+        allPostsEl.innerHTML = "";
+        if (!posts.length) {
+          allPostsEl.innerHTML = `<p class="muted">Zatím nejsou zveřejněny žádné vzkazy.</p>`;
+        } else {
+          posts.forEach((p) => allPostsEl.appendChild(renderPostCard(p, false)));
+        }
+      } catch (err) {
+        allPostsEl.innerHTML = `<p class="status-err">${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    postForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      setFeedback("postFeedback", "");
-      if (!state.authenticated) {
-        setFeedback("postFeedback", "Nejdříve se přihlas e-mailem a ověř kód.", true);
+      setMsg(postMsg, "");
+      if (!currentUser) {
+        setMsg(postMsg, "Nejdřív se přihlas uživatelským jménem a heslem.", true);
         return;
       }
 
-      const payload = {
-        city: document.getElementById("city").value.trim(),
-        locationLabel: document.getElementById("locationLabel").value.trim(),
-        encounterDate: document.getElementById("encounterDate").value,
-        timeWindow: document.getElementById("timeWindow").value.trim(),
-        personDescription: document.getElementById("personDescription").value.trim(),
-        message: document.getElementById("message").value.trim()
-      };
-
       try {
-        await apiFetch("/api/encounters", {
+        await apiFetch("/posts", {
           method: "POST",
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            city: document.getElementById("cityInput").value.trim(),
+            place: document.getElementById("placeInput").value.trim(),
+            event_date: document.getElementById("dateInput").value.trim(),
+            event_time: document.getElementById("timeInput").value.trim(),
+            person_desc: document.getElementById("personInput").value.trim(),
+            message: document.getElementById("messageInput").value.trim(),
+          }),
         });
-        e.target.reset();
-        setFeedback("postFeedback", "Vzkaz byl zveřejněn.", false);
-        await loadBootstrap();
+        document.getElementById("personInput").value = "";
+        document.getElementById("messageInput").value = "";
+        setMsg(postMsg, "Vzkaz byl zveřejněn.");
+        await loadPosts();
       } catch (err) {
-        setFeedback("postFeedback", err.message, true);
+        setMsg(postMsg, err.message, true);
       }
     });
 
-    document.getElementById("refreshBtn").addEventListener("click", loadBootstrap);
+    refreshBtn.addEventListener("click", loadPosts);
 
-    loadBootstrap();
+    (async () => {
+      await checkSession();
+      await loadPosts();
+    })();
   </script>
 </body>
 </html>
