@@ -947,3 +947,29 @@
             place: document.getElementById("placeInput").value.trim(),
             event_date: document.getElementById("dateInput").value.trim(),
             event_time: document.getElementById("timeInput").value.trim(),
+            person_desc: document.getElementById("personInput").value.trim(),
+            message: document.getElementById("messageInput").value.trim(),
+          }),
+        });
+        document.getElementById("personInput").value = "";
+        document.getElementById("messageInput").value = "";
+        setMsg(postMsg, "Vzkaz byl zveřejněn.");
+        await loadPosts();
+        switchTab("all");
+      } catch (err) {
+        setMsg(postMsg, err.message, true);
+      }
+    });
+
+    refreshBtn.addEventListener("click", loadPosts);
+
+    (async () => {
+      await checkSession();
+      if (currentUser) {
+        await loadPosts();
+        await loadUsersList();
+      }
+    })();
+  </script>
+</body>
+</html>
