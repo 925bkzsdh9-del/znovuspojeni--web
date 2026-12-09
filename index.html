@@ -30,7 +30,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background-color: var(--bg);
       background-image:
-        linear-gradient(180deg, rgba(6, 10, 19, 0.55) 0%, rgba(6, 10, 19, 0.86) 100%),
+        linear-gradient(180deg, rgba(6, 10, 19, 0.55) 0%, rgba(6, 10, 19, 0.88) 100%),
         url("https://raw.githubusercontent.com/925bkzsdh9-del/znovuspojeni--web/main/bg.jpg"),
         radial-gradient(circle at top right, #172554 0%, #060a13 60%);
       background-repeat: no-repeat;
@@ -41,7 +41,7 @@
     }
 
     .wrap {
-      max-width: 680px;
+      max-width: 700px;
       margin: 0 auto;
       padding: 16px 14px 42px;
       display: grid;
@@ -89,7 +89,7 @@
       color: #cbd5e1;
     }
 
-    input, textarea {
+    input, textarea, select {
       width: 100%;
       padding: 11px 13px;
       border-radius: 10px;
@@ -99,7 +99,7 @@
       font-size: 0.98rem;
     }
 
-    input:focus, textarea:focus {
+    input:focus, textarea:focus, select:focus {
       outline: none;
       border-color: var(--primary);
     }
@@ -127,6 +127,15 @@
       color: #e2e8f0;
     }
 
+    button.ghost-sm {
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
     button.danger {
       background: var(--danger-bg);
       color: #fca5a5;
@@ -146,7 +155,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       background: rgba(15, 23, 42, 0.9);
       padding: 5px;
@@ -157,13 +166,13 @@
     .tab-btn {
       background: transparent;
       color: var(--muted);
-      padding: 9px 8px;
-      font-size: 0.86rem;
+      padding: 9px 6px;
+      font-size: 0.82rem;
       border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .tab-btn.active {
@@ -172,7 +181,7 @@
     }
 
     .pill-count {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       padding: 1px 6px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.16);
@@ -270,6 +279,47 @@
     .reply-form input { padding: 9px 11px; font-size: 0.9rem; }
     .reply-form button { padding: 9px 13px; font-size: 0.86rem; white-space: nowrap; }
 
+    .dm-thread {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      max-height: 320px;
+      overflow-y: auto;
+      display: grid;
+      gap: 8px;
+    }
+
+    .dm-msg {
+      max-width: 82%;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .dm-me {
+      justify-self: end;
+      background: rgba(59, 130, 246, 0.28);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #f8fafc;
+    }
+
+    .dm-other {
+      justify-self: start;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    .dm-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
     .empty-state {
       text-align: center;
       padding: 24px 12px;
@@ -282,9 +332,10 @@
 
     .footer-note { text-align: center; color: #64748b; font-size: 0.78rem; margin-top: 4px; }
 
-    @media (max-width: 480px) {
+    @media (max-width: 520px) {
       .row2 { grid-template-columns: 1fr; }
-      .tab-btn { font-size: 0.8rem; padding: 9px 4px; }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .tab-btn { font-size: 0.8rem; padding: 8px 6px; }
     }
   </style>
 </head>
@@ -296,7 +347,7 @@
           <div class="logo-dot">ZS</div>
           <div>
             <h1>ZnovuSpojení</h1>
-            <p id="authStatus" class="subtitle">Nejsi přihlášen – zadej uživatelské jméno a heslo</p>
+            <p id="authStatus" class="subtitle">Přihlas se pro zobrazení vzkazů a soukromých zpráv</p>
           </div>
         </div>
         <button id="logoutBtn" class="secondary" style="display:none;">Odhlásit</button>
@@ -333,23 +384,31 @@
       <button type="button" class="tab-btn" data-tab="mine">
         Moje <span id="mineCount" class="pill-count">0</span>
       </button>
+      <button type="button" class="tab-btn" data-tab="dm">
+        Zprávy
+      </button>
     </div>
 
     <div id="tab-all" class="card">
       <div class="topbar">
         <div>
           <h2>Aktivní vzkazy</h2>
-          <p class="subtitle">Hledej setkání podle města nebo místa</p>
+          <p class="subtitle">Viditelné pouze po přihlášení · filtr podle města</p>
         </div>
         <button id="refreshBtn" type="button" class="secondary">Obnovit</button>
       </div>
 
-      <div class="filter-row">
-        <input id="cityFilterInput" type="text" list="czechCitiesList" placeholder="Filtrovat podle města (např. Šenov, Ostrava)..." />
-        <button id="clearFilterBtn" type="button" class="secondary">Vymazat</button>
+      <div id="allLockedBox" class="empty-state">
+        Pro zobrazení aktivních vzkazů se nejdříve přihlas v horním panelu.
       </div>
 
-      <div id="allPosts"></div>
+      <div id="allUnlockedBox" style="display:none;">
+        <div class="filter-row">
+          <input id="cityFilterInput" type="text" list="czechCitiesList" placeholder="Město (např. Šenov, Ostrava)..." />
+          <button id="clearFilterBtn" type="button" class="secondary">Vymazat</button>
+        </div>
+        <div id="allPosts"></div>
+      </div>
     </div>
 
     <div id="tab-new" class="card" style="display:none;">
@@ -397,6 +456,36 @@
       <div id="myPosts"></div>
     </div>
 
+    <div id="tab-dm" class="card" style="display:none;">
+      <div class="topbar">
+        <div>
+          <h2>Přímé zprávy</h2>
+          <p class="subtitle">Soukromá konverzace mezi dvěma uživateli</p>
+        </div>
+        <button id="refreshDmBtn" type="button" class="secondary">Obnovit chat</button>
+      </div>
+
+      <div id="dmLockedBox" class="empty-state">
+        Pro psaní a čtení přímých zpráv se nejdříve přihlas.
+      </div>
+
+      <div id="dmUnlockedBox" style="display:none;">
+        <label for="dmRecipientInput">Příjemce (uživatelské jméno)</label>
+        <input id="dmRecipientInput" type="text" list="knownUsersList" placeholder="např. dencorpse" />
+        <datalist id="knownUsersList"></datalist>
+
+        <div id="dmThread" class="dm-thread">
+          <div class="muted">Vyber nebo zadej příjemce pro načtení zpráv.</div>
+        </div>
+
+        <form id="dmForm" class="reply-form">
+          <input id="dmTextInput" type="text" placeholder="Napiš soukromou zprávu..." required />
+          <button type="submit">Odeslat</button>
+        </form>
+        <div id="dmMsg"></div>
+      </div>
+    </div>
+
     <datalist id="czechCitiesList">
       <option value="Šenov"></option>
       <option value="Ostrava"></option>
@@ -436,7 +525,7 @@
       <option value="Čáslav"></option>
     </datalist>
 
-    <div class="footer-note">ZnovuSpojení · verze v5-fix</div>
+    <div class="footer-note">ZnovuSpojení · verze v6-auth-dm</div>
   </div>
 
   <script>
@@ -459,19 +548,35 @@
     const postMsg = document.getElementById("postMsg");
     const myPostsEl = document.getElementById("myPosts");
     const allPostsEl = document.getElementById("allPosts");
+    const allLockedBox = document.getElementById("allLockedBox");
+    const allUnlockedBox = document.getElementById("allUnlockedBox");
     const refreshBtn = document.getElementById("refreshBtn");
     const cityFilterInput = document.getElementById("cityFilterInput");
     const clearFilterBtn = document.getElementById("clearFilterBtn");
     const allCountEl = document.getElementById("allCount");
     const mineCountEl = document.getElementById("mineCount");
 
+    const dmLockedBox = document.getElementById("dmLockedBox");
+    const dmUnlockedBox = document.getElementById("dmUnlockedBox");
+    const dmRecipientInput = document.getElementById("dmRecipientInput");
+    const knownUsersList = document.getElementById("knownUsersList");
+    const dmThread = document.getElementById("dmThread");
+    const dmForm = document.getElementById("dmForm");
+    const dmTextInput = document.getElementById("dmTextInput");
+    const dmMsg = document.getElementById("dmMsg");
+    const refreshDmBtn = document.getElementById("refreshDmBtn");
+
     function switchTab(tabName) {
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === tabName);
       });
-      ["all", "new", "mine"].forEach((name) => {
+      ["all", "new", "mine", "dm"].forEach((name) => {
         document.getElementById(`tab-${name}`).style.display = name === tabName ? "block" : "none";
       });
+      if (tabName === "dm" && currentUser) {
+        loadUsersList();
+        loadDirectMessages();
+      }
     }
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -514,10 +619,23 @@
         authStatus.innerHTML = `Přihlášen jako <strong style="color:#f8fafc;">${escapeHtml(currentUser)}</strong>${adminBadge}`;
         authBox.style.display = "none";
         logoutBtn.style.display = "inline-block";
+        allLockedBox.style.display = "none";
+        allUnlockedBox.style.display = "block";
+        dmLockedBox.style.display = "none";
+        dmUnlockedBox.style.display = "block";
       } else {
-        authStatus.textContent = "Nejsi přihlášen – zadej uživatelské jméno a heslo";
+        authStatus.textContent = "Přihlas se pro zobrazení vzkazů a soukromých zpráv";
         authBox.style.display = "block";
         logoutBtn.style.display = "none";
+        allLockedBox.style.display = "block";
+        allUnlockedBox.style.display = "none";
+        dmLockedBox.style.display = "block";
+        dmUnlockedBox.style.display = "none";
+        allCountEl.textContent = "0";
+        mineCountEl.textContent = "0";
+        cachedPosts = [];
+        allPostsEl.innerHTML = "";
+        myPostsEl.innerHTML = `<div class="empty-state">Přihlas se pro zobrazení svých vzkazů.</div>`;
       }
     }
 
@@ -570,7 +688,8 @@
         passwordInput.value = "";
         updateAuthUI();
         setMsg(authMsg, endpoint === "/auth/register" ? "Účet vytvořen a přihlášen." : "Úspěšně přihlášeno.");
-        renderPostsLists(cachedPosts);
+        await loadPosts();
+        await loadUsersList();
       } catch (err) {
         setMsg(authMsg, err.message, true);
       }
@@ -585,10 +704,10 @@
       currentIsAdmin = false;
       updateAuthUI();
       setMsg(authMsg, "Byl jsi odhlášen.");
-      renderPostsLists(cachedPosts);
     });
 
     async function loadReplies(postId, container) {
+      if (!currentUser) return;
       try {
         const data = await apiFetch(`/posts/${postId}/replies`);
         const replies = data.replies || [];
@@ -617,10 +736,18 @@
       }
     }
 
+    function openDmWith(targetUsername) {
+      if (!targetUsername || targetUsername === currentUser) return;
+      dmRecipientInput.value = targetUsername.trim().toLowerCase();
+      switchTab("dm");
+      loadDirectMessages();
+    }
+
     function renderPostCard(post, allowDelete) {
       const div = document.createElement("div");
       div.className = "post";
       const canDeletePost = allowDelete && currentUser && (post.author_username === currentUser || currentIsAdmin);
+      const canDmAuthor = currentUser && post.author_username && post.author_username !== currentUser;
 
       div.innerHTML = `
         <div class="post-head">
@@ -628,8 +755,9 @@
             <span class="tag">${escapeHtml(post.city)} · ${escapeHtml(post.place)}</span>
             <span class="tag tag-time">${escapeHtml(post.event_date)} · ${escapeHtml(post.event_time)}</span>
           </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; flex-shrink:0;">
             <span class="badge">${escapeHtml(post.author_username)}</span>
+            ${canDmAuthor ? `<button class="ghost-sm" data-dm-user="${escapeHtml(post.author_username)}">Zpráva</button>` : ""}
             ${canDeletePost ? `<button class="danger" data-del="${post.id}">Smazat</button>` : ""}
           </div>
         </div>
@@ -643,6 +771,11 @@
           </form>
         ` : ""}
       `;
+
+      const dmBtn = div.querySelector("[data-dm-user]");
+      if (dmBtn) {
+        dmBtn.addEventListener("click", () => openDmWith(dmBtn.dataset.dmUser));
+      }
 
       const delBtn = div.querySelector("[data-del]");
       if (delBtn) {
@@ -681,20 +814,20 @@
     }
 
     function renderPostsLists(posts) {
+      if (!currentUser) {
+        updateAuthUI();
+        return;
+      }
+
       allCountEl.textContent = String(posts.length);
 
+      const mine = posts.filter((p) => p.author_username === currentUser);
+      mineCountEl.textContent = String(mine.length);
       myPostsEl.innerHTML = "";
-      if (!currentUser) {
-        mineCountEl.textContent = "0";
-        myPostsEl.innerHTML = `<div class="empty-state">Přihlas se nahoře uživatelským jménem a heslem pro zobrazení svých vzkazů.</div>`;
+      if (!mine.length) {
+        myPostsEl.innerHTML = `<div class="empty-state">Zatím nemáš žádné zveřejněné vzkazy.</div>`;
       } else {
-        const mine = posts.filter((p) => p.author_username === currentUser);
-        mineCountEl.textContent = String(mine.length);
-        if (!mine.length) {
-          myPostsEl.innerHTML = `<div class="empty-state">Zatím nemáš žádné zveřejněné vzkazy.</div>`;
-        } else {
-          mine.forEach((p) => myPostsEl.appendChild(renderPostCard(p, true)));
-        }
+        mine.forEach((p) => myPostsEl.appendChild(renderPostCard(p, true)));
       }
 
       const cityQuery = normalizeText(cityFilterInput.value);
@@ -713,6 +846,10 @@
     }
 
     async function loadPosts() {
+      if (!currentUser) {
+        updateAuthUI();
+        return;
+      }
       try {
         const data = await apiFetch("/posts");
         cachedPosts = data.posts || [];
@@ -721,6 +858,72 @@
         allPostsEl.innerHTML = `<p class="status-err">${escapeHtml(err.message)}</p>`;
       }
     }
+
+    async function loadUsersList() {
+      if (!currentUser) return;
+      try {
+        const data = await apiFetch("/users");
+        const users = data.users || [];
+        knownUsersList.innerHTML = users.map((u) => `<option value="${escapeHtml(u)}"></option>`).join("");
+      } catch {
+        // ignorovat, pokud endpoint /users není dostupný
+      }
+    }
+
+    async function loadDirectMessages() {
+      if (!currentUser) return;
+      const recipient = dmRecipientInput.value.trim().toLowerCase();
+      if (!recipient) {
+        dmThread.innerHTML = `<div class="muted">Zadej uživatelské jméno příjemce pro načtení soukromé konverzace.</div>`;
+        return;
+      }
+      try {
+        const data = await apiFetch(`/dm/${encodeURIComponent(recipient)}`);
+        const messages = data.messages || [];
+        if (!messages.length) {
+          dmThread.innerHTML = `<div class="muted">Zatím žádné soukromé zprávy s uživatelem <strong>${escapeHtml(recipient)}</strong>.</div>`;
+          return;
+        }
+        dmThread.innerHTML = messages.map((m) => {
+          const isMe = m.sender_username === currentUser;
+          return `<div class="dm-msg ${isMe ? "dm-me" : "dm-other"}">
+            <div class="dm-meta">${escapeHtml(m.sender_username)}</div>
+            <div>${escapeHtml(m.text)}</div>
+          </div>`;
+        }).join("");
+        dmThread.scrollTop = dmThread.scrollHeight;
+      } catch (err) {
+        dmThread.innerHTML = `<div class="status-err" style="margin:0;">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    dmRecipientInput.addEventListener("change", loadDirectMessages);
+    refreshDmBtn.addEventListener("click", loadDirectMessages);
+
+    dmForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setMsg(dmMsg, "");
+      if (!currentUser) {
+        setMsg(dmMsg, "Nejdřív se přihlas.", true);
+        return;
+      }
+      const recipient = dmRecipientInput.value.trim().toLowerCase();
+      const text = dmTextInput.value.trim();
+      if (!recipient || !text) {
+        setMsg(dmMsg, "Vyplň příjemce i text zprávy.", true);
+        return;
+      }
+      try {
+        await apiFetch(`/dm/${encodeURIComponent(recipient)}`, {
+          method: "POST",
+          body: JSON.stringify({ text }),
+        });
+        dmTextInput.value = "";
+        await loadDirectMessages();
+      } catch (err) {
+        setMsg(dmMsg, err.message, true);
+      }
+    });
 
     cityFilterInput.addEventListener("input", () => renderPostsLists(cachedPosts));
     clearFilterBtn.addEventListener("click", () => {
@@ -762,7 +965,10 @@
 
     (async () => {
       await checkSession();
-      await loadPosts();
+      if (currentUser) {
+        await loadPosts();
+        await loadUsersList();
+      }
     })();
   </script>
 </body>
