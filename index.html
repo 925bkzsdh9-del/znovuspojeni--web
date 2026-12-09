@@ -6,535 +6,211 @@
   <title>ZnovuSpojení</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
+      --bg: #060a13;
+      --card: rgba(15, 23, 42, 0.9);
+      --card-inner: rgba(11, 18, 34, 0.85);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.3);
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --danger: #dc2626;
-      --ok: #22c55e;
-      --err: #f87171;
+      --muted: #cbd5e1;
+      --primary: #3b82f6;
+      --primary-grad: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+      --ok: #4ade80;
+      --err: #fca5a5;
+      --shadow: 0 16px 36px rgba(2, 6, 23, 0.65);
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg) url("https://raw.githubusercontent.com/925bkzsdh9-del/znovuspojeni--web/main/bg.jpg") no-repeat center top;
+      background-size: cover;
+      background-attachment: fixed;
+      position: relative;
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(6, 10, 19, 0.45) 0%, rgba(6, 10, 19, 0.82) 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
     .wrap {
+      position: relative;
+      z-index: 1;
       max-width: 680px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 16px 14px 42px;
       display: grid;
-      gap: 16px;
+      gap: 14px;
     }
+
     .card {
       background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
     }
-    h1, h2 { margin: 0 0 8px; }
-    h1 { font-size: 1.5rem; }
-    h2 { font-size: 1.15rem; }
-    .muted { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
-    label { display: block; font-size: 0.9rem; margin: 10px 0 4px; color: #cbd5e1; }
+
+    .hero {
+      background: linear-gradient(145deg, rgba(30, 58, 138, 0.5) 0%, rgba(15, 23, 42, 0.94) 75%);
+      border-color: rgba(59, 130, 246, 0.3);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary-grad);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 40%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.86rem;
+      margin: 2px 0 0;
+    }
+
+    .muted {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin: 12px 0 5px;
+      color: #cbd5e1;
+    }
+
     input, textarea {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0f172a;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card-inner);
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.98rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    textarea { min-height: 84px; resize: vertical; }
-    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .filter-row { display: flex; gap: 8px; margin-top: 10px; }
-    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
     button {
       border: 0;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 0.95rem;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
       color: #fff;
-      background: var(--primary);
+      background: var(--primary-grad);
+      transition: transform 0.08s, opacity 0.15s;
     }
-    button:hover { background: var(--primary-hover); }
-    button.secondary { background: #334155; }
-    button.danger { background: var(--danger); padding: 6px 10px; font-size: 0.85rem; }
+
+    button:active { transform: scale(0.98); }
+    button:hover { opacity: 0.95; }
+
+    button.secondary {
+      background: rgba(51, 65, 85, 0.75);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    button.secondary:hover {
+      background: rgba(71, 85, 105, 0.88);
+    }
+
+    button.danger {
+      background: var(--danger-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    button.danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
     button.mini-del {
       background: transparent;
       color: #f87171;
-      padding: 0 4px;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-    .status-ok { color: var(--ok); font-size: 0.9rem; margin-top: 8px; }
-    .status-err { color: var(--err); font-size: 0.9rem; margin-top: 8px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .post {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
-      background: #0f172a;
-    }
-    .post-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .meta { font-weight: 700; font-size: 0.95rem; }
-    .badge {
-      display: inline-block;
-      font-size: 0.78rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #1e293b;
-      color: #cbd5e1;
-      border: 1px solid var(--border);
-    }
-    .badge-admin {
-      background: #c2410c;
-      color: #fff7ed;
-      border-color: #ea580c;
-      margin-left: 6px;
-      font-weight: 700;
-    }
-    .replies { margin-top: 10px; padding-top: 8px; border-top: 1px solid #1e293b; }
-    .reply { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.9rem; color: #cbd5e1; margin: 4px 0; }
-    .reply-form { display: flex; gap: 8px; margin-top: 8px; }
-    .reply-form input { padding: 8px 10px; font-size: 0.9rem; }
-    .reply-form button { padding: 8px 12px; font-size: 0.88rem; }
-    .footer-note { text-align: center; color: #64748b; font-size: 0.78rem; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="card">
-      <div class="topbar">
-        <div>
-          <h1>ZnovuSpojení</h1>
-          <p id="authStatus" class="muted">Nejsi přihlášen – zadej uživatelské jméno a heslo</p>
-        </div>
-        <button id="logoutBtn" class="secondary" style="display:none;">Odhlásit</button>
-      </div>
-
-      <div id="authBox">
-        <label for="usernameInput">Uživatelské jméno</label>
-        <input id="usernameInput" type="text" placeholder="např. dusan112" autocomplete="username" />
-
-        <label for="passwordInput">Heslo (min. 6 znaků)</label>
-        <input id="passwordInput" type="password" placeholder="Zadej heslo" autocomplete="current-password" />
-
-        <div class="btns">
-          <button id="loginBtn" type="button">Přihlásit se</button>
-          <button id="registerBtn" type="button" class="secondary">Vytvořit nový účet</button>
-        </div>
-      </div>
-
-      <div id="authMsg"></div>
-    </div>
-
-    <div class="card">
-      <h2>Nový vzkaz</h2>
-      <form id="postForm">
-        <label for="cityInput">Město *</label>
-        <input id="cityInput" type="text" list="czechCitiesList" placeholder="např. Šenov" required />
-
-        <label for="placeInput">Místo *</label>
-        <input id="placeInput" type="text" placeholder="např. Radniční náměstí" required />
-
-        <div class="row2">
-          <div>
-            <label for="dateInput">Datum *</label>
-            <input id="dateInput" type="text" placeholder="např. 9. 12. 2026" required />
-          </div>
-          <div>
-            <label for="timeInput">Čas *</label>
-            <input id="timeInput" type="text" placeholder="např. 9hod." required />
-          </div>
-        </div>
-
-        <label for="personInput">Popis osoby *</label>
-        <input id="personInput" type="text" placeholder="např. Červená bunda a černé kalhoty" required />
-
-        <label for="messageInput">Vzkaz *</label>
-        <textarea id="messageInput" placeholder="Napiš svůj vzkaz..." required></textarea>
-
-        <div class="btns">
-          <button type="submit">Zveřejnit vzkaz</button>
-        </div>
-      </form>
-      <div id="postMsg"></div>
-    </div>
-
-    <div class="card">
-      <h2>Moje vzkazy</h2>
-      <div id="myPosts"></div>
-    </div>
-
-    <div class="card">
-      <div class="topbar">
-        <h2 style="margin:0;">Aktivní vzkazy</h2>
-        <button id="refreshBtn" type="button" class="secondary">Obnovit</button>
-      </div>
-
-      <div class="filter-row">
-        <input id="cityFilterInput" type="text" list="czechCitiesList" placeholder="Hledat podle města (např. Šenov, Ostrava)..." />
-        <button id="clearFilterBtn" type="button" class="secondary">Vymazat</button>
-      </div>
-
-      <datalist id="czechCitiesList">
-        <option value="Šenov"></option>
-        <option value="Ostrava"></option>
-        <option value="Havířov"></option>
-        <option value="Frýdek-Místek"></option>
-        <option value="Karviná"></option>
-        <option value="Opava"></option>
-        <option value="Bohumín"></option>
-        <option value="Orlová"></option>
-        <option value="Český Těšín"></option>
-        <option value="Kopřivnice"></option>
-        <option value="Nový Jičín"></option>
-        <option value="Třinec"></option>
-        <option value="Praha"></option>
-        <option value="Brno"></option>
-        <option value="Plzeň"></option>
-        <option value="Liberec"></option>
-        <option value="Olomouc"></option>
-        <option value="České Budějovice"></option>
-        <option value="Hradec Králové"></option>
-        <option value="Ústí nad Labem"></option>
-        <option value="Pardubice"></option>
-        <option value="Zlín"></option>
-        <option value="Kladno"></option>
-        <option value="Most"></option>
-        <option value="Karlovy Vary"></option>
-        <option value="Jihlava"></option>
-        <option value="Teplice"></option>
-        <option value="Děčín"></option>
-        <option value="Chomutov"></option>
-        <option value="Přerov"></option>
-        <option value="Mladá Boleslav"></option>
-        <option value="Tábor"></option>
-        <option value="Znojmo"></option>
-        <option value="Kroměříž"></option>
-        <option value="Kutná Hora"></option>
-        <option value="Čáslav"></option>
-      </datalist>
-
-      <div id="allPosts"></div>
-    </div>
-
-    <div class="footer-note">ZnovuSpojení · verze admin-v3-cities</div>
-  </div>
-
-  <script>
-    const API_URL = "https://znovuspojeni-api.onrender.com";
-    const TOKEN_KEY = "znovuspojeni_token";
-    let currentUser = null;
-    let currentIsAdmin = false;
-    let cachedPosts = [];
-
-    const authStatus = document.getElementById("authStatus");
-    const authBox = document.getElementById("authBox");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const usernameInput = document.getElementById("usernameInput");
-    const passwordInput = document.getElementById("passwordInput");
-    const loginBtn = document.getElementById("loginBtn");
-    const registerBtn = document.getElementById("registerBtn");
-    const authMsg = document.getElementById("authMsg");
-
-    const postForm = document.getElementById("postForm");
-    const postMsg = document.getElementById("postMsg");
-    const myPostsEl = document.getElementById("myPosts");
-    const allPostsEl = document.getElementById("allPosts");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const cityFilterInput = document.getElementById("cityFilterInput");
-    const clearFilterBtn = document.getElementById("clearFilterBtn");
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    function normalizeText(str) {
-      return String(str || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .trim();
-    }
-
-    function getToken() {
-      return localStorage.getItem(TOKEN_KEY) || "";
-    }
-
-    function setToken(token) {
-      if (token) localStorage.setItem(TOKEN_KEY, token);
-      else localStorage.removeItem(TOKEN_KEY);
-    }
-
-    function setMsg(el, text, isError = false) {
-      el.className = text ? (isError ? "status-err" : "status-ok") : "";
-      el.textContent = text || "";
-    }
-
-    function updateAuthUI() {
-      if (currentUser) {
-        const adminBadge = currentIsAdmin ? `<span class="badge badge-admin">Správce</span>` : "";
-        authStatus.innerHTML = `Přihlášen jako <strong>${escapeHtml(currentUser)}</strong>${adminBadge}`;
-        authBox.style.display = "none";
-        logoutBtn.style.display = "inline-block";
-      } else {
-        authStatus.textContent = "Nejsi přihlášen – zadej uživatelské jméno a heslo";
-        authBox.style.display = "block";
-        logoutBtn.style.display = "none";
-      }
-    }
-
-    async function apiFetch(path, options = {}) {
-      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
-      const token = getToken();
-      if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(`${API_URL}${path}`, { ...options, headers });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `Chyba serveru (${res.status})`);
-      return data;
-    }
-
-    async function checkSession() {
-      const token = getToken();
-      if (!token) {
-        currentUser = null;
-        currentIsAdmin = false;
-        updateAuthUI();
-        return;
-      }
-      try {
-        const data = await apiFetch("/auth/me");
-        currentUser = data.username || null;
-        currentIsAdmin = Boolean(data.isAdmin) || data.username === "dusan112";
-        if (!currentUser) setToken("");
-      } catch {
-        currentUser = null;
-        currentIsAdmin = false;
-      }
-      updateAuthUI();
-    }
-
-    async function handleAuth(endpoint) {
-      setMsg(authMsg, "");
-      const username = usernameInput.value.trim().toLowerCase();
-      const password = passwordInput.value;
-      if (!username || !password) {
-        setMsg(authMsg, "Vyplň uživatelské jméno i heslo.", true);
-        return;
-      }
-      try {
-        const data = await apiFetch(endpoint, {
-          method: "POST",
-          body: JSON.stringify({ username, password }),
-        });
-        setToken(data.token);
-        currentUser = data.username;
-        currentIsAdmin = Boolean(data.isAdmin) || data.username === "dusan112";
-        passwordInput.value = "";
-        updateAuthUI();
-        setMsg(authMsg, endpoint === "/auth/register" ? "Účet vytvořen a přihlášen." : "Úspěšně přihlášeno.");
-        renderPostsLists(cachedPosts);
-      } catch (err) {
-        setMsg(authMsg, err.message, true);
-      }
-    }
-
-    loginBtn.addEventListener("click", () => handleAuth("/auth/login"));
-    registerBtn.addEventListener("click", () => handleAuth("/auth/register"));
-
-    logoutBtn.addEventListener("click", async () => {
-      setToken("");
-      currentUser = null;
-      currentIsAdmin = false;
-      updateAuthUI();
-      setMsg(authMsg, "Byl jsi odhlášen.");
-      renderPostsLists(cachedPosts);
-    });
-
-    async function loadReplies(postId, container) {
-      try {
-        const data = await apiFetch(`/posts/${postId}/replies`);
-        const replies = data.replies || [];
-        container.innerHTML = replies.length
-          ? replies.map((r) => {
-              const canDelReply = currentUser && (r.author_username === currentUser || currentIsAdmin);
-              return `<div class="reply">
-                <span><strong>${escapeHtml(r.author_username)}:</strong> ${escapeHtml(r.text)}</span>
-                ${canDelReply ? `<button class="mini-del" data-del-reply="${r.id}" title="Smazat reakci">×</button>` : ""}
-              </div>`;
-            }).join("")
-          : `<div class="reply" style="color:#64748b;">Zatím žádné reakce.</div>`;
-
-        container.querySelectorAll("[data-del-reply]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            try {
-              await apiFetch(`/replies/${btn.dataset.delReply}`, { method: "DELETE" });
-              await loadReplies(postId, container);
-            } catch (err) {
-              alert(err.message);
-            }
-          });
-        });
-      } catch {
-        container.innerHTML = `<div class="reply" style="color:#f87171;">Reakce se nepodařilo načíst.</div>`;
-      }
-    }
-
-    function renderPostCard(post, allowDelete) {
-      const div = document.createElement("div");
-      div.className = "post";
-      const canDeletePost = allowDelete && currentUser && (post.author_username === currentUser || currentIsAdmin);
-
-      div.innerHTML = `
-        <div class="post-head">
-          <div class="meta">${escapeHtml(post.city)} · ${escapeHtml(post.place)} · ${escapeHtml(post.event_date)} · ${escapeHtml(post.event_time)}</div>
-          <div>
-            <span class="badge">${escapeHtml(post.author_username)}</span>
-            ${canDeletePost ? `<button class="danger" data-del="${post.id}" style="margin-left:6px;">Smazat</button>` : ""}
-          </div>
-        </div>
-        <div class="muted" style="margin:6px 0;">Popis osoby: ${escapeHtml(post.person_desc)}</div>
-        <div>${escapeHtml(post.message)}</div>
-        <div class="replies" id="replies-${post.id}"></div>
-        ${currentUser ? `
-          <form class="reply-form" data-reply-post="${post.id}">
-            <input type="text" placeholder="Napsat reakci..." required />
-            <button type="submit">Reagovat</button>
-          </form>
-        ` : ""}
-      `;
-
-      const delBtn = div.querySelector("[data-del]");
-      if (delBtn) {
-        delBtn.addEventListener("click", async () => {
-          try {
-            await apiFetch(`/posts/${post.id}`, { method: "DELETE" });
-            await loadPosts();
-          } catch (err) {
-            alert(err.message);
-          }
-        });
-      }
-
-      const replyForm = div.querySelector("[data-reply-post]");
-      if (replyForm) {
-        replyForm.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const input = replyForm.querySelector("input");
-          const text = input.value.trim();
-          if (!text) return;
-          try {
-            await apiFetch(`/posts/${post.id}/replies`, {
-              method: "POST",
-              body: JSON.stringify({ text }),
-            });
-            input.value = "";
-            await loadReplies(post.id, div.querySelector(`#replies-${post.id}`));
-          } catch (err) {
-            alert(err.message);
-          }
-        });
-      }
-
-      loadReplies(post.id, div.querySelector(`#replies-${post.id}`));
-      return div;
-    }
-
-    function renderPostsLists(posts) {
-      myPostsEl.innerHTML = "";
-      if (!currentUser) {
-        myPostsEl.innerHTML = `<p class="muted">Přihlas se uživatelským jménem a heslem pro zobrazení svých vzkazů.</p>`;
-      } else {
-        const mine = posts.filter((p) => p.author_username === currentUser);
-        if (!mine.length) {
-          myPostsEl.innerHTML = `<p class="muted">Zatím nemáš žádné zveřejněné vzkazy.</p>`;
-        } else {
-          mine.forEach((p) => myPostsEl.appendChild(renderPostCard(p, true)));
-        }
-      }
-
-      const cityQuery = normalizeText(cityFilterInput.value);
-      const filteredPosts = cityQuery
-        ? posts.filter((p) => normalizeText(p.city).includes(cityQuery))
-        : posts;
-
-      allPostsEl.innerHTML = "";
-      if (!filteredPosts.length) {
-        allPostsEl.innerHTML = cityQuery
-          ? `<p class="muted">Pro město „${escapeHtml(cityFilterInput.value.trim())}“ nejsou žádné aktivní vzkazy.</p>`
-          : `<p class="muted">Zatím nejsou zveřejněny žádné vzkazy.</p>`;
-      } else {
-        filteredPosts.forEach((p) => allPostsEl.appendChild(renderPostCard(p, currentIsAdmin)));
-      }
-    }
-
-    async function loadPosts() {
-      try {
-        const data = await apiFetch("/posts");
-        cachedPosts = data.posts || [];
-        renderPostsLists(cachedPosts);
-      } catch (err) {
-        allPostsEl.innerHTML = `<p class="status-err">${escapeHtml(err.message)}</p>`;
-      }
-    }
-
-    cityFilterInput.addEventListener("input", () => renderPostsLists(cachedPosts));
-    clearFilterBtn.addEventListener("click", () => {
-      cityFilterInput.value = "";
-      renderPostsLists(cachedPosts);
-    });
-
-    postForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      setMsg(postMsg, "");
-      if (!currentUser) {
-        setMsg(postMsg, "Nejdřív se přihlas uživatelským jménem a heslem.", true);
-        return;
-      }
-
-      try {
-        await apiFetch("/posts", {
-          method: "POST",
-          body: JSON.stringify({
-            city: document.getElementById("cityInput").value.trim(),
-            place: document.getElementById("placeInput").value.trim(),
-            event_date: document.getElementById("dateInput").value.trim(),
-            event_time: document.getElementById("timeInput").value.trim(),
-            person_desc: document.getElementById("personInput").value.trim(),
-            message: document.getElementById("messageInput").value.trim(),
-          }),
-        });
-        document.getElementById("personInput").value = "";
-        document.getElementById("messageInput").value = "";
-        setMsg(postMsg, "Vzkaz byl zveřejněn.");
-        await loadPosts();
-      } catch (err) {
-        setMsg(postMsg, err.message, true);
-      }
-    });
-
-    refreshBtn.addEventListener("click", loadPosts);
-
-    (async () => {
-      await checkSession();
-      await loadPosts();
-    })();
-  </script>
-</body>
-</html>
+      padding: 2px 6px;
+      font-size: 0
