@@ -430,4 +430,287 @@
     }
 
     async function callApi(path, options) {
-      const
+      const res = await fetch(API_BASE + path, {
+        headers: {
+          "Content-Type": "application/json",
+          "X-User-Id": getActiveUserId()
+        },
+        ...(options || {})
+      });
+      const text = await res.text();
+      let parsed = text;
+      try {
+        parsed = text ? JSON.parse(text) : null;
+      } catch (_) {}
+
+      if (!res.ok) {
+        const errMsg = parsed && typeof parsed === "object"
+          ? (parsed.error || parsed.detail || parsed.message || JSON.stringify(parsed))
+          : (text || ("HTTP " + res.status));
+        throw new Error(errMsg);
+      }
+      return parsed;
+    }
+
+    async function checkHealth() {
+      try {
+        const h = await callApi("/health");
+        apiStatus.textContent = "API připojeno" + (h && h.ok ? " (stav OK)" : "");
+      } catch (e) {
+        apiStatus.textContent = "API hlásí chybu: " + e.message;
+      }
+    }
+
+    function renderPostsList(items) {
+      postsContainer.innerHTML = "";
+      if (!Array.isArray(items) || items.length === 0) {
+        postsContainer.className = "muted";
+        postsContainer.textContent = "Zatím tu nejsou žádné vzkazy.";
+        return;
+      }
+
+      postsContainer.className = "";
+      items.forEach(function (item) {
+        const article = document.createElement("article");
+        article.className = "post";
+
+        const head = document.createElement("div");
+        head.className = "post-head";
+        const metaParts = [item.city, item.locationLabel, item.encounterDate, item.timeWindow].filter(Boolean);
+        head.textContent = metaParts.join(" · ");
+        article.appendChild(head);
+
+        if (item.personDescription) {
+          const person = document.createElement("div");
+          person.className = "post-head";
+          person.textContent = "Popis osoby: " + item.personDescription;
+          article.appendChild(person);
+        }
+
+        const body = document.createElement("p");
+        body.className = "post-body";
+        body.textContent = item.message || "";
+        article.appendChild(body);
+
+        const replyBtn = document.createElement("button");
+        replyBtn.type = "button";
+        replyBtn.className = "btn-small";
+        replyBtn.textContent = "Reagovat";
+
+        const replyBox = document.createElement("div");
+        replyBox.className = "reply-box";
+        replyBox.style.display = "none";
+
+        const textarea = document.createElement("textarea");
+        textarea.maxLength = 300;
+        textarea.placeholder = "Napiš úvodní reakci na tento vzkaz…";
+
+        const sendBtn = document.createElement("button");
+        sendBtn.type = "button";
+        sendBtn.className = "btn-small";
+        sendBtn.textContent = "Odeslat reakci";
+
+        const info = document.createElement("div");
+        info.className = "muted";
+        info.style.marginTop = "6px";
+
+        replyBtn.addEventListener("click", function () {
+          if (!ensureLoggedIn()) return;
+          replyBox.style.display = replyBox.style.display === "none" ? "block" : "none";
+        });
+
+        sendBtn.addEventListener("click", async function () {
+          if (!ensureLoggedIn()) return;
+          const msg = textarea.value.trim();
+          if (!msg) {
+            info.textContent = "Napiš nejprve text reakce.";
+            return;
+          }
+          sendBtn.disabled = true;
+          info.textContent = "Odesílám reakci…";
+          try {
+            await callApi("/api/encounters/" + encodeURIComponent(item.id) + "/threads", {
+              method: "POST",
+              body: JSON.stringify({ message: msg })
+            });
+            textarea.value = "";
+            info.textContent = "Reakce odeslána.";
+            await loadBootstrap();
+          } catch (e) {
+            info.textContent = "Chyba: " + e.message;
+          } finally {
+            sendBtn.disabled = false;
+          }
+        });
+
+        replyBox.appendChild(textarea);
+        replyBox.appendChild(sendBtn);
+        replyBox.appendChild(info);
+
+        article.appendChild(replyBtn);
+        article.appendChild(replyBox);
+        postsContainer.appendChild(article);
+      });
+    }
+
+    function renderThreadsList(threads) {
+      threadsContainer.innerHTML = "";
+      if (!Array.isArray(threads) || threads.length === 0) {
+        threadsContainer.className = "muted";
+        threadsContainer.textContent = "Zatím nemáš žádné konverzace.";
+        return;
+      }
+
+      threadsContainer.className = "";
+      threads.forEach(function (t) {
+        const box = document.createElement("div");
+        box.className = "thread";
+
+        const head = document.createElement("div");
+        head.className = "post-head";
+        head.textContent = "Vlákno #" + t.id + " · stav: " + t.status;
+        box.appendChild(head);
+
+        (t.messages || []).forEach(function (m) {
+          const mDiv = document.createElement("div");
+          mDiv.className = "msg-item";
+
+          const mMeta = document.createElement("div");
+          mMeta.className = "msg-meta";
+          mMeta.textContent = m.senderId;
+
+          const mText = document.createElement("div");
+          mText.textContent = m.body;
+
+          mDiv.appendChild(mMeta);
+          mDiv.appendChild(mText);
+          box.appendChild(mDiv);
+        });
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 600;
+        input.placeholder = "Odpovědět ve vlákně…";
+        input.style.marginTop = "8px";
+        input.style.marginBottom = "8px";
+
+        const replyMsgBtn = document.createElement("button");
+        replyMsgBtn.type = "button";
+        replyMsgBtn.className = "btn-small";
+        replyMsgBtn.textContent = "Poslat zprávu";
+
+        const tInfo = document.createElement("div");
+        tInfo.className = "muted";
+        tInfo.style.marginTop = "6px";
+
+        replyMsgBtn.addEventListener("click", async function () {
+          if (!ensureLoggedIn()) return;
+          const body = input.value.trim();
+          if (!body) return;
+          replyMsgBtn.disabled = true;
+          tInfo.textContent = "Odesílám…";
+          try {
+            await callApi("/api/threads/" + encodeURIComponent(t.id) + "/messages", {
+              method: "POST",
+              body: JSON.stringify({ body })
+            });
+            input.value = "";
+            tInfo.textContent = "";
+            await loadBootstrap();
+          } catch (e) {
+            tInfo.textContent = "Chyba: " + e.message;
+          } finally {
+            replyMsgBtn.disabled = false;
+          }
+        });
+
+        box.appendChild(input);
+        box.appendChild(replyMsgBtn);
+        box.appendChild(tInfo);
+        threadsContainer.appendChild(box);
+      });
+    }
+
+    async function loadBootstrap() {
+      refreshBtn.disabled = true;
+      try {
+        const data = await callApi("/api/bootstrap");
+        renderPostsList((data && data.encounters) || []);
+        renderThreadsList((data && data.threads) || []);
+      } catch (e) {
+        postsContainer.className = "muted";
+        postsContainer.textContent = "Chyba načítání vzkazů: " + e.message;
+        threadsContainer.className = "muted";
+        threadsContainer.textContent = "Chyba načítání konverzací.";
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    loginForm.addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      const email = normalizeEmail(emailInput.value);
+      if (!email) {
+        showAuthStatus("err", "Zadej platný e-mail.");
+        return;
+      }
+      if (!gdprCheck.checked) {
+        showAuthStatus("err", "Pro pokračování musíš odkliknout souhlas se zásadami GDPR.");
+        return;
+      }
+
+      localStorage.setItem(STORAGE_EMAIL_KEY, email);
+      localStorage.setItem(STORAGE_GDPR_KEY, "1");
+      syncSessionUi();
+      showAuthStatus("ok", "Přihlášeno jako " + email + " (GDPR potvrzeno).");
+      await loadBootstrap();
+    });
+
+    logoutBtn.addEventListener("click", async function () {
+      localStorage.removeItem(STORAGE_EMAIL_KEY);
+      localStorage.removeItem(STORAGE_GDPR_KEY);
+      gdprCheck.checked = false;
+      syncSessionUi();
+      showAuthStatus("info", "Byl/a jsi odhlášen/a.");
+      await loadBootstrap();
+    });
+
+    postForm.addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      if (!ensureLoggedIn()) return;
+
+      submitBtn.disabled = true;
+      showStatus("info", "Odesílám vzkaz…");
+
+      const payload = {
+        city: document.getElementById("city").value.trim(),
+        locationLabel: document.getElementById("place").value.trim(),
+        encounterDate: document.getElementById("eventDate").value,
+        timeWindow: document.getElementById("timeWindow").value.trim(),
+        personDescription: document.getElementById("personDesc").value.trim(),
+        message: document.getElementById("message").value.trim()
+      };
+
+      try {
+        await callApi("/api/encounters", {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        postForm.reset();
+        showStatus("ok", "Vzkaz uložen.");
+        await loadBootstrap();
+      } catch (e) {
+        showStatus("err", "Chyba ukládání: " + e.message);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    refreshBtn.addEventListener("click", loadBootstrap);
+
+    syncSessionUi();
+    checkHealth();
+    loadBootstrap();
+  </script>
+</body>
+</html>
