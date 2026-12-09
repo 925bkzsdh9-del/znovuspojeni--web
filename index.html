@@ -210,3 +210,224 @@
       background: rgba(46, 160, 67, 0.16);
       color: #7ee787;
       border: 1px solid rgba(46, 160, 67, 0.4);
+    }
+
+    .status.err {
+      background: rgba(248, 81, 73, 0.16);
+      color: #ffa198;
+      border: 1px solid rgba(248, 81, 73, 0.4);
+    }
+
+    .status.info {
+      background: rgba(47, 129, 247, 0.14);
+      color: #9ec5fe;
+      border: 1px solid rgba(47, 129, 247, 0.35);
+    }
+
+    .post,
+    .thread {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .post-head {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .post-body {
+      margin: 0 0 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .reply-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .reply-box textarea {
+      min-height: 65px;
+      margin-bottom: 8px;
+    }
+
+    .msg-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+
+    .msg-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ZnovuSpojení</h1>
+      <p class="subtitle">Nástěnka setkání a vzkazů z míst a událostí.</p>
+      <div id="apiStatus" class="api-bar">Připojuji k API…</div>
+
+      <div class="safety-box" role="alert">
+        <strong>Bezpečnost při domlouvání schůzek</strong>
+        Při domlouvání schůzky buď opatrný/á, nesdílej hned soukromé údaje a dokud člověka skutečně nepoznáš, scházej se výhradně na veřejných místech s větším počtem lidí.
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Přihlášení e-mailem</h2>
+
+      <div id="loggedInBar" class="session-row" style="display: none;">
+        <div>Přihlášen/a jako: <strong id="currentUserLabel"></strong></div>
+        <button id="logoutBtn" type="button" class="btn-small">Odhlásit</button>
+      </div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="emailInput">E-mail *</label>
+          <input id="emailInput" name="email" type="email" required maxlength="120" placeholder="např. petr@example.cz" />
+        </div>
+
+        <div class="gdpr-box">
+          <strong>Zásady ochrany osobních údajů (GDPR):</strong> Tvůj e-mail slouží k identifikaci účtu při práci se vzkazy a konverzacemi a zadané vzkazy či zprávy se ukládají do databáze aplikace za účelem jejího fungování. Neposílej do vzkazů citlivé osobní údaje.
+        </div>
+
+        <label class="checkbox-row">
+          <input id="gdprCheck" type="checkbox" required />
+          <span>Souhlasím se zásadami ochrany osobních údajů (GDPR) a beru na vědomí bezpečnostní doporučení pro schůzky. *</span>
+        </label>
+
+        <div style="margin-top: 12px;">
+          <button id="loginBtn" type="submit">Pokračovat e-mailem</button>
+        </div>
+        <div id="authStatus" class="status"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Nový vzkaz</h2>
+      <form id="postForm">
+        <div class="field">
+          <label for="city">Město *</label>
+          <input id="city" name="city" type="text" required maxlength="100" placeholder="např. Ostrava" />
+        </div>
+        <div class="field">
+          <label for="place">Místo / podnik / akce *</label>
+          <input id="place" name="place" type="text" required maxlength="150" placeholder="např. vlak, festival, kavárna" />
+        </div>
+        <div class="field">
+          <label for="eventDate">Datum setkání *</label>
+          <input id="eventDate" name="eventDate" type="date" required />
+        </div>
+        <div class="field">
+          <label for="timeWindow">Časové rozmezí *</label>
+          <input id="timeWindow" name="timeWindow" type="text" required maxlength="80" placeholder="např. kolem 18:00" />
+        </div>
+        <div class="field">
+          <label for="personDesc">Popis osoby *</label>
+          <input id="personDesc" name="personDescription" type="text" required maxlength="250" placeholder="např. černá mikina, batoh" />
+        </div>
+        <div class="field">
+          <label for="message">Vzkaz *</label>
+          <textarea id="message" name="message" required maxlength="500" placeholder="Napiš svůj vzkaz…"></textarea>
+        </div>
+        <button id="submitBtn" type="submit">Zveřejnit vzkaz</button>
+        <div id="formStatus" class="status"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2>Aktivní vzkazy</h2>
+        <button id="refreshBtn" type="button" class="btn-small">Obnovit</button>
+      </div>
+      <div id="postsContainer" class="muted">Načítám vzkazy…</div>
+    </section>
+
+    <section class="card">
+      <h2>Moje konverzace</h2>
+      <div id="threadsContainer" class="muted">Načítám konverzace…</div>
+    </section>
+  </div>
+
+  <script>
+    const API_BASE = "https://znovuspojeni-api.onrender.com";
+    const STORAGE_EMAIL_KEY = "znovuspojeni_user_email";
+    const STORAGE_GDPR_KEY = "znovuspojeni_gdpr_accepted";
+
+    const apiStatus = document.getElementById("apiStatus");
+    const loginForm = document.getElementById("loginForm");
+    const emailInput = document.getElementById("emailInput");
+    const gdprCheck = document.getElementById("gdprCheck");
+    const loggedInBar = document.getElementById("loggedInBar");
+    const currentUserLabel = document.getElementById("currentUserLabel");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const authStatus = document.getElementById("authStatus");
+
+    const postForm = document.getElementById("postForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const formStatus = document.getElementById("formStatus");
+    const postsContainer = document.getElementById("postsContainer");
+    const threadsContainer = document.getElementById("threadsContainer");
+
+    function normalizeEmail(val) {
+      return String(val || "").trim().toLowerCase();
+    }
+
+    function getActiveUserId() {
+      const savedEmail = normalizeEmail(localStorage.getItem(STORAGE_EMAIL_KEY));
+      const gdprAccepted = localStorage.getItem(STORAGE_GDPR_KEY) === "1";
+      return savedEmail && gdprAccepted ? savedEmail : "guest";
+    }
+
+    function syncSessionUi() {
+      const savedEmail = normalizeEmail(localStorage.getItem(STORAGE_EMAIL_KEY));
+      const gdprAccepted = localStorage.getItem(STORAGE_GDPR_KEY) === "1";
+      const isLoggedIn = Boolean(savedEmail && gdprAccepted);
+
+      if (isLoggedIn) {
+        loggedInBar.style.display = "flex";
+        currentUserLabel.textContent = savedEmail;
+        emailInput.value = savedEmail;
+        gdprCheck.checked = true;
+      } else {
+        loggedInBar.style.display = "none";
+        currentUserLabel.textContent = "";
+      }
+    }
+
+    function showAuthStatus(type, msg) {
+      authStatus.className = "status show " + type;
+      authStatus.textContent = msg;
+    }
+
+    function showStatus(type, msg) {
+      formStatus.className = "status show " + type;
+      formStatus.textContent = msg;
+    }
+
+    function ensureLoggedIn() {
+      const savedEmail = normalizeEmail(localStorage.getItem(STORAGE_EMAIL_KEY));
+      const gdprAccepted = localStorage.getItem(STORAGE_GDPR_KEY) === "1";
+      if (!savedEmail || !gdprAccepted) {
+        showAuthStatus("err", "Nejprve zadej svůj e-mail a odklikni souhlas se zásadami GDPR.");
+        emailInput.focus();
+        return false;
+      }
+      return true;
+    }
+
+    async function callApi(path, options) {
+      const
