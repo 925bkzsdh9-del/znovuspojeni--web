@@ -69,6 +69,16 @@
       font-size: 0.86rem;
     }
 
+    .user-switch {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
     .field {
       margin-bottom: 12px;
     }
@@ -82,6 +92,7 @@
 
     input,
     textarea,
+    select,
     button {
       width: 100%;
       border-radius: 8px;
@@ -90,11 +101,18 @@
     }
 
     input,
-    textarea {
+    textarea,
+    select {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 10px 12px;
+    }
+
+    select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.86rem;
     }
 
     textarea {
@@ -169,12 +187,13 @@
       border: 1px solid rgba(47, 129, 247, 0.35);
     }
 
-    .post {
+    .post,
+    .thread {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .post-head {
@@ -184,9 +203,35 @@
     }
 
     .post-body {
-      margin: 0;
+      margin: 0 0 10px;
       white-space: pre-wrap;
       word-break: break-word;
+    }
+
+    .reply-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .reply-box textarea {
+      min-height: 65px;
+      margin-bottom: 8px;
+    }
+
+    .msg-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+
+    .msg-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 2px;
     }
   </style>
 </head>
@@ -196,6 +241,13 @@
       <h1>ZnovuSpojení</h1>
       <p class="subtitle">Nástěnka setkání a vzkazů z míst a událostí.</p>
       <div id="apiStatus" class="api-bar">Připojuji k API…</div>
+      <div class="user-switch">
+        <span>Aktivní uživatel:</span>
+        <select id="userSelect">
+          <option value="user_demo_1">user_demo_1</option>
+          <option value="user_demo_2">user_demo_2</option>
+        </select>
+      </div>
     </header>
 
     <section class="card">
@@ -237,17 +289,28 @@
       </div>
       <div id="postsContainer" class="muted">Načítám vzkazy…</div>
     </section>
+
+    <section class="card">
+      <h2>Moje konverzace</h2>
+      <div id="threadsContainer" class="muted">Načítám konverzace…</div>
+    </section>
   </div>
 
   <script>
     const API_BASE = "https://znovuspojeni-api.onrender.com";
 
     const apiStatus = document.getElementById("apiStatus");
+    const userSelect = document.getElementById("userSelect");
     const postForm = document.getElementById("postForm");
     const submitBtn = document.getElementById("submitBtn");
     const refreshBtn = document.getElementById("refreshBtn");
     const formStatus = document.getElementById("formStatus");
     const postsContainer = document.getElementById("postsContainer");
+    const threadsContainer = document.getElementById("threadsContainer");
+
+    function currentUserId() {
+      return userSelect.value || "user_demo_1";
+    }
 
     function showStatus(type, msg) {
       formStatus.className = "status show " + type;
@@ -258,7 +321,7 @@
       const res = await fetch(API_BASE + path, {
         headers: {
           "Content-Type": "application/json",
-          "X-User-Id": "user_demo_1"
+          "X-User-Id": currentUserId()
         },
         ...(options || {})
       });
@@ -317,19 +380,153 @@
         body.textContent = item.message || "";
         article.appendChild(body);
 
+        const replyBtn = document.createElement("button");
+        replyBtn.type = "button";
+        replyBtn.className = "btn-small";
+        replyBtn.textContent = "Reagovat";
+
+        const replyBox = document.createElement("div");
+        replyBox.className = "reply-box";
+        replyBox.style.display = "none";
+
+        const textarea = document.createElement("textarea");
+        textarea.maxLength = 300;
+        textarea.placeholder = "Napiš úvodní reakci na tento vzkaz…";
+
+        const sendBtn = document.createElement("button");
+        sendBtn.type = "button";
+        sendBtn.className = "btn-small";
+        sendBtn.textContent = "Odeslat reakci";
+
+        const info = document.createElement("div");
+        info.className = "muted";
+        info.style.marginTop = "6px";
+
+        replyBtn.addEventListener("click", function () {
+          replyBox.style.display = replyBox.style.display === "none" ? "block" : "none";
+        });
+
+        sendBtn.addEventListener("click", async function () {
+          const msg = textarea.value.trim();
+          if (!msg) {
+            info.textContent = "Napiš nejprve text reakce.";
+            return;
+          }
+          sendBtn.disabled = true;
+          info.textContent = "Odesílám reakci…";
+          try {
+            await callApi("/api/encounters/" + encodeURIComponent(item.id) + "/threads", {
+              method: "POST",
+              body: JSON.stringify({ message: msg })
+            });
+            textarea.value = "";
+            info.textContent = "Reakce odeslána.";
+            await loadBootstrap();
+          } catch (e) {
+            info.textContent = "Chyba: " + e.message;
+          } finally {
+            sendBtn.disabled = false;
+          }
+        });
+
+        replyBox.appendChild(textarea);
+        replyBox.appendChild(sendBtn);
+        replyBox.appendChild(info);
+
+        article.appendChild(replyBtn);
+        article.appendChild(replyBox);
         postsContainer.appendChild(article);
       });
     }
 
-    async function loadPostsList() {
+    function renderThreadsList(threads) {
+      threadsContainer.innerHTML = "";
+      if (!Array.isArray(threads) || threads.length === 0) {
+        threadsContainer.className = "muted";
+        threadsContainer.textContent = "Zatím nemáš žádné konverzace.";
+        return;
+      }
+
+      threadsContainer.className = "";
+      threads.forEach(function (t) {
+        const box = document.createElement("div");
+        box.className = "thread";
+
+        const head = document.createElement("div");
+        head.className = "post-head";
+        head.textContent = "Vlákno #" + t.id + " · stav: " + t.status;
+        box.appendChild(head);
+
+        (t.messages || []).forEach(function (m) {
+          const mDiv = document.createElement("div");
+          mDiv.className = "msg-item";
+
+          const mMeta = document.createElement("div");
+          mMeta.className = "msg-meta";
+          mMeta.textContent = m.senderId;
+
+          const mText = document.createElement("div");
+          mText.textContent = m.body;
+
+          mDiv.appendChild(mMeta);
+          mDiv.appendChild(mText);
+          box.appendChild(mDiv);
+        });
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 600;
+        input.placeholder = "Odpovědět ve vlákně…";
+        input.style.marginTop = "8px";
+        input.style.marginBottom = "8px";
+
+        const replyMsgBtn = document.createElement("button");
+        replyMsgBtn.type = "button";
+        replyMsgBtn.className = "btn-small";
+        replyMsgBtn.textContent = "Poslat zprávu";
+
+        const tInfo = document.createElement("div");
+        tInfo.className = "muted";
+        tInfo.style.marginTop = "6px";
+
+        replyMsgBtn.addEventListener("click", async function () {
+          const body = input.value.trim();
+          if (!body) return;
+          replyMsgBtn.disabled = true;
+          tInfo.textContent = "Odesílám…";
+          try {
+            await callApi("/api/threads/" + encodeURIComponent(t.id) + "/messages", {
+              method: "POST",
+              body: JSON.stringify({ body })
+            });
+            input.value = "";
+            tInfo.textContent = "";
+            await loadBootstrap();
+          } catch (e) {
+            tInfo.textContent = "Chyba: " + e.message;
+          } finally {
+            replyMsgBtn.disabled = false;
+          }
+        });
+
+        box.appendChild(input);
+        box.appendChild(replyMsgBtn);
+        box.appendChild(tInfo);
+        threadsContainer.appendChild(box);
+      });
+    }
+
+    async function loadBootstrap() {
       refreshBtn.disabled = true;
       try {
         const data = await callApi("/api/bootstrap");
-        const list = (data && Array.isArray(data.encounters)) ? data.encounters : [];
-        renderPostsList(list);
+        renderPostsList((data && data.encounters) || []);
+        renderThreadsList((data && data.threads) || []);
       } catch (e) {
         postsContainer.className = "muted";
         postsContainer.textContent = "Chyba načítání vzkazů: " + e.message;
+        threadsContainer.className = "muted";
+        threadsContainer.textContent = "Chyba načítání konverzací.";
       } finally {
         refreshBtn.disabled = false;
       }
@@ -356,7 +553,7 @@
         });
         postForm.reset();
         showStatus("ok", "Vzkaz uložen.");
-        await loadPostsList();
+        await loadBootstrap();
       } catch (e) {
         showStatus("err", "Chyba ukládání: " + e.message);
       } finally {
@@ -364,10 +561,11 @@
       }
     });
 
-    refreshBtn.addEventListener("click", loadPostsList);
+    refreshBtn.addEventListener("click", loadBootstrap);
+    userSelect.addEventListener("change", loadBootstrap);
 
     checkHealth();
-    loadPostsList();
+    loadBootstrap();
   </script>
 </body>
 </html>
