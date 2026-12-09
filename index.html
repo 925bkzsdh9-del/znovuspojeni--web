@@ -68,6 +68,13 @@
     button:hover { background: var(--primary-hover); }
     button.secondary { background: #334155; }
     button.danger { background: var(--danger); padding: 6px 10px; font-size: 0.85rem; }
+    button.mini-del {
+      background: transparent;
+      color: #f87171;
+      padding: 0 4px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
     .status-ok { color: var(--ok); font-size: 0.9rem; margin-top: 8px; }
     .status-err { color: var(--err); font-size: 0.9rem; margin-top: 8px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -89,11 +96,19 @@
       color: #cbd5e1;
       border: 1px solid var(--border);
     }
+    .badge-admin {
+      background: #c2410c;
+      color: #fff7ed;
+      border-color: #ea580c;
+      margin-left: 6px;
+      font-weight: 700;
+    }
     .replies { margin-top: 10px; padding-top: 8px; border-top: 1px solid #1e293b; }
-    .reply { font-size: 0.9rem; color: #cbd5e1; margin: 4px 0; }
+    .reply { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.9rem; color: #cbd5e1; margin: 4px 0; }
     .reply-form { display: flex; gap: 8px; margin-top: 8px; }
     .reply-form input { padding: 8px 10px; font-size: 0.9rem; }
     .reply-form button { padding: 8px 12px; font-size: 0.88rem; }
+    .footer-note { text-align: center; color: #64748b; font-size: 0.78rem; }
   </style>
 </head>
 <body>
@@ -109,7 +124,7 @@
 
       <div id="authBox">
         <label for="usernameInput">Uživatelské jméno</label>
-        <input id="usernameInput" type="text" placeholder="např. dusan" autocomplete="username" />
+        <input id="usernameInput" type="text" placeholder="např. dusan112" autocomplete="username" />
 
         <label for="passwordInput">Heslo (min. 6 znaků)</label>
         <input id="passwordInput" type="password" placeholder="Zadej heslo" autocomplete="current-password" />
@@ -168,12 +183,15 @@
       </div>
       <div id="allPosts"></div>
     </div>
+
+    <div class="footer-note">ZnovuSpojení · verze admin-v2</div>
   </div>
 
   <script>
     const API_URL = "https://znovuspojeni-api.onrender.com";
     const TOKEN_KEY = "znovuspojeni_token";
     let currentUser = null;
+    let currentIsAdmin = false;
 
     const authStatus = document.getElementById("authStatus");
     const authBox = document.getElementById("authBox");
@@ -189,6 +207,14 @@
     const myPostsEl = document.getElementById("myPosts");
     const allPostsEl = document.getElementById("allPosts");
     const refreshBtn = document.getElementById("refreshBtn");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
 
     function getToken() {
       return localStorage.getItem(TOKEN_KEY) || "";
@@ -206,7 +232,8 @@
 
     function updateAuthUI() {
       if (currentUser) {
-        authStatus.textContent = `Přihlášen jako ${currentUser}`;
+        const adminBadge = currentIsAdmin ? `<span class="badge badge-admin">Správce</span>` : "";
+        authStatus.innerHTML = `Přihlášen jako <strong>${escapeHtml(currentUser)}</strong>${adminBadge}`;
         authBox.style.display = "none";
         logoutBtn.style.display = "inline-block";
       } else {
@@ -230,22 +257,25 @@
       const token = getToken();
       if (!token) {
         currentUser = null;
+        currentIsAdmin = false;
         updateAuthUI();
         return;
       }
       try {
         const data = await apiFetch("/auth/me");
         currentUser = data.username || null;
+        currentIsAdmin = Boolean(data.isAdmin);
         if (!currentUser) setToken("");
       } catch {
         currentUser = null;
+        currentIsAdmin = false;
       }
       updateAuthUI();
     }
 
     async function handleAuth(endpoint) {
       setMsg(authMsg, "");
-      const username = usernameInput.value.trim();
+      const username = usernameInput.value.trim().toLowerCase();
       const password = passwordInput.value;
       if (!username || !password) {
         setMsg(authMsg, "Vyplň uživatelské jméno i heslo.", true);
@@ -258,6 +288,7 @@
         });
         setToken(data.token);
         currentUser = data.username;
+        currentIsAdmin = Boolean(data.isAdmin) || data.username === "dusan112";
         passwordInput.value = "";
         updateAuthUI();
         setMsg(authMsg, endpoint === "/auth/register" ? "Účet vytvořen a přihlášen." : "Úspěšně přihlášeno.");
@@ -273,26 +304,36 @@
     logoutBtn.addEventListener("click", async () => {
       setToken("");
       currentUser = null;
+      currentIsAdmin = false;
       updateAuthUI();
       setMsg(authMsg, "Byl jsi odhlášen.");
       await loadPosts();
     });
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
 
     async function loadReplies(postId, container) {
       try {
         const data = await apiFetch(`/posts/${postId}/replies`);
         const replies = data.replies || [];
         container.innerHTML = replies.length
-          ? replies.map((r) => `<div class="reply"><strong>${escapeHtml(r.author_username)}:</strong> ${escapeHtml(r.text)}</div>`).join("")
+          ? replies.map((r) => {
+              const canDelReply = currentUser && (r.author_username === currentUser || currentIsAdmin);
+              return `<div class="reply">
+                <span><strong>${escapeHtml(r.author_username)}:</strong> ${escapeHtml(r.text)}</span>
+                ${canDelReply ? `<button class="mini-del" data-del-reply="${r.id}" title="Smazat reakci">×</button>` : ""}
+              </div>`;
+            }).join("")
           : `<div class="reply" style="color:#64748b;">Zatím žádné reakce.</div>`;
+
+        container.querySelectorAll("[data-del-reply]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            try {
+              await apiFetch(`/replies/${btn.dataset.delReply}`, { method: "DELETE" });
+              await loadReplies(postId, container);
+            } catch (err) {
+              alert(err.message);
+            }
+          });
+        });
       } catch {
         container.innerHTML = `<div class="reply" style="color:#f87171;">Reakce se nepodařilo načíst.</div>`;
       }
@@ -301,12 +342,15 @@
     function renderPostCard(post, allowDelete) {
       const div = document.createElement("div");
       div.className = "post";
-      const isMine = currentUser && post.author_username === currentUser;
+      const canDeletePost = allowDelete && currentUser && (post.author_username === currentUser || currentIsAdmin);
 
       div.innerHTML = `
         <div class="post-head">
           <div class="meta">${escapeHtml(post.city)} · ${escapeHtml(post.place)} · ${escapeHtml(post.event_date)} · ${escapeHtml(post.event_time)}</div>
-          ${allowDelete && isMine ? `<button class="danger" data-del="${post.id}">Smazat</button>` : `<span class="badge">${escapeHtml(post.author_username)}</span>`}
+          <div>
+            <span class="badge">${escapeHtml(post.author_username)}</span>
+            ${canDeletePost ? `<button class="danger" data-del="${post.id}" style="margin-left:6px;">Smazat</button>` : ""}
+          </div>
         </div>
         <div class="muted" style="margin:6px 0;">Popis osoby: ${escapeHtml(post.person_desc)}</div>
         <div>${escapeHtml(post.message)}</div>
@@ -376,7 +420,7 @@
         if (!posts.length) {
           allPostsEl.innerHTML = `<p class="muted">Zatím nejsou zveřejněny žádné vzkazy.</p>`;
         } else {
-          posts.forEach((p) => allPostsEl.appendChild(renderPostCard(p, false)));
+          posts.forEach((p) => allPostsEl.appendChild(renderPostCard(p, currentIsAdmin)));
         }
       } catch (err) {
         allPostsEl.innerHTML = `<p class="status-err">${escapeHtml(err.message)}</p>`;
