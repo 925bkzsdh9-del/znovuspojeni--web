@@ -211,19 +211,19 @@
         </div>
         <div class="field">
           <label for="eventDate">Datum setkání *</label>
-          <input id="eventDate" name="event_date" type="date" required />
+          <input id="eventDate" name="eventDate" type="date" required />
         </div>
         <div class="field">
-          <label for="timeWindow">Časové rozmezí</label>
-          <input id="timeWindow" name="time_window" type="text" maxlength="80" placeholder="např. kolem 18:00" />
+          <label for="timeWindow">Časové rozmezí *</label>
+          <input id="timeWindow" name="timeWindow" type="text" required maxlength="80" placeholder="např. kolem 18:00" />
         </div>
         <div class="field">
-          <label for="personDesc">Popis osoby</label>
-          <input id="personDesc" name="person_desc" type="text" maxlength="250" placeholder="např. černá mikina, batoh" />
+          <label for="personDesc">Popis osoby *</label>
+          <input id="personDesc" name="personDescription" type="text" required maxlength="250" placeholder="např. černá mikina, batoh" />
         </div>
         <div class="field">
           <label for="message">Vzkaz *</label>
-          <textarea id="message" name="message" required maxlength="1200" placeholder="Napiš svůj vzkaz…"></textarea>
+          <textarea id="message" name="message" required maxlength="500" placeholder="Napiš svůj vzkaz…"></textarea>
         </div>
         <button id="submitBtn" type="submit">Zveřejnit vzkaz</button>
         <div id="formStatus" class="status"></div>
@@ -256,7 +256,10 @@
 
     async function callApi(path, options) {
       const res = await fetch(API_BASE + path, {
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-User-Id": "user_demo_1"
+        },
         ...(options || {})
       });
       const text = await res.text();
@@ -267,7 +270,7 @@
 
       if (!res.ok) {
         const errMsg = parsed && typeof parsed === "object"
-          ? (parsed.detail || parsed.message || JSON.stringify(parsed))
+          ? (parsed.error || parsed.detail || parsed.message || JSON.stringify(parsed))
           : (text || ("HTTP " + res.status));
         throw new Error(errMsg);
       }
@@ -298,14 +301,14 @@
 
         const head = document.createElement("div");
         head.className = "post-head";
-        const metaParts = [item.city, item.place, item.event_date, item.time_window].filter(Boolean);
+        const metaParts = [item.city, item.locationLabel, item.encounterDate, item.timeWindow].filter(Boolean);
         head.textContent = metaParts.join(" · ");
         article.appendChild(head);
 
-        if (item.person_desc) {
+        if (item.personDescription) {
           const person = document.createElement("div");
           person.className = "post-head";
-          person.textContent = "Popis osoby: " + item.person_desc;
+          person.textContent = "Popis osoby: " + item.personDescription;
           article.appendChild(person);
         }
 
@@ -321,8 +324,8 @@
     async function loadPostsList() {
       refreshBtn.disabled = true;
       try {
-        const data = await callApi("/posts");
-        const list = Array.isArray(data) ? data : ((data && (data.items || data.posts)) || []);
+        const data = await callApi("/api/bootstrap");
+        const list = (data && Array.isArray(data.encounters)) ? data.encounters : [];
         renderPostsList(list);
       } catch (e) {
         postsContainer.className = "muted";
@@ -339,15 +342,15 @@
 
       const payload = {
         city: document.getElementById("city").value.trim(),
-        place: document.getElementById("place").value.trim(),
-        event_date: document.getElementById("eventDate").value,
-        time_window: document.getElementById("timeWindow").value.trim() || null,
-        person_desc: document.getElementById("personDesc").value.trim() || null,
+        locationLabel: document.getElementById("place").value.trim(),
+        encounterDate: document.getElementById("eventDate").value,
+        timeWindow: document.getElementById("timeWindow").value.trim(),
+        personDescription: document.getElementById("personDesc").value.trim(),
         message: document.getElementById("message").value.trim()
       };
 
       try {
-        await callApi("/posts", {
+        await callApi("/api/encounters", {
           method: "POST",
           body: JSON.stringify(payload)
         });
