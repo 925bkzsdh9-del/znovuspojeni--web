@@ -6,870 +6,125 @@
   <title>ZnovuSpojení</title>
   <style>
     :root {
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-2: #1f2630;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #9da7b3;
-      --accent: #2f81f7;
-      --accent-hover: #388bfd;
-      --danger: #da3633;
-      --danger-hover: #f85149;
+      --bg: #0f131a;
+      --card: #181e29;
+      --card-2: #1f2736;
+      --text: #eef2f7;
+      --muted: #9aa6b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --border: #2b3548;
+      --ok: #22c55e;
+      --err: #f87171;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
     }
-
-    .container {
-      max-width: 780px;
+    .wrap {
+      max-width: 720px;
       margin: 0 auto;
-    }
-
-    header,
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
       padding: 16px;
-      margin-bottom: 16px;
+      display: grid;
+      gap: 16px;
     }
-
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
     }
-
-    h2 {
-      margin: 0 0 12px;
-      font-size: 1.15rem;
-    }
-
-    .subtitle,
-    .muted {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .api-bar {
-      margin-top: 10px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-
-    .safety-box {
-      margin-top: 12px;
-      padding: 12px;
+    h1, h2, h3 { margin: 0 0 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    input, textarea, button {
+      font: inherit;
       border-radius: 10px;
-      background: rgba(210, 153, 34, 0.12);
-      border: 1px solid rgba(210, 153, 34, 0.45);
-      color: #e3b341;
-      font-size: 0.88rem;
-    }
-
-    .safety-box strong {
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .gdpr-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: var(--surface-2);
       border: 1px solid var(--border);
-      font-size: 0.86rem;
-      color: var(--muted);
     }
-
-    .checkbox-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      margin-top: 10px;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
-    .checkbox-row input[type="checkbox"] {
-      width: auto;
-      margin-top: 3px;
-      flex: 0 0 auto;
-    }
-
-    .session-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 0.88rem;
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 5px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    input,
-    textarea,
-    button {
+    input, textarea {
       width: 100%;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-family: inherit;
-    }
-
-    input,
-    textarea {
-      background: var(--surface-2);
+      background: var(--card-2);
       color: var(--text);
-      border: 1px solid var(--border);
       padding: 10px 12px;
+      margin-bottom: 10px;
     }
-
-    textarea {
-      min-height: 85px;
-      resize: vertical;
-    }
-
+    textarea { min-height: 84px; resize: vertical; }
     button {
       background: var(--accent);
       color: #fff;
       border: none;
-      padding: 11px 16px;
+      padding: 10px 14px;
       font-weight: 600;
       cursor: pointer;
     }
-
-    button:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .row-between {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .row-between h2 {
-      margin: 0;
-    }
-
-    .btn-small {
-      width: auto;
-      padding: 7px 12px;
-      font-size: 0.85rem;
-      background: var(--surface-2);
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: var(--card-2);
       border: 1px solid var(--border);
+      color: var(--text);
     }
-
-    .btn-danger {
-      width: auto;
-      padding: 7px 12px;
-      font-size: 0.85rem;
-      background: rgba(218, 54, 51, 0.16);
-      color: #ffa198;
-      border: 1px solid rgba(248, 81, 73, 0.45);
-    }
-
-    .btn-danger:hover:not(:disabled) {
+    button.danger {
       background: var(--danger);
-      color: #fff;
+      padding: 6px 10px;
+      font-size: 13px;
     }
-
-    .actions-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .badge-own {
+    button.danger:hover { background: var(--danger-hover); }
+    button.small { padding: 7px 11px; font-size: 13px; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .badge {
       display: inline-block;
-      padding: 3px 8px;
+      font-size: 12px;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      background: rgba(47, 129, 247, 0.16);
-      color: #9ec5fe;
-      border: 1px solid rgba(47, 129, 247, 0.4);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
     }
-
-    .status {
+    .item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
       margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      display: none;
     }
-
-    .status.show {
-      display: block;
-    }
-
-    .status.ok {
-      background: rgba(46, 160, 67, 0.16);
-      color: #7ee787;
-      border: 1px solid rgba(46, 160, 67, 0.4);
-    }
-
-    .status.err {
-      background: rgba(248, 81, 73, 0.16);
-      color: #ffa198;
-      border: 1px solid rgba(248, 81, 73, 0.4);
-    }
-
-    .status.info {
-      background: rgba(47, 129, 247, 0.14);
-      color: #9ec5fe;
-      border: 1px solid rgba(47, 129, 247, 0.35);
-    }
-
-    .post,
-    .thread {
-      background: var(--surface-2);
+    .msg-box {
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .post-head {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .post-body {
-      margin: 0 0 10px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .reply-box {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-
-    .reply-box textarea {
-      min-height: 65px;
-      margin-bottom: 8px;
-    }
-
-    .msg-item {
       padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      margin-bottom: 6px;
-      font-size: 0.9rem;
+      margin-top: 8px;
     }
-
-    .msg-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
+    .msg-meta { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .status-ok { color: var(--ok); font-size: 13px; margin-top: 6px; }
+    .status-err { color: var(--err); font-size: 13px; margin-top: 6px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>ZnovuSpojení</h1>
-      <p class="subtitle">Nástěnka setkání a vzkazů z míst a událostí.</p>
-      <div id="apiStatus" class="api-bar">Připojuji k API…</div>
-
-      <div class="safety-box" role="alert">
-        <strong>Bezpečnost při domlouvání schůzek</strong>
-        Při domlouvání schůzky buď opatrný/á, nesdílej hned soukromé údaje a dokud člověka skutečně nepoznáš, scházej se výhradně na veřejných místech s větším počtem lidí.
-      </div>
-    </header>
-
-    <section class="card">
-      <h2>Přihlášení e-mailem</h2>
-
-      <div id="loggedInBar" class="session-row" style="display: none;">
-        <div>Přihlášen/a jako: <strong id="currentUserLabel"></strong></div>
-        <button id="logoutBtn" type="button" class="btn-small">Odhlásit</button>
-      </div>
-
-      <form id="loginForm">
-        <div class="field">
-          <label for="emailInput">E-mail *</label>
-          <input id="emailInput" name="email" type="email" required maxlength="120" placeholder="např. petr@example.cz" />
-        </div>
-
-        <div class="gdpr-box">
-          <strong>Zásady ochrany osobních údajů (GDPR):</strong> Tvůj e-mail slouží k identifikaci účtu při práci se vzkazy a konverzacemi a zadané vzkazy či zprávy se ukládají do databáze aplikace za účelem jejího fungování. Neposílej do vzkazů citlivé osobní údaje.
-        </div>
-
-        <label class="checkbox-row">
-          <input id="gdprCheck" type="checkbox" required />
-          <span>Souhlasím se zásadami ochrany osobních údajů (GDPR) a beru na vědomí bezpečnostní doporučení pro schůzky. *</span>
-        </label>
-
-        <div style="margin-top: 12px;">
-          <button id="loginBtn" type="submit">Pokračovat e-mailem</button>
-        </div>
-        <div id="authStatus" class="status"></div>
-      </form>
-    </section>
-
-    <section class="card">
-      <h2>Nový vzkaz</h2>
-      <form id="postForm">
-        <div class="field">
-          <label for="city">Město *</label>
-          <input id="city" name="city" type="text" required maxlength="100" placeholder="např. Ostrava" />
-        </div>
-        <div class="field">
-          <label for="place">Místo / podnik / akce *</label>
-          <input id="place" name="place" type="text" required maxlength="150" placeholder="např. vlak, festival, kavárna" />
-        </div>
-        <div class="field">
-          <label for="eventDate">Datum setkání *</label>
-          <input id="eventDate" name="eventDate" type="date" required />
-        </div>
-        <div class="field">
-          <label for="timeWindow">Časové rozmezí *</label>
-          <input id="timeWindow" name="timeWindow" type="text" required maxlength="80" placeholder="např. kolem 18:00" />
-        </div>
-        <div class="field">
-          <label for="personDesc">Popis osoby *</label>
-          <input id="personDesc" name="personDescription" type="text" required maxlength="250" placeholder="např. černá mikina, batoh" />
-        </div>
-        <div class="field">
-          <label for="message">Vzkaz *</label>
-          <textarea id="message" name="message" required maxlength="500" placeholder="Napiš svůj vzkaz…"></textarea>
-        </div>
-        <button id="submitBtn" type="submit">Zveřejnit vzkaz</button>
-        <div id="formStatus" class="status"></div>
-      </form>
-    </section>
-
-    <section class="card">
+  <div class="wrap">
+    <div class="card">
       <div class="row-between">
-        <h2>Moje vzkazy</h2>
+        <div>
+          <h1>ZnovuSpojení</h1>
+          <div class="muted" id="authStatusText">Přihlášení přes jednorázový kód na e-mail</div>
+        </div>
+        <button id="logoutBtn" class="secondary small hidden" type="button">Odhlásit</button>
       </div>
-      <div id="myPostsContainer" class="muted">Přihlas se e-mailem pro zobrazení tvých vzkazů.</div>
-    </section>
 
-    <section class="card">
-      <div class="row-between">
-        <h2>Aktivní vzkazy</h2>
-        <button id="refreshBtn" type="button" class="btn-small">Obnovit</button>
-      </div>
-      <div id="postsContainer" class="muted">Načítám vzkazy…</div>
-    </section>
-
-    <section class="card">
-      <h2>Moje konverzace</h2>
-      <div id="threadsContainer" class="muted">Načítám konverzace…</div>
-    </section>
-  </div>
-
-  <script>
-    const API_BASE = "https://znovuspojeni-api.onrender.com";
-    const STORAGE_EMAIL_KEY = "znovuspojeni_user_email";
-    const STORAGE_GDPR_KEY = "znovuspojeni_gdpr_accepted";
-
-    const apiStatus = document.getElementById("apiStatus");
-    const loginForm = document.getElementById("loginForm");
-    const emailInput = document.getElementById("emailInput");
-    const gdprCheck = document.getElementById("gdprCheck");
-    const loggedInBar = document.getElementById("loggedInBar");
-    const currentUserLabel = document.getElementById("currentUserLabel");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const authStatus = document.getElementById("authStatus");
-
-    const postForm = document.getElementById("postForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const formStatus = document.getElementById("formStatus");
-    const myPostsContainer = document.getElementById("myPostsContainer");
-    const postsContainer = document.getElementById("postsContainer");
-    const threadsContainer = document.getElementById("threadsContainer");
-
-    function normalizeEmail(val) {
-      return String(val || "").trim().toLowerCase();
-    }
-
-    function getActiveUserId() {
-      const savedEmail = normalizeEmail(localStorage.getItem(STORAGE_EMAIL_KEY));
-      const gdprAccepted = localStorage.getItem(STORAGE_GDPR_KEY) === "1";
-      return savedEmail && gdprAccepted ? savedEmail : "guest";
-    }
-
-    function syncSessionUi() {
-      const savedEmail = normalizeEmail(localStorage.getItem(STORAGE_EMAIL_KEY));
-      const gdprAccepted = localStorage.getItem(STORAGE_GDPR_KEY) === "1";
-      const isLoggedIn = Boolean(savedEmail && gdprAccepted);
-
-      if (isLoggedIn) {
-        loggedInBar.style.display = "flex";
-        currentUserLabel.textContent = savedEmail;
-        emailInput.value = savedEmail;
-        gdprCheck.checked = true;
-      } else {
-        loggedInBar.style.display = "none";
-        currentUserLabel.textContent = "";
-      }
-    }
-
-    function showAuthStatus(type, msg) {
-      authStatus.className = "status show " + type;
-      authStatus.textContent = msg;
-    }
-
-    function showStatus(type, msg) {
-      formStatus.className = "status show " + type;
-      formStatus.textContent = msg;
-    }
-
-    function ensureLoggedIn() {
-      const savedEmail = normalizeEmail(localStorage.getItem(STORAGE_EMAIL_KEY));
-      const gdprAccepted = localStorage.getItem(STORAGE_GDPR_KEY) === "1";
-      if (!savedEmail || !gdprAccepted) {
-        showAuthStatus("err", "Nejprve zadej svůj e-mail a odklikni souhlas se zásadami GDPR.");
-        emailInput.focus();
-        return false;
-      }
-      return true;
-    }
-
-    async function callApi(path, options) {
-      const res = await fetch(API_BASE + path, {
-        headers: {
-          "Content-Type": "application/json",
-          "X-User-Id": getActiveUserId()
-        },
-        ...(options || {})
-      });
-      const text = await res.text();
-      let parsed = text;
-      try {
-        parsed = text ? JSON.parse(text) : null;
-      } catch (_) {}
-
-      if (!res.ok) {
-        const errMsg = parsed && typeof parsed === "object"
-          ? (parsed.error || parsed.detail || parsed.message || JSON.stringify(parsed))
-          : (text || ("HTTP " + res.status));
-        throw new Error(errMsg);
-      }
-      return parsed;
-    }
-
-    async function checkHealth() {
-      try {
-        const h = await callApi("/health");
-        apiStatus.textContent = "API připojeno" + (h && h.ok ? " (stav OK)" : "");
-      } catch (e) {
-        apiStatus.textContent = "API hlásí chybu: " + e.message;
-      }
-    }
-
-    async function deleteEncounter(encounterId, btnEl, statusEl) {
-      if (!ensureLoggedIn()) return;
-      if (!window.confirm("Opravdu chceš tento svůj vzkaz smazat?")) return;
-
-      if (btnEl) btnEl.disabled = true;
-      if (statusEl) statusEl.textContent = "Mažu vzkaz…";
-
-      try {
-        await callApi("/api/encounters/" + encodeURIComponent(encounterId), {
-          method: "DELETE"
-        });
-        await loadBootstrap();
-      } catch (e) {
-        if (statusEl) statusEl.textContent = "Chyba mazání: " + e.message;
-        if (btnEl) btnEl.disabled = false;
-      }
-    }
-
-    function renderMyPostsList(items) {
-      const currentUser = getActiveUserId();
-      myPostsContainer.innerHTML = "";
-
-      if (currentUser === "guest") {
-        myPostsContainer.className = "muted";
-        myPostsContainer.textContent = "Přihlas se e-mailem pro zobrazení tvých vzkazů.";
-        return;
-      }
-
-      const mine = (Array.isArray(items) ? items : []).filter(function (item) {
-        return normalizeEmail(item.authorId) === currentUser;
-      });
-
-      if (mine.length === 0) {
-        myPostsContainer.className = "muted";
-        myPostsContainer.textContent = "Zatím nemáš žádné zveřejněné vzkazy.";
-        return;
-      }
-
-      myPostsContainer.className = "";
-      mine.forEach(function (item) {
-        const article = document.createElement("article");
-        article.className = "post";
-
-        const head = document.createElement("div");
-        head.className = "post-head";
-        const metaParts = [item.city, item.locationLabel, item.encounterDate, item.timeWindow].filter(Boolean);
-        head.textContent = metaParts.join(" · ");
-        article.appendChild(head);
-
-        if (item.personDescription) {
-          const person = document.createElement("div");
-          person.className = "post-head";
-          person.textContent = "Popis osoby: " + item.personDescription;
-          article.appendChild(person);
-        }
-
-        const body = document.createElement("p");
-        body.className = "post-body";
-        body.textContent = item.message || "";
-        article.appendChild(body);
-
-        const actions = document.createElement("div");
-        actions.className = "actions-row";
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "btn-danger";
-        delBtn.textContent = "Smazat vzkaz";
-
-        const info = document.createElement("span");
-        info.className = "muted";
-
-        delBtn.addEventListener("click", function () {
-          deleteEncounter(item.id, delBtn, info);
-        });
-
-        actions.appendChild(delBtn);
-        actions.appendChild(info);
-        article.appendChild(actions);
-        myPostsContainer.appendChild(article);
-      });
-    }
-
-    function renderPostsList(items) {
-      const currentUser = getActiveUserId();
-      postsContainer.innerHTML = "";
-      if (!Array.isArray(items) || items.length === 0) {
-        postsContainer.className = "muted";
-        postsContainer.textContent = "Zatím tu nejsou žádné vzkazy.";
-        return;
-      }
-
-      postsContainer.className = "";
-      items.forEach(function (item) {
-        const isOwn = currentUser !== "guest" && normalizeEmail(item.authorId) === currentUser;
-
-        const article = document.createElement("article");
-        article.className = "post";
-
-        const head = document.createElement("div");
-        head.className = "post-head";
-        const metaParts = [item.city, item.locationLabel, item.encounterDate, item.timeWindow].filter(Boolean);
-        head.textContent = metaParts.join(" · ");
-        article.appendChild(head);
-
-        if (item.personDescription) {
-          const person = document.createElement("div");
-          person.className = "post-head";
-          person.textContent = "Popis osoby: " + item.personDescription;
-          article.appendChild(person);
-        }
-
-        const body = document.createElement("p");
-        body.className = "post-body";
-        body.textContent = item.message || "";
-        article.appendChild(body);
-
-        if (isOwn) {
-          const actions = document.createElement("div");
-          actions.className = "actions-row";
-
-          const badge = document.createElement("span");
-          badge.className = "badge-own";
-          badge.textContent = "Tvůj vzkaz";
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "btn-danger";
-          delBtn.textContent = "Smazat";
-
-          const info = document.createElement("span");
-          info.className = "muted";
-
-          delBtn.addEventListener("click", function () {
-            deleteEncounter(item.id, delBtn, info);
-          });
-
-          actions.appendChild(badge);
-          actions.appendChild(delBtn);
-          actions.appendChild(info);
-          article.appendChild(actions);
-          postsContainer.appendChild(article);
-          return;
-        }
-
-        const replyBtn = document.createElement("button");
-        replyBtn.type = "button";
-        replyBtn.className = "btn-small";
-        replyBtn.textContent = "Reagovat";
-
-        const replyBox = document.createElement("div");
-        replyBox.className = "reply-box";
-        replyBox.style.display = "none";
-
-        const textarea = document.createElement("textarea");
-        textarea.maxLength = 300;
-        textarea.placeholder = "Napiš úvodní reakci na tento vzkaz…";
-
-        const sendBtn = document.createElement("button");
-        sendBtn.type = "button";
-        sendBtn.className = "btn-small";
-        sendBtn.textContent = "Odeslat reakci";
-
-        const info = document.createElement("div");
-        info.className = "muted";
-        info.style.marginTop = "6px";
-
-        replyBtn.addEventListener("click", function () {
-          if (!ensureLoggedIn()) return;
-          replyBox.style.display = replyBox.style.display === "none" ? "block" : "none";
-        });
-
-        sendBtn.addEventListener("click", async function () {
-          if (!ensureLoggedIn()) return;
-          const msg = textarea.value.trim();
-          if (!msg) {
-            info.textContent = "Napiš nejprve text reakce.";
-            return;
-          }
-          sendBtn.disabled = true;
-          info.textContent = "Odesílám reakci…";
-          try {
-            await callApi("/api/encounters/" + encodeURIComponent(item.id) + "/threads", {
-              method: "POST",
-              body: JSON.stringify({ message: msg })
-            });
-            textarea.value = "";
-            info.textContent = "Reakce odeslána.";
-            await loadBootstrap();
-          } catch (e) {
-            info.textContent = "Chyba: " + e.message;
-          } finally {
-            sendBtn.disabled = false;
-          }
-        });
-
-        replyBox.appendChild(textarea);
-        replyBox.appendChild(sendBtn);
-        replyBox.appendChild(info);
-
-        article.appendChild(replyBtn);
-        article.appendChild(replyBox);
-        postsContainer.appendChild(article);
-      });
-    }
-
-    function renderThreadsList(threads) {
-      threadsContainer.innerHTML = "";
-      if (!Array.isArray(threads) || threads.length === 0) {
-        threadsContainer.className = "muted";
-        threadsContainer.textContent = "Zatím nemáš žádné konverzace.";
-        return;
-      }
-
-      threadsContainer.className = "";
-      threads.forEach(function (t) {
-        const box = document.createElement("div");
-        box.className = "thread";
-
-        const head = document.createElement("div");
-        head.className = "post-head";
-        head.textContent = "Vlákno #" + t.id + " · stav: " + t.status;
-        box.appendChild(head);
-
-        (t.messages || []).forEach(function (m) {
-          const mDiv = document.createElement("div");
-          mDiv.className = "msg-item";
-
-          const mMeta = document.createElement("div");
-          mMeta.className = "msg-meta";
-          mMeta.textContent = m.senderId;
-
-          const mText = document.createElement("div");
-          mText.textContent = m.body;
-
-          mDiv.appendChild(mMeta);
-          mDiv.appendChild(mText);
-          box.appendChild(mDiv);
-        });
-
-        const input = document.createElement("input");
-        input.type = "text";
-        input.maxLength = 600;
-        input.placeholder = "Odpovědět ve vlákně…";
-        input.style.marginTop = "8px";
-        input.style.marginBottom = "8px";
-
-        const replyMsgBtn = document.createElement("button");
-        replyMsgBtn.type = "button";
-        replyMsgBtn.className = "btn-small";
-        replyMsgBtn.textContent = "Poslat zprávu";
-
-        const tInfo = document.createElement("div");
-        tInfo.className = "muted";
-        tInfo.style.marginTop = "6px";
-
-        replyMsgBtn.addEventListener("click", async function () {
-          if (!ensureLoggedIn()) return;
-          const body = input.value.trim();
-          if (!body) return;
-          replyMsgBtn.disabled = true;
-          tInfo.textContent = "Odesílám…";
-          try {
-            await callApi("/api/threads/" + encodeURIComponent(t.id) + "/messages", {
-              method: "POST",
-              body: JSON.stringify({ body })
-            });
-            input.value = "";
-            tInfo.textContent = "";
-            await loadBootstrap();
-          } catch (e) {
-            tInfo.textContent = "Chyba: " + e.message;
-          } finally {
-            replyMsgBtn.disabled = false;
-          }
-        });
-
-        box.appendChild(input);
-        box.appendChild(replyMsgBtn);
-        box.appendChild(tInfo);
-        threadsContainer.appendChild(box);
-      });
-    }
-
-    async function loadBootstrap() {
-      refreshBtn.disabled = true;
-      try {
-        const data = await callApi("/api/bootstrap");
-        const encounters = (data && data.encounters) || [];
-        renderMyPostsList(encounters);
-        renderPostsList(encounters);
-        renderThreadsList((data && data.threads) || []);
-      } catch (e) {
-        myPostsContainer.className = "muted";
-        myPostsContainer.textContent = "Chyba načítání vzkazů.";
-        postsContainer.className = "muted";
-        postsContainer.textContent = "Chyba načítání vzkazů: " + e.message;
-        threadsContainer.className = "muted";
-        threadsContainer.textContent = "Chyba načítání konverzací.";
-      } finally {
-        refreshBtn.disabled = false;
-      }
-    }
-
-    loginForm.addEventListener("submit", async function (ev) {
-      ev.preventDefault();
-      const email = normalizeEmail(emailInput.value);
-      if (!email) {
-        showAuthStatus("err", "Zadej platný e-mail.");
-        return;
-      }
-      if (!gdprCheck.checked) {
-        showAuthStatus("err", "Pro pokračování musíš odkliknout souhlas se zásadami GDPR.");
-        return;
-      }
-
-      localStorage.setItem(STORAGE_EMAIL_KEY, email);
-      localStorage.setItem(STORAGE_GDPR_KEY, "1");
-      syncSessionUi();
-      showAuthStatus("ok", "Přihlášeno jako " + email + " (GDPR potvrzeno).");
-      await loadBootstrap();
-    });
-
-    logoutBtn.addEventListener("click", async function () {
-      localStorage.removeItem(STORAGE_EMAIL_KEY);
-      localStorage.removeItem(STORAGE_GDPR_KEY);
-      gdprCheck.checked = false;
-      syncSessionUi();
-      showAuthStatus("info", "Byl/a jsi odhlášen/a.");
-      await loadBootstrap();
-    });
-
-    postForm.addEventListener("submit", async function (ev) {
-      ev.preventDefault();
-      if (!ensureLoggedIn()) return;
-
-      submitBtn.disabled = true;
-      showStatus("info", "Odesílám vzkaz…");
-
-      const payload = {
-        city: document.getElementById("city").value.trim(),
-        locationLabel: document.getElementById("place").value.trim(),
-        encounterDate: document.getElementById("eventDate").value,
-        timeWindow: document.getElementById("timeWindow").value.trim(),
-        personDescription: document.getElementById("personDesc").value.trim(),
-        message: document.getElementById("message").value.trim()
-      };
-
-      try {
-        await callApi("/api/encounters", {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        postForm.reset();
-        showStatus("ok", "Vzkaz uložen.");
-        await loadBootstrap();
-      } catch (e) {
-        showStatus("err", "Chyba ukládání: " + e.message);
-      } finally {
-        submitBtn.disabled = false;
-      }
-    });
-
-    refreshBtn.addEventListener("click", loadBootstrap);
-
-    syncSessionUi();
-    checkHealth();
-    loadBootstrap();
-  </script>
-</body>
-</html>
+      <div id="loginBox" style="margin-top: 12px;">
+        <label for="emailInput">Tvůj e-mail</label>
+        <input id="emailInput" type="email" placeholder="např. dusan.pisar@seznam.cz" autocomplete="email" />
+        <button id="requestCodeBtn" type="button">Poslat ověřovací kód</button>
+
+        <div id="otpStep" class="hidden" style="margin-top: 14px;">
+          <label for="otpInput">6místný kód z e-mailu</label>
+          <input id="otpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
+          <button id="verifyCodeBtn" type="button">Ověřit a přihlásit</button>
