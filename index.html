@@ -14,6 +14,8 @@
       --muted: #9da7b3;
       --accent: #2f81f7;
       --accent-hover: #388bfd;
+      --danger: #da3633;
+      --danger-hover: #f85149;
     }
 
     * {
@@ -194,6 +196,37 @@
       border: 1px solid var(--border);
     }
 
+    .btn-danger {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      background: rgba(218, 54, 51, 0.16);
+      color: #ffa198;
+      border: 1px solid rgba(248, 81, 73, 0.45);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-own {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(47, 129, 247, 0.16);
+      color: #9ec5fe;
+      border: 1px solid rgba(47, 129, 247, 0.4);
+    }
+
     .status {
       margin-top: 10px;
       padding: 10px 12px;
@@ -349,6 +382,13 @@
 
     <section class="card">
       <div class="row-between">
+        <h2>Moje vzkazy</h2>
+      </div>
+      <div id="myPostsContainer" class="muted">Přihlas se e-mailem pro zobrazení tvých vzkazů.</div>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
         <h2>Aktivní vzkazy</h2>
         <button id="refreshBtn" type="button" class="btn-small">Obnovit</button>
       </div>
@@ -379,6 +419,7 @@
     const submitBtn = document.getElementById("submitBtn");
     const refreshBtn = document.getElementById("refreshBtn");
     const formStatus = document.getElementById("formStatus");
+    const myPostsContainer = document.getElementById("myPostsContainer");
     const postsContainer = document.getElementById("postsContainer");
     const threadsContainer = document.getElementById("threadsContainer");
 
@@ -461,16 +502,46 @@
       }
     }
 
-    function renderPostsList(items) {
-      postsContainer.innerHTML = "";
-      if (!Array.isArray(items) || items.length === 0) {
-        postsContainer.className = "muted";
-        postsContainer.textContent = "Zatím tu nejsou žádné vzkazy.";
+    async function deleteEncounter(encounterId, btnEl, statusEl) {
+      if (!ensureLoggedIn()) return;
+      if (!window.confirm("Opravdu chceš tento svůj vzkaz smazat?")) return;
+
+      if (btnEl) btnEl.disabled = true;
+      if (statusEl) statusEl.textContent = "Mažu vzkaz…";
+
+      try {
+        await callApi("/api/encounters/" + encodeURIComponent(encounterId), {
+          method: "DELETE"
+        });
+        await loadBootstrap();
+      } catch (e) {
+        if (statusEl) statusEl.textContent = "Chyba mazání: " + e.message;
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
+    function renderMyPostsList(items) {
+      const currentUser = getActiveUserId();
+      myPostsContainer.innerHTML = "";
+
+      if (currentUser === "guest") {
+        myPostsContainer.className = "muted";
+        myPostsContainer.textContent = "Přihlas se e-mailem pro zobrazení tvých vzkazů.";
         return;
       }
 
-      postsContainer.className = "";
-      items.forEach(function (item) {
+      const mine = (Array.isArray(items) ? items : []).filter(function (item) {
+        return normalizeEmail(item.authorId) === currentUser;
+      });
+
+      if (mine.length === 0) {
+        myPostsContainer.className = "muted";
+        myPostsContainer.textContent = "Zatím nemáš žádné zveřejněné vzkazy.";
+        return;
+      }
+
+      myPostsContainer.className = "";
+      mine.forEach(function (item) {
         const article = document.createElement("article");
         article.className = "post";
 
@@ -491,6 +562,90 @@
         body.className = "post-body";
         body.textContent = item.message || "";
         article.appendChild(body);
+
+        const actions = document.createElement("div");
+        actions.className = "actions-row";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger";
+        delBtn.textContent = "Smazat vzkaz";
+
+        const info = document.createElement("span");
+        info.className = "muted";
+
+        delBtn.addEventListener("click", function () {
+          deleteEncounter(item.id, delBtn, info);
+        });
+
+        actions.appendChild(delBtn);
+        actions.appendChild(info);
+        article.appendChild(actions);
+        myPostsContainer.appendChild(article);
+      });
+    }
+
+    function renderPostsList(items) {
+      const currentUser = getActiveUserId();
+      postsContainer.innerHTML = "";
+      if (!Array.isArray(items) || items.length === 0) {
+        postsContainer.className = "muted";
+        postsContainer.textContent = "Zatím tu nejsou žádné vzkazy.";
+        return;
+      }
+
+      postsContainer.className = "";
+      items.forEach(function (item) {
+        const isOwn = currentUser !== "guest" && normalizeEmail(item.authorId) === currentUser;
+
+        const article = document.createElement("article");
+        article.className = "post";
+
+        const head = document.createElement("div");
+        head.className = "post-head";
+        const metaParts = [item.city, item.locationLabel, item.encounterDate, item.timeWindow].filter(Boolean);
+        head.textContent = metaParts.join(" · ");
+        article.appendChild(head);
+
+        if (item.personDescription) {
+          const person = document.createElement("div");
+          person.className = "post-head";
+          person.textContent = "Popis osoby: " + item.personDescription;
+          article.appendChild(person);
+        }
+
+        const body = document.createElement("p");
+        body.className = "post-body";
+        body.textContent = item.message || "";
+        article.appendChild(body);
+
+        if (isOwn) {
+          const actions = document.createElement("div");
+          actions.className = "actions-row";
+
+          const badge = document.createElement("span");
+          badge.className = "badge-own";
+          badge.textContent = "Tvůj vzkaz";
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-danger";
+          delBtn.textContent = "Smazat";
+
+          const info = document.createElement("span");
+          info.className = "muted";
+
+          delBtn.addEventListener("click", function () {
+            deleteEncounter(item.id, delBtn, info);
+          });
+
+          actions.appendChild(badge);
+          actions.appendChild(delBtn);
+          actions.appendChild(info);
+          article.appendChild(actions);
+          postsContainer.appendChild(article);
+          return;
+        }
 
         const replyBtn = document.createElement("button");
         replyBtn.type = "button";
@@ -635,9 +790,13 @@
       refreshBtn.disabled = true;
       try {
         const data = await callApi("/api/bootstrap");
-        renderPostsList((data && data.encounters) || []);
+        const encounters = (data && data.encounters) || [];
+        renderMyPostsList(encounters);
+        renderPostsList(encounters);
         renderThreadsList((data && data.threads) || []);
       } catch (e) {
+        myPostsContainer.className = "muted";
+        myPostsContainer.textContent = "Chyba načítání vzkazů.";
         postsContainer.className = "muted";
         postsContainer.textContent = "Chyba načítání vzkazů: " + e.message;
         threadsContainer.className = "muted";
