@@ -8,14 +8,13 @@
     :root {
       --bg: #060a13;
       --card: rgba(15, 23, 42, 0.9);
-      --card-inner: rgba(11, 18, 34, 0.85);
+      --card-inner: rgba(11, 18, 34, 0.86);
       --border: rgba(148, 163, 184, 0.18);
       --border-strong: rgba(148, 163, 184, 0.3);
       --text: #f8fafc;
-      --muted: #cbd5e1;
+      --muted: #94a3b8;
       --primary: #3b82f6;
       --primary-grad: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-      --primary-hover: #2563eb;
       --danger: #ef4444;
       --danger-bg: rgba(239, 68, 68, 0.18);
       --ok: #4ade80;
@@ -29,27 +28,19 @@
       margin: 0;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg) url("https://raw.githubusercontent.com/925bkzsdh9-del/znovuspojeni--web/main/bg.jpg") no-repeat center top;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(180deg, rgba(6, 10, 19, 0.55) 0%, rgba(6, 10, 19, 0.86) 100%),
+        url("https://raw.githubusercontent.com/925bkzsdh9-del/znovuspojeni--web/main/bg.jpg"),
+        radial-gradient(circle at top right, #172554 0%, #060a13 60%);
+      background-repeat: no-repeat;
+      background-position: center top;
       background-size: cover;
-      background-attachment: fixed;
-      position: relative;
       color: var(--text);
       line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(6, 10, 19, 0.45) 0%, rgba(6, 10, 19, 0.82) 100%);
-      z-index: 0;
-      pointer-events: none;
     }
 
     .wrap {
-      position: relative;
-      z-index: 1;
       max-width: 680px;
       margin: 0 auto;
       padding: 16px 14px 42px;
@@ -59,8 +50,6 @@
 
     .card {
       background: var(--card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px;
@@ -68,15 +57,11 @@
     }
 
     .hero {
-      background: linear-gradient(145deg, rgba(30, 58, 138, 0.5) 0%, rgba(15, 23, 42, 0.94) 75%);
+      background: linear-gradient(145deg, rgba(30, 58, 138, 0.52) 0%, rgba(15, 23, 42, 0.94) 75%);
       border-color: rgba(59, 130, 246, 0.3);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .logo-dot {
       width: 38px;
@@ -86,40 +71,15 @@
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       color: #fff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
       flex-shrink: 0;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 1.45rem;
-      letter-spacing: -0.02em;
-      font-weight: 800;
-      background: linear-gradient(135deg, #fff 40%, #93c5fd 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    h2 {
-      margin: 0;
-      font-size: 1.15rem;
-      letter-spacing: -0.01em;
-      font-weight: 700;
-    }
-
-    .subtitle {
-      color: #94a3b8;
-      font-size: 0.86rem;
-      margin: 2px 0 0;
-    }
-
-    .muted {
-      color: #94a3b8;
-      font-size: 0.9rem;
-      margin: 0;
-    }
+    h1 { margin: 0; font-size: 1.4rem; font-weight: 800; color: #f8fafc; }
+    h2 { margin: 0; font-size: 1.15rem; font-weight: 700; color: #f8fafc; }
+    .subtitle { color: var(--muted); font-size: 0.86rem; margin: 2px 0 0; }
+    .muted { color: var(--muted); font-size: 0.9rem; margin: 0; }
 
     label {
       display: block;
@@ -137,39 +97,18 @@
       background: var(--card-inner);
       color: var(--text);
       font-size: 0.98rem;
-      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
     input:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
     }
 
-    textarea {
-      min-height: 92px;
-      resize: vertical;
-      font-family: inherit;
-    }
+    textarea { min-height: 92px; resize: vertical; font-family: inherit; }
 
-    .row2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .filter-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .filter-row { display: flex; gap: 8px; margin-top: 12px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
     button {
       border: 0;
@@ -180,20 +119,12 @@
       cursor: pointer;
       color: #fff;
       background: var(--primary-grad);
-      transition: transform 0.08s, opacity 0.15s;
     }
-
-    button:active { transform: scale(0.98); }
-    button:hover { opacity: 0.95; }
 
     button.secondary {
-      background: rgba(51, 65, 85, 0.75);
+      background: rgba(51, 65, 85, 0.8);
       border: 1px solid var(--border);
       color: #e2e8f0;
-    }
-
-    button.secondary:hover {
-      background: rgba(71, 85, 105, 0.88);
     }
 
     button.danger {
@@ -205,12 +136,634 @@
       border-radius: 8px;
     }
 
-    button.danger:hover {
-      background: rgba(239, 68, 68, 0.25);
-    }
-
     button.mini-del {
       background: transparent;
       color: #f87171;
       padding: 2px 6px;
-      font-size: 0
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 8px;
+      font-size: 0.86rem;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary-grad);
+      color: #fff;
+    }
+
+    .pill-count {
+      font-size: 0.75rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .status-ok { color: var(--ok); font-size: 0.88rem; margin-top: 10px; font-weight: 500; }
+    .status-err { color: var(--err); font-size: 0.88rem; margin-top: 10px; font-weight: 500; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+    .post {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      background: var(--card-inner);
+    }
+
+    .post-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .post-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .tag-time {
+      background: rgba(148, 163, 184, 0.1);
+      color: #cbd5e1;
+      border-color: var(--border);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.95);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+
+    .badge-admin {
+      background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+      color: #fff7ed;
+      border-color: #fb923c;
+      margin-left: 6px;
+      font-weight: 700;
+    }
+
+    .person-box {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.55);
+      border-left: 3px solid var(--primary);
+      padding: 7px 10px;
+      border-radius: 6px;
+      margin: 8px 0;
+    }
+
+    .post-message {
+      font-size: 0.98rem;
+      color: #f8fafc;
+      white-space: pre-wrap;
+      margin: 8px 0 4px;
+    }
+
+    .replies {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      display: grid;
+      gap: 6px;
+    }
+
+    .reply {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .reply-form { display: flex; gap: 8px; margin-top: 10px; }
+    .reply-form input { padding: 9px 11px; font-size: 0.9rem; }
+    .reply-form button { padding: 9px 13px; font-size: 0.86rem; white-space: nowrap; }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+
+    .footer-note { text-align: center; color: #64748b; font-size: 0.78rem; margin-top: 4px; }
+
+    @media (max-width: 480px) {
+      .row2 { grid-template-columns: 1fr; }
+      .tab-btn { font-size: 0.8rem; padding: 9px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card hero">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo-dot">ZS</div>
+          <div>
+            <h1>ZnovuSpojení</h1>
+            <p id="authStatus" class="subtitle">Nejsi přihlášen – zadej uživatelské jméno a heslo</p>
+          </div>
+        </div>
+        <button id="logoutBtn" class="secondary" style="display:none;">Odhlásit</button>
+      </div>
+
+      <div id="authBox" style="margin-top: 10px;">
+        <div class="row2">
+          <div>
+            <label for="usernameInput">Uživatelské jméno</label>
+            <input id="usernameInput" type="text" placeholder="např. dusan112" autocomplete="username" />
+          </div>
+          <div>
+            <label for="passwordInput">Heslo (min. 6 znaků)</label>
+            <input id="passwordInput" type="password" placeholder="Zadej heslo" autocomplete="current-password" />
+          </div>
+        </div>
+
+        <div class="btns">
+          <button id="loginBtn" type="button">Přihlásit se</button>
+          <button id="registerBtn" type="button" class="secondary">Vytvořit nový účet</button>
+        </div>
+      </div>
+
+      <div id="authMsg"></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="all">
+        Aktivní <span id="allCount" class="pill-count">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="new">
+        + Nový vzkaz
+      </button>
+      <button type="button" class="tab-btn" data-tab="mine">
+        Moje <span id="mineCount" class="pill-count">0</span>
+      </button>
+    </div>
+
+    <div id="tab-all" class="card">
+      <div class="topbar">
+        <div>
+          <h2>Aktivní vzkazy</h2>
+          <p class="subtitle">Hledej setkání podle města nebo místa</p>
+        </div>
+        <button id="refreshBtn" type="button" class="secondary">Obnovit</button>
+      </div>
+
+      <div class="filter-row">
+        <input id="cityFilterInput" type="text" list="czechCitiesList" placeholder="Filtrovat podle města (např. Šenov, Ostrava)..." />
+        <button id="clearFilterBtn" type="button" class="secondary">Vymazat</button>
+      </div>
+
+      <div id="allPosts"></div>
+    </div>
+
+    <div id="tab-new" class="card" style="display:none;">
+      <h2>Nový vzkaz</h2>
+      <p class="subtitle">Popiš místo a čas setkání, ať se poznáte</p>
+      <form id="postForm">
+        <div class="row2">
+          <div>
+            <label for="cityInput">Město *</label>
+            <input id="cityInput" type="text" list="czechCitiesList" placeholder="např. Šenov" required />
+          </div>
+          <div>
+            <label for="placeInput">Místo *</label>
+            <input id="placeInput" type="text" placeholder="např. Radniční náměstí" required />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="dateInput">Datum *</label>
+            <input id="dateInput" type="text" placeholder="např. 9. 12. 2026" required />
+          </div>
+          <div>
+            <label for="timeInput">Čas *</label>
+            <input id="timeInput" type="text" placeholder="např. 9hod." required />
+          </div>
+        </div>
+
+        <label for="personInput">Popis osoby *</label>
+        <input id="personInput" type="text" placeholder="např. Červená bunda a černé kalhoty" required />
+
+        <label for="messageInput">Vzkaz *</label>
+        <textarea id="messageInput" placeholder="Napiš svůj vzkaz..." required></textarea>
+
+        <div class="btns">
+          <button type="submit">Zveřejnit vzkaz</button>
+        </div>
+      </form>
+      <div id="postMsg"></div>
+    </div>
+
+    <div id="tab-mine" class="card" style="display:none;">
+      <h2>Moje vzkazy</h2>
+      <p class="subtitle">Přehled a správa tvých zveřejněných vzkazů</p>
+      <div id="myPosts"></div>
+    </div>
+
+    <datalist id="czechCitiesList">
+      <option value="Šenov"></option>
+      <option value="Ostrava"></option>
+      <option value="Havířov"></option>
+      <option value="Frýdek-Místek"></option>
+      <option value="Karviná"></option>
+      <option value="Opava"></option>
+      <option value="Bohumín"></option>
+      <option value="Orlová"></option>
+      <option value="Český Těšín"></option>
+      <option value="Kopřivnice"></option>
+      <option value="Nový Jičín"></option>
+      <option value="Třinec"></option>
+      <option value="Praha"></option>
+      <option value="Brno"></option>
+      <option value="Plzeň"></option>
+      <option value="Liberec"></option>
+      <option value="Olomouc"></option>
+      <option value="České Budějovice"></option>
+      <option value="Hradec Králové"></option>
+      <option value="Ústí nad Labem"></option>
+      <option value="Pardubice"></option>
+      <option value="Zlín"></option>
+      <option value="Kladno"></option>
+      <option value="Most"></option>
+      <option value="Karlovy Vary"></option>
+      <option value="Jihlava"></option>
+      <option value="Teplice"></option>
+      <option value="Děčín"></option>
+      <option value="Chomutov"></option>
+      <option value="Přerov"></option>
+      <option value="Mladá Boleslav"></option>
+      <option value="Tábor"></option>
+      <option value="Znojmo"></option>
+      <option value="Kroměříž"></option>
+      <option value="Kutná Hora"></option>
+      <option value="Čáslav"></option>
+    </datalist>
+
+    <div class="footer-note">ZnovuSpojení · verze v5-fix</div>
+  </div>
+
+  <script>
+    const API_URL = "https://znovuspojeni-api.onrender.com";
+    const TOKEN_KEY = "znovuspojeni_token";
+    let currentUser = null;
+    let currentIsAdmin = false;
+    let cachedPosts = [];
+
+    const authStatus = document.getElementById("authStatus");
+    const authBox = document.getElementById("authBox");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const usernameInput = document.getElementById("usernameInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const registerBtn = document.getElementById("registerBtn");
+    const authMsg = document.getElementById("authMsg");
+
+    const postForm = document.getElementById("postForm");
+    const postMsg = document.getElementById("postMsg");
+    const myPostsEl = document.getElementById("myPosts");
+    const allPostsEl = document.getElementById("allPosts");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const cityFilterInput = document.getElementById("cityFilterInput");
+    const clearFilterBtn = document.getElementById("clearFilterBtn");
+    const allCountEl = document.getElementById("allCount");
+    const mineCountEl = document.getElementById("mineCount");
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      ["all", "new", "mine"].forEach((name) => {
+        document.getElementById(`tab-${name}`).style.display = name === tabName ? "block" : "none";
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY) || "";
+    }
+
+    function setToken(token) {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
+    }
+
+    function setMsg(el, text, isError = false) {
+      el.className = text ? (isError ? "status-err" : "status-ok") : "";
+      el.textContent = text || "";
+    }
+
+    function updateAuthUI() {
+      if (currentUser) {
+        const adminBadge = currentIsAdmin ? `<span class="badge badge-admin">Správce</span>` : "";
+        authStatus.innerHTML = `Přihlášen jako <strong style="color:#f8fafc;">${escapeHtml(currentUser)}</strong>${adminBadge}`;
+        authBox.style.display = "none";
+        logoutBtn.style.display = "inline-block";
+      } else {
+        authStatus.textContent = "Nejsi přihlášen – zadej uživatelské jméno a heslo";
+        authBox.style.display = "block";
+        logoutBtn.style.display = "none";
+      }
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      const token = getToken();
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Chyba serveru (${res.status})`);
+      return data;
+    }
+
+    async function checkSession() {
+      const token = getToken();
+      if (!token) {
+        currentUser = null;
+        currentIsAdmin = false;
+        updateAuthUI();
+        return;
+      }
+      try {
+        const data = await apiFetch("/auth/me");
+        currentUser = data.username || null;
+        currentIsAdmin = Boolean(data.isAdmin) || data.username === "dusan112";
+        if (!currentUser) setToken("");
+      } catch {
+        currentUser = null;
+        currentIsAdmin = false;
+      }
+      updateAuthUI();
+    }
+
+    async function handleAuth(endpoint) {
+      setMsg(authMsg, "");
+      const username = usernameInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+      if (!username || !password) {
+        setMsg(authMsg, "Vyplň uživatelské jméno i heslo.", true);
+        return;
+      }
+      try {
+        const data = await apiFetch(endpoint, {
+          method: "POST",
+          body: JSON.stringify({ username, password }),
+        });
+        setToken(data.token);
+        currentUser = data.username;
+        currentIsAdmin = Boolean(data.isAdmin) || data.username === "dusan112";
+        passwordInput.value = "";
+        updateAuthUI();
+        setMsg(authMsg, endpoint === "/auth/register" ? "Účet vytvořen a přihlášen." : "Úspěšně přihlášeno.");
+        renderPostsLists(cachedPosts);
+      } catch (err) {
+        setMsg(authMsg, err.message, true);
+      }
+    }
+
+    loginBtn.addEventListener("click", () => handleAuth("/auth/login"));
+    registerBtn.addEventListener("click", () => handleAuth("/auth/register"));
+
+    logoutBtn.addEventListener("click", async () => {
+      setToken("");
+      currentUser = null;
+      currentIsAdmin = false;
+      updateAuthUI();
+      setMsg(authMsg, "Byl jsi odhlášen.");
+      renderPostsLists(cachedPosts);
+    });
+
+    async function loadReplies(postId, container) {
+      try {
+        const data = await apiFetch(`/posts/${postId}/replies`);
+        const replies = data.replies || [];
+        container.innerHTML = replies.length
+          ? replies.map((r) => {
+              const canDelReply = currentUser && (r.author_username === currentUser || currentIsAdmin);
+              return `<div class="reply">
+                <span><strong style="color:#f8fafc;">${escapeHtml(r.author_username)}:</strong> ${escapeHtml(r.text)}</span>
+                ${canDelReply ? `<button class="mini-del" data-del-reply="${r.id}" title="Smazat reakci">×</button>` : ""}
+              </div>`;
+            }).join("")
+          : `<div class="muted" style="font-size:0.82rem;">Zatím žádné reakce.</div>`;
+
+        container.querySelectorAll("[data-del-reply]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            try {
+              await apiFetch(`/replies/${btn.dataset.delReply}`, { method: "DELETE" });
+              await loadReplies(postId, container);
+            } catch (err) {
+              alert(err.message);
+            }
+          });
+        });
+      } catch {
+        container.innerHTML = `<div class="status-err" style="margin:0;">Reakce se nepodařilo načíst.</div>`;
+      }
+    }
+
+    function renderPostCard(post, allowDelete) {
+      const div = document.createElement("div");
+      div.className = "post";
+      const canDeletePost = allowDelete && currentUser && (post.author_username === currentUser || currentIsAdmin);
+
+      div.innerHTML = `
+        <div class="post-head">
+          <div class="post-tags">
+            <span class="tag">${escapeHtml(post.city)} · ${escapeHtml(post.place)}</span>
+            <span class="tag tag-time">${escapeHtml(post.event_date)} · ${escapeHtml(post.event_time)}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <span class="badge">${escapeHtml(post.author_username)}</span>
+            ${canDeletePost ? `<button class="danger" data-del="${post.id}">Smazat</button>` : ""}
+          </div>
+        </div>
+        <div class="person-box"><strong>Popis osoby:</strong> ${escapeHtml(post.person_desc)}</div>
+        <div class="post-message">${escapeHtml(post.message)}</div>
+        <div class="replies" id="replies-${post.id}"></div>
+        ${currentUser ? `
+          <form class="reply-form" data-reply-post="${post.id}">
+            <input type="text" placeholder="Napsat reakci..." required />
+            <button type="submit">Reagovat</button>
+          </form>
+        ` : ""}
+      `;
+
+      const delBtn = div.querySelector("[data-del]");
+      if (delBtn) {
+        delBtn.addEventListener("click", async () => {
+          try {
+            await apiFetch(`/posts/${post.id}`, { method: "DELETE" });
+            await loadPosts();
+          } catch (err) {
+            alert(err.message);
+          }
+        });
+      }
+
+      const replyForm = div.querySelector("[data-reply-post]");
+      if (replyForm) {
+        replyForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const input = replyForm.querySelector("input");
+          const text = input.value.trim();
+          if (!text) return;
+          try {
+            await apiFetch(`/posts/${post.id}/replies`, {
+              method: "POST",
+              body: JSON.stringify({ text }),
+            });
+            input.value = "";
+            await loadReplies(post.id, div.querySelector(`#replies-${post.id}`));
+          } catch (err) {
+            alert(err.message);
+          }
+        });
+      }
+
+      loadReplies(post.id, div.querySelector(`#replies-${post.id}`));
+      return div;
+    }
+
+    function renderPostsLists(posts) {
+      allCountEl.textContent = String(posts.length);
+
+      myPostsEl.innerHTML = "";
+      if (!currentUser) {
+        mineCountEl.textContent = "0";
+        myPostsEl.innerHTML = `<div class="empty-state">Přihlas se nahoře uživatelským jménem a heslem pro zobrazení svých vzkazů.</div>`;
+      } else {
+        const mine = posts.filter((p) => p.author_username === currentUser);
+        mineCountEl.textContent = String(mine.length);
+        if (!mine.length) {
+          myPostsEl.innerHTML = `<div class="empty-state">Zatím nemáš žádné zveřejněné vzkazy.</div>`;
+        } else {
+          mine.forEach((p) => myPostsEl.appendChild(renderPostCard(p, true)));
+        }
+      }
+
+      const cityQuery = normalizeText(cityFilterInput.value);
+      const filteredPosts = cityQuery
+        ? posts.filter((p) => normalizeText(p.city).includes(cityQuery))
+        : posts;
+
+      allPostsEl.innerHTML = "";
+      if (!filteredPosts.length) {
+        allPostsEl.innerHTML = cityQuery
+          ? `<div class="empty-state">Pro město „${escapeHtml(cityFilterInput.value.trim())}“ nejsou žádné aktivní vzkazy.</div>`
+          : `<div class="empty-state">Zatím nejsou zveřejněny žádné vzkazy.</div>`;
+      } else {
+        filteredPosts.forEach((p) => allPostsEl.appendChild(renderPostCard(p, currentIsAdmin)));
+      }
+    }
+
+    async function loadPosts() {
+      try {
+        const data = await apiFetch("/posts");
+        cachedPosts = data.posts || [];
+        renderPostsLists(cachedPosts);
+      } catch (err) {
+        allPostsEl.innerHTML = `<p class="status-err">${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    cityFilterInput.addEventListener("input", () => renderPostsLists(cachedPosts));
+    clearFilterBtn.addEventListener("click", () => {
+      cityFilterInput.value = "";
+      renderPostsLists(cachedPosts);
+    });
+
+    postForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setMsg(postMsg, "");
+      if (!currentUser) {
+        setMsg(postMsg, "Nejdřív se nahoře přihlas uživatelským jménem a heslem.", true);
+        return;
+      }
+
+      try {
+        await apiFetch("/posts", {
+          method: "POST",
+          body: JSON.stringify({
+            city: document.getElementById("cityInput").value.trim(),
+            place: document.getElementById("placeInput").value.trim(),
+            event_date: document.getElementById("dateInput").value.trim(),
+            event_time: document.getElementById("timeInput").value.trim(),
+            person_desc: document.getElementById("personInput").value.trim(),
+            message: document.getElementById("messageInput").value.trim(),
+          }),
+        });
+        document.getElementById("personInput").value = "";
+        document.getElementById("messageInput").value = "";
+        setMsg(postMsg, "Vzkaz byl zveřejněn.");
+        await loadPosts();
+        switchTab("all");
+      } catch (err) {
+        setMsg(postMsg, err.message, true);
+      }
+    });
+
+    refreshBtn.addEventListener("click", loadPosts);
+
+    (async () => {
+      await checkSession();
+      await loadPosts();
+    })();
+  </script>
+</body>
+</html>
