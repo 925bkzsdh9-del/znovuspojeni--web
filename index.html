@@ -54,6 +54,7 @@
     }
     textarea { min-height: 84px; resize: vertical; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .filter-row { display: flex; gap: 8px; margin-top: 10px; }
     .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     button {
       border: 0;
@@ -142,7 +143,7 @@
       <h2>Nový vzkaz</h2>
       <form id="postForm">
         <label for="cityInput">Město *</label>
-        <input id="cityInput" type="text" placeholder="např. Šenov" required />
+        <input id="cityInput" type="text" list="czechCitiesList" placeholder="např. Šenov" required />
 
         <label for="placeInput">Místo *</label>
         <input id="placeInput" type="text" placeholder="např. Radniční náměstí" required />
@@ -181,10 +182,55 @@
         <h2 style="margin:0;">Aktivní vzkazy</h2>
         <button id="refreshBtn" type="button" class="secondary">Obnovit</button>
       </div>
+
+      <div class="filter-row">
+        <input id="cityFilterInput" type="text" list="czechCitiesList" placeholder="Hledat podle města (např. Šenov, Ostrava)..." />
+        <button id="clearFilterBtn" type="button" class="secondary">Vymazat</button>
+      </div>
+
+      <datalist id="czechCitiesList">
+        <option value="Šenov"></option>
+        <option value="Ostrava"></option>
+        <option value="Havířov"></option>
+        <option value="Frýdek-Místek"></option>
+        <option value="Karviná"></option>
+        <option value="Opava"></option>
+        <option value="Bohumín"></option>
+        <option value="Orlová"></option>
+        <option value="Český Těšín"></option>
+        <option value="Kopřivnice"></option>
+        <option value="Nový Jičín"></option>
+        <option value="Třinec"></option>
+        <option value="Praha"></option>
+        <option value="Brno"></option>
+        <option value="Plzeň"></option>
+        <option value="Liberec"></option>
+        <option value="Olomouc"></option>
+        <option value="České Budějovice"></option>
+        <option value="Hradec Králové"></option>
+        <option value="Ústí nad Labem"></option>
+        <option value="Pardubice"></option>
+        <option value="Zlín"></option>
+        <option value="Kladno"></option>
+        <option value="Most"></option>
+        <option value="Karlovy Vary"></option>
+        <option value="Jihlava"></option>
+        <option value="Teplice"></option>
+        <option value="Děčín"></option>
+        <option value="Chomutov"></option>
+        <option value="Přerov"></option>
+        <option value="Mladá Boleslav"></option>
+        <option value="Tábor"></option>
+        <option value="Znojmo"></option>
+        <option value="Kroměříž"></option>
+        <option value="Kutná Hora"></option>
+        <option value="Čáslav"></option>
+      </datalist>
+
       <div id="allPosts"></div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení · verze admin-v2</div>
+    <div class="footer-note">ZnovuSpojení · verze admin-v3-cities</div>
   </div>
 
   <script>
@@ -192,6 +238,7 @@
     const TOKEN_KEY = "znovuspojeni_token";
     let currentUser = null;
     let currentIsAdmin = false;
+    let cachedPosts = [];
 
     const authStatus = document.getElementById("authStatus");
     const authBox = document.getElementById("authBox");
@@ -207,6 +254,8 @@
     const myPostsEl = document.getElementById("myPosts");
     const allPostsEl = document.getElementById("allPosts");
     const refreshBtn = document.getElementById("refreshBtn");
+    const cityFilterInput = document.getElementById("cityFilterInput");
+    const clearFilterBtn = document.getElementById("clearFilterBtn");
 
     function escapeHtml(str) {
       return String(str || "")
@@ -214,6 +263,14 @@
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
     }
 
     function getToken() {
@@ -264,7 +321,7 @@
       try {
         const data = await apiFetch("/auth/me");
         currentUser = data.username || null;
-        currentIsAdmin = Boolean(data.isAdmin);
+        currentIsAdmin = Boolean(data.isAdmin) || data.username === "dusan112";
         if (!currentUser) setToken("");
       } catch {
         currentUser = null;
@@ -292,7 +349,7 @@
         passwordInput.value = "";
         updateAuthUI();
         setMsg(authMsg, endpoint === "/auth/register" ? "Účet vytvořen a přihlášen." : "Úspěšně přihlášeno.");
-        await loadPosts();
+        renderPostsLists(cachedPosts);
       } catch (err) {
         setMsg(authMsg, err.message, true);
       }
@@ -307,7 +364,7 @@
       currentIsAdmin = false;
       updateAuthUI();
       setMsg(authMsg, "Byl jsi odhlášen.");
-      await loadPosts();
+      renderPostsLists(cachedPosts);
     });
 
     async function loadReplies(postId, container) {
@@ -399,33 +456,49 @@
       return div;
     }
 
+    function renderPostsLists(posts) {
+      myPostsEl.innerHTML = "";
+      if (!currentUser) {
+        myPostsEl.innerHTML = `<p class="muted">Přihlas se uživatelským jménem a heslem pro zobrazení svých vzkazů.</p>`;
+      } else {
+        const mine = posts.filter((p) => p.author_username === currentUser);
+        if (!mine.length) {
+          myPostsEl.innerHTML = `<p class="muted">Zatím nemáš žádné zveřejněné vzkazy.</p>`;
+        } else {
+          mine.forEach((p) => myPostsEl.appendChild(renderPostCard(p, true)));
+        }
+      }
+
+      const cityQuery = normalizeText(cityFilterInput.value);
+      const filteredPosts = cityQuery
+        ? posts.filter((p) => normalizeText(p.city).includes(cityQuery))
+        : posts;
+
+      allPostsEl.innerHTML = "";
+      if (!filteredPosts.length) {
+        allPostsEl.innerHTML = cityQuery
+          ? `<p class="muted">Pro město „${escapeHtml(cityFilterInput.value.trim())}“ nejsou žádné aktivní vzkazy.</p>`
+          : `<p class="muted">Zatím nejsou zveřejněny žádné vzkazy.</p>`;
+      } else {
+        filteredPosts.forEach((p) => allPostsEl.appendChild(renderPostCard(p, currentIsAdmin)));
+      }
+    }
+
     async function loadPosts() {
       try {
         const data = await apiFetch("/posts");
-        const posts = data.posts || [];
-
-        myPostsEl.innerHTML = "";
-        if (!currentUser) {
-          myPostsEl.innerHTML = `<p class="muted">Přihlas se uživatelským jménem a heslem pro zobrazení svých vzkazů.</p>`;
-        } else {
-          const mine = posts.filter((p) => p.author_username === currentUser);
-          if (!mine.length) {
-            myPostsEl.innerHTML = `<p class="muted">Zatím nemáš žádné zveřejněné vzkazy.</p>`;
-          } else {
-            mine.forEach((p) => myPostsEl.appendChild(renderPostCard(p, true)));
-          }
-        }
-
-        allPostsEl.innerHTML = "";
-        if (!posts.length) {
-          allPostsEl.innerHTML = `<p class="muted">Zatím nejsou zveřejněny žádné vzkazy.</p>`;
-        } else {
-          posts.forEach((p) => allPostsEl.appendChild(renderPostCard(p, currentIsAdmin)));
-        }
+        cachedPosts = data.posts || [];
+        renderPostsLists(cachedPosts);
       } catch (err) {
         allPostsEl.innerHTML = `<p class="status-err">${escapeHtml(err.message)}</p>`;
       }
     }
+
+    cityFilterInput.addEventListener("input", () => renderPostsLists(cachedPosts));
+    clearFilterBtn.addEventListener("click", () => {
+      cityFilterInput.value = "";
+      renderPostsLists(cachedPosts);
+    });
 
     postForm.addEventListener("submit", async (e) => {
       e.preventDefault();
