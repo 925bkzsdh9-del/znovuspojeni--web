@@ -187,6 +187,13 @@
       background: rgba(255, 255, 255, 0.16);
     }
 
+    .pill-recv {
+      background: rgba(59, 130, 246, 0.28);
+      color: #bfdbfe;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      font-weight: 700;
+    }
+
     .status-ok { color: var(--ok); font-size: 0.88rem; margin-top: 10px; font-weight: 500; }
     .status-err { color: var(--err); font-size: 0.88rem; margin-top: 10px; font-weight: 500; }
     .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -278,6 +285,45 @@
     .reply-form { display: flex; gap: 8px; margin-top: 10px; }
     .reply-form input { padding: 9px 11px; font-size: 0.9rem; }
     .reply-form button { padding: 9px 13px; font-size: 0.86rem; white-space: nowrap; }
+
+    .conv-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .conv-chip {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border-strong);
+      color: #f1f5f9;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .conv-chip.active {
+      background: var(--primary-grad);
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    .conv-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.3);
+      color: #dbeafe;
+    }
+
+    .conv-chip.active .conv-num {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
 
     .dm-thread {
       margin-top: 12px;
@@ -385,7 +431,7 @@
         Moje <span id="mineCount" class="pill-count">0</span>
       </button>
       <button type="button" class="tab-btn" data-tab="dm">
-        Zprávy
+        Zprávy <span id="dmReceivedCount" class="pill-count pill-recv">0</span>
       </button>
     </div>
 
@@ -460,7 +506,7 @@
       <div class="topbar">
         <div>
           <h2>Přímé zprávy</h2>
-          <p class="subtitle">Soukromá konverzace mezi dvěma uživateli</p>
+          <p class="subtitle">Soukromá konverzace · číslo ukazuje počet přijatých zpráv</p>
         </div>
         <button id="refreshDmBtn" type="button" class="secondary">Obnovit chat</button>
       </div>
@@ -470,12 +516,17 @@
       </div>
 
       <div id="dmUnlockedBox" style="display:none;">
+        <label>Konverzace a přijaté zprávy (kliknutím otevřeš)</label>
+        <div id="dmConversations" class="conv-list">
+          <div class="muted" style="font-size:0.84rem;">Načítám přehled konverzací...</div>
+        </div>
+
         <label for="dmRecipientInput">Příjemce (uživatelské jméno)</label>
         <input id="dmRecipientInput" type="text" list="knownUsersList" placeholder="např. dencorpse" />
         <datalist id="knownUsersList"></datalist>
 
         <div id="dmThread" class="dm-thread">
-          <div class="muted">Vyber nebo zadej příjemce pro načtení zpráv.</div>
+          <div class="muted">Vyber konverzaci výše nebo zadej příjemce pro načtení zpráv.</div>
         </div>
 
         <form id="dmForm" class="reply-form">
@@ -525,7 +576,7 @@
       <option value="Čáslav"></option>
     </datalist>
 
-    <div class="footer-note">ZnovuSpojení · verze v6-auth-dm</div>
+    <div class="footer-note">ZnovuSpojení · verze v6.1-dm-inbox</div>
   </div>
 
   <script>
@@ -534,6 +585,8 @@
     let currentUser = null;
     let currentIsAdmin = false;
     let cachedPosts = [];
+    let cachedUsers = [];
+    let cachedConversations = [];
 
     const authStatus = document.getElementById("authStatus");
     const authBox = document.getElementById("authBox");
@@ -555,9 +608,11 @@
     const clearFilterBtn = document.getElementById("clearFilterBtn");
     const allCountEl = document.getElementById("allCount");
     const mineCountEl = document.getElementById("mineCount");
+    const dmReceivedCountEl = document.getElementById("dmReceivedCount");
 
     const dmLockedBox = document.getElementById("dmLockedBox");
     const dmUnlockedBox = document.getElementById("dmUnlockedBox");
+    const dmConversationsEl = document.getElementById("dmConversations");
     const dmRecipientInput = document.getElementById("dmRecipientInput");
     const knownUsersList = document.getElementById("knownUsersList");
     const dmThread = document.getElementById("dmThread");
@@ -575,6 +630,7 @@
       });
       if (tabName === "dm" && currentUser) {
         loadUsersList();
+        loadDmInbox();
         loadDirectMessages();
       }
     }
@@ -633,7 +689,9 @@
         dmUnlockedBox.style.display = "none";
         allCountEl.textContent = "0";
         mineCountEl.textContent = "0";
+        dmReceivedCountEl.textContent = "0";
         cachedPosts = [];
+        cachedConversations = [];
         allPostsEl.innerHTML = "";
         myPostsEl.innerHTML = `<div class="empty-state">Přihlas se pro zobrazení svých vzkazů.</div>`;
       }
@@ -690,6 +748,7 @@
         setMsg(authMsg, endpoint === "/auth/register" ? "Účet vytvořen a přihlášen." : "Úspěšně přihlášeno.");
         await loadPosts();
         await loadUsersList();
+        await loadDmInbox();
       } catch (err) {
         setMsg(authMsg, err.message, true);
       }
@@ -740,6 +799,7 @@
       if (!targetUsername || targetUsername === currentUser) return;
       dmRecipientInput.value = targetUsername.trim().toLowerCase();
       switchTab("dm");
+      renderConversationsList();
       loadDirectMessages();
     }
 
@@ -802,7 +862,7 @@
               body: JSON.stringify({ text }),
             });
             input.value = "";
-            await loadReplies(post.id, div.querySelector(`#replies-${post.id}`));
+            await loadReplies(postId, div.querySelector(`#replies-${post.id}`));
           } catch (err) {
             alert(err.message);
           }
@@ -863,10 +923,84 @@
       if (!currentUser) return;
       try {
         const data = await apiFetch("/users");
-        const users = data.users || [];
+        const users = (data.users || []).filter((u) => u && u !== currentUser);
+        cachedUsers = users;
         knownUsersList.innerHTML = users.map((u) => `<option value="${escapeHtml(u)}"></option>`).join("");
+        renderConversationsList();
       } catch {
         // ignorovat, pokud endpoint /users není dostupný
+      }
+    }
+
+    function renderConversationsList() {
+      if (!currentUser) return;
+      const activeRecip = dmRecipientInput.value.trim().toLowerCase();
+      const map = new Map();
+
+      cachedConversations.forEach((c) => {
+        const u = String(c.username || "").toLowerCase();
+        if (!u || u === currentUser) return;
+        map.set(u, {
+          username: u,
+          receivedCount: Number(c.receivedCount ?? c.received_count ?? 0),
+        });
+      });
+
+      cachedPosts.forEach((p) => {
+        const u = String(p.author_username || "").toLowerCase();
+        if (u && u !== currentUser && !map.has(u)) {
+          map.set(u, { username: u, receivedCount: 0 });
+        }
+      });
+
+      cachedUsers.forEach((u) => {
+        const clean = String(u || "").toLowerCase();
+        if (clean && clean !== currentUser && !map.has(clean)) {
+          map.set(clean, { username: clean, receivedCount: 0 });
+        }
+      });
+
+      const list = Array.from(map.values()).sort((a, b) => {
+        if (b.receivedCount !== a.receivedCount) return b.receivedCount - a.receivedCount;
+        return a.username.localeCompare(b.username, "cs");
+      });
+
+      const totalReceived = list.reduce((sum, item) => sum + item.receivedCount, 0);
+      dmReceivedCountEl.textContent = String(totalReceived);
+
+      if (!list.length) {
+        dmConversationsEl.innerHTML = `<div class="muted" style="font-size:0.84rem;">Zatím žádní uživatelé ke zobrazení.</div>`;
+        return;
+      }
+
+      dmConversationsEl.innerHTML = list
+        .map((item) => {
+          const isActive = activeRecip === item.username;
+          return `<button type="button" class="conv-chip ${isActive ? "active" : ""}" data-pick-user="${escapeHtml(item.username)}">
+            <span>${escapeHtml(item.username)}</span>
+            <span class="conv-num" title="Počet přijatých zpráv">${item.receivedCount}</span>
+          </button>`;
+        })
+        .join("");
+
+      dmConversationsEl.querySelectorAll("[data-pick-user]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          dmRecipientInput.value = btn.dataset.pickUser;
+          renderConversationsList();
+          loadDirectMessages();
+        });
+      });
+    }
+
+    async function loadDmInbox() {
+      if (!currentUser) return;
+      try {
+        const data = await apiFetch("/dm/inbox");
+        cachedConversations = Array.isArray(data.conversations) ? data.conversations : [];
+        renderConversationsList();
+      } catch {
+        // pokud backend ještě nemá /dm/inbox, vykreslí alespoň známé uživatele
+        renderConversationsList();
       }
     }
 
@@ -874,12 +1008,27 @@
       if (!currentUser) return;
       const recipient = dmRecipientInput.value.trim().toLowerCase();
       if (!recipient) {
-        dmThread.innerHTML = `<div class="muted">Zadej uživatelské jméno příjemce pro načtení soukromé konverzace.</div>`;
+        dmThread.innerHTML = `<div class="muted">Vyber konverzaci nahoře nebo zadej uživatelské jméno příjemce.</div>`;
         return;
       }
       try {
         const data = await apiFetch(`/dm/${encodeURIComponent(recipient)}`);
         const messages = data.messages || [];
+        const receivedFromPartner = messages.filter(
+          (m) => m.sender_username === recipient && m.recipient_username === currentUser
+        ).length;
+
+        const existingIdx = cachedConversations.findIndex((c) => String(c.username).toLowerCase() === recipient);
+        if (existingIdx >= 0) {
+          cachedConversations[existingIdx] = {
+            ...cachedConversations[existingIdx],
+            receivedCount: receivedFromPartner,
+          };
+        } else if (receivedFromPartner > 0 || messages.length > 0) {
+          cachedConversations.push({ username: recipient, receivedCount: receivedFromPartner });
+        }
+        renderConversationsList();
+
         if (!messages.length) {
           dmThread.innerHTML = `<div class="muted">Zatím žádné soukromé zprávy s uživatelem <strong>${escapeHtml(recipient)}</strong>.</div>`;
           return;
@@ -897,8 +1046,15 @@
       }
     }
 
-    dmRecipientInput.addEventListener("change", loadDirectMessages);
-    refreshDmBtn.addEventListener("click", loadDirectMessages);
+    dmRecipientInput.addEventListener("input", renderConversationsList);
+    dmRecipientInput.addEventListener("change", () => {
+      renderConversationsList();
+      loadDirectMessages();
+    });
+    refreshDmBtn.addEventListener("click", async () => {
+      await loadDmInbox();
+      await loadDirectMessages();
+    });
 
     dmForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -920,6 +1076,7 @@
         });
         dmTextInput.value = "";
         await loadDirectMessages();
+        await loadDmInbox();
       } catch (err) {
         setMsg(dmMsg, err.message, true);
       }
@@ -968,6 +1125,7 @@
       if (currentUser) {
         await loadPosts();
         await loadUsersList();
+        await loadDmInbox();
       }
     })();
   </script>
