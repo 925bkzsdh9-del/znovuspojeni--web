@@ -32,7 +32,7 @@
       background-color: var(--bg-fallback);
       background-image:
         linear-gradient(180deg, rgba(8, 12, 24, 0.26) 0%, rgba(8, 12, 24, 0.16) 50%, rgba(8, 12, 24, 0.34) 100%),
-        url("./pozadi.jpg");
+        url("./pozadí.jpg");
       background-size: cover;
       background-position: center top;
       background-repeat: no-repeat;
@@ -651,7 +651,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.20-notifications</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.21-active-tab-notifications</div>
   </div>
 
   <script>
@@ -789,7 +789,6 @@
     function sendBrowserNotification(title, body) {
       if (!("Notification" in window)) return;
       if (Notification.permission !== "granted") return;
-      if (document.visibilityState === "visible") return;
       try {
         new Notification(title, { body });
       } catch {}
