@@ -478,7 +478,7 @@
 
       <div class="card hidden" id="dmSection">
         <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-          <h2 style="margin:0; font-size:1.15rem;">Přímé zprávy</h2>
+          <h2 style="margin:0; font-size:1.15rem;">Přímá zpráva</h2>
           <div class="row">
             <button type="button" id="refreshDmBtn" class="secondary small">Obnovit chat</button>
             <button type="button" id="deleteConversationBtn" class="danger small">Smazat konverzaci</button>
@@ -510,7 +510,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení · verze v6.5-dm-single-delete</div>
+    <div class="footer-note">ZnovuSpojení · verze v6.6-dm-button-title</div>
   </div>
 
   <script>
@@ -681,28 +681,30 @@
       setAuthStatus("Byl jsi odhlášen.");
     });
 
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        activeTab = btn.dataset.tab;
-        document.querySelectorAll(".nav-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.tab === activeTab);
-        });
-
-        feedSection.classList.toggle("hidden", activeTab !== "active" && activeTab !== "mine");
-        newPostSection.classList.toggle("hidden", activeTab !== "new");
-        dmSection.classList.toggle("hidden", activeTab !== "dm");
-
-        if (activeTab === "active") {
-          feedTitle.textContent = "Aktivní vzkazy";
-          renderPosts();
-        } else if (activeTab === "mine") {
-          feedTitle.textContent = "Moje vzkazy";
-          renderPosts();
-        } else if (activeTab === "dm") {
-          await refreshInbox({ silent: true });
-          await loadDirectMessages({ silent: true });
-        }
+    async function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === activeTab);
       });
+
+      feedSection.classList.toggle("hidden", activeTab !== "active" && activeTab !== "mine");
+      newPostSection.classList.toggle("hidden", activeTab !== "new");
+      dmSection.classList.toggle("hidden", activeTab !== "dm");
+
+      if (activeTab === "active") {
+        feedTitle.textContent = "Aktivní vzkazy";
+        renderPosts();
+      } else if (activeTab === "mine") {
+        feedTitle.textContent = "Moje vzkazy";
+        renderPosts();
+      } else if (activeTab === "dm") {
+        await refreshInbox({ silent: true });
+        await loadDirectMessages({ silent: true });
+      }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     function updatePostCounts() {
@@ -761,7 +763,9 @@
 
       postsListEl.innerHTML = filtered
         .map((post) => {
-          const canDeletePost = post.author_username === currentUser || currentIsAdmin;
+          const authorLower = String(post.author_username || "").trim().toLowerCase();
+          const isOwnPost = authorLower === currentUser;
+          const canDeletePost = isOwnPost || currentIsAdmin;
           const replies = repliesByPostId.get(Number(post.id)) || [];
 
           const repliesHtml = replies
@@ -786,8 +790,8 @@
               </div>
               <div class="row">
                 ${
-                  post.author_username !== currentUser
-                    ? `<button type="button" class="secondary small" data-dm-user="${escapeHtml(post.author_username)}">Zpráva</button>`
+                  !isOwnPost
+                    ? `<button type="button" class="secondary small" data-dm-user="${escapeHtml(authorLower)}" title="Přímá zpráva uživateli ${escapeHtml(post.author_username)}">Přímá zpráva</button>`
                     : ""
                 }
                 ${
@@ -816,9 +820,12 @@
 
       postsListEl.querySelectorAll("[data-dm-user]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          dmRecipientInput.value = btn.dataset.dmUser;
+          const targetUser = String(btn.dataset.dmUser || "").trim().toLowerCase();
+          if (!targetUser || targetUser === currentUser) return;
+          dmRecipientInput.value = targetUser;
           lastRenderedThreadKey = "";
-          document.querySelector('.nav-btn[data-tab="dm"]').click();
+          await switchTab("dm");
+          dmTextInput.focus();
         });
       });
 
@@ -911,7 +918,7 @@
       newPostForm.reset();
       setStatus("Vzkaz byl zveřejněn.");
       await loadPosts();
-      document.querySelector('.nav-btn[data-tab="active"]').click();
+      await switchTab("active");
     });
 
     function renderConversationsList() {
