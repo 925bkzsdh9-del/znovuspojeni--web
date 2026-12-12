@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZnovuSpojení</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b1120" />
   <style>
     :root {
       --bg-fallback: #0b1120;
@@ -651,11 +653,12 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.22-sw-notifications</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.23-pwa-push</div>
   </div>
 
   <script>
     const API_BASE = "https://znovuspojeni-api.onrender.com";
+    const VAPID_PUBLIC_KEY = ""; // Volitelně vlož veřejný VAPID klíč, pokud chceš odběr přímo z klienta
     const STORAGE_TOKEN_KEY = "znovuspojeni_token";
     const STORAGE_USER_KEY = "znovuspojeni_user";
     const STORAGE_ADMIN_KEY = "znovuspojeni_is_admin";
@@ -667,12 +670,81 @@
 
     let swRegistration = null;
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker
-        .register("./service-worker.js")
-        .then((reg) => {
-          swRegistration = reg;
-        })
-        .catch(() => {});
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("./service-worker.js")
+          .then((reg) => {
+            swRegistration = reg;
+            if (authToken && currentUser && "Notification" in window && Notification.permission === "granted") {
+              syncPushSubscription(reg).catch(() => {});
+            }
+          })
+          .catch(() => {});
+      });
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    async function getSwRegistration() {
+      if (swRegistration) return swRegistration;
+      if (!("serviceWorker" in navigator)) return null;
+      const existing = await navigator.serviceWorker.getRegistration();
+      if (existing) {
+        swRegistration = existing;
+        return existing;
+      }
+      const registered = await navigator.serviceWorker.register("./service-worker.js");
+      swRegistration = registered;
+      return registered;
+    }
+
+    async function syncPushSubscription(reg) {
+      if (!authToken || !reg || !("pushManager" in reg)) return;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub && VAPID_PUBLIC_KEY) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY.trim()),
+        });
+      }
+      if (sub) {
+        await fetch(`${API_BASE}/push/subscribe`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ subscription: sub.toJSON() }),
+        });
+      }
+    }
+
+    async function unsubscribePushSubscription() {
+      let endpoint = "";
+      try {
+        const reg = await getSwRegistration();
+        if (reg && "pushManager" in reg) {
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) {
+            endpoint = sub.endpoint || "";
+            await sub.unsubscribe().catch(() => {});
+          }
+        }
+      } catch {}
+
+      if (authToken) {
+        await fetch(`${API_BASE}/push/unsubscribe`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ endpoint }),
+        }).catch(() => {});
+      }
     }
 
     let activeTab = "active";
@@ -689,6 +761,7 @@
     let lastRenderedThreadKey = "";
     let pollTimer = null;
     let authBusy = false;
+    let pushBusy = false;
 
     const authCard = document.getElementById("authCard");
     const authForm = document.getElementById("authForm");
@@ -799,42 +872,81 @@
     async function sendBrowserNotification(title, body) {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       try {
-        if ("serviceWorker" in navigator) {
-          const reg = swRegistration || (await navigator.serviceWorker.getRegistration());
-          if (reg && typeof reg.showNotification === "function") {
-            await reg.showNotification(title, { body });
-            return;
-          }
+        const reg = await getSwRegistration();
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification(title, {
+            body,
+            icon: "./icon-192.png",
+            badge: "./icon-192.png",
+          });
+          return;
         }
         new Notification(title, { body });
       } catch {}
     }
 
-    function updatePushButtonState() {
+    async function updatePushButtonState() {
       if (!("Notification" in window)) {
         pushPermBtn.classList.add("hidden");
         return;
       }
-      if (Notification.permission === "granted") {
-        pushPermBtn.textContent = "Oznámení zapnuto";
-        pushPermBtn.disabled = true;
-      } else if (Notification.permission === "denied") {
+      if (Notification.permission === "denied") {
         pushPermBtn.textContent = "Oznámení blokováno";
         pushPermBtn.disabled = true;
+        return;
+      }
+
+      let hasActiveSub = false;
+      try {
+        const reg = await getSwRegistration();
+        if (reg && "pushManager" in reg) {
+          const sub = await reg.pushManager.getSubscription();
+          hasActiveSub = Boolean(sub);
+        }
+      } catch {}
+
+      if (Notification.permission === "granted" && hasActiveSub) {
+        pushPermBtn.textContent = "Vypnout oznámení";
+        pushPermBtn.disabled = pushBusy;
+      } else if (Notification.permission === "granted") {
+        pushPermBtn.textContent = "Zapnout oznámení";
+        pushPermBtn.disabled = pushBusy;
       } else {
         pushPermBtn.textContent = "Zapnout oznámení";
-        pushPermBtn.disabled = false;
+        pushPermBtn.disabled = pushBusy;
       }
     }
 
     pushPermBtn.addEventListener("click", async () => {
-      if (!("Notification" in window)) return;
-      const perm = await Notification.requestPermission();
-      updatePushButtonState();
-      if (perm === "granted") {
-        setStatus("Oznámení prohlížeče jsou zapnutá.");
-      } else {
-        setStatus("Oznámení prohlížeče nebyla povolena.", true);
+      if (!("Notification" in window) || pushBusy) return;
+      pushBusy = true;
+      pushPermBtn.disabled = true;
+
+      try {
+        const reg = await getSwRegistration();
+        const existingSub = reg && "pushManager" in reg ? await reg.pushManager.getSubscription() : null;
+
+        if (Notification.permission === "granted" && existingSub) {
+          await unsubscribePushSubscription();
+          setStatus("Push oznámení byla vypnuta.");
+        } else {
+          const perm = Notification.permission === "granted"
+            ? "granted"
+            : await Notification.requestPermission();
+          if (perm === "granted") {
+            if (reg) {
+              await syncPushSubscription(reg);
+            }
+            setStatus("Oznámení jsou zapnutá.");
+          } else {
+            setStatus("Oznámení nebyla povolena.", true);
+          }
+        }
+      } catch {
+        setStatus("Nepodařilo se změnit stav oznámení.", true);
+      } finally {
+        pushBusy = false;
+        await updatePushButtonState();
       }
     });
 
@@ -981,6 +1093,10 @@
         authPassword.value = "";
         setAuthStatus("");
         setStatus(`Přihlášen jako ${data.username}.`);
+        const reg = await getSwRegistration();
+        if (reg && "Notification" in window && Notification.permission === "granted") {
+          await syncPushSubscription(reg).catch(() => {});
+        }
         await Promise.all([loadPosts({ expandAfter: false, loadReplies: true }), refreshInbox({ silent: true })]);
       } catch (err) {
         if (err && err.name === "AbortError") {
