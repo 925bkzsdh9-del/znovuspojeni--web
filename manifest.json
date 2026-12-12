@@ -1,21 +1,22 @@
 {
+  "id": "/znovuspojeni--web/",
   "name": "ZnovuSpojení",
   "short_name": "ZnovuSpojení",
   "description": "Vzkazy, reakce a soukromé zprávy s push oznámeními",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/znovuspojeni--web/",
+  "scope": "/znovuspojeni--web/",
   "display": "standalone",
   "background_color": "#0b1120",
   "theme_color": "#0b1120",
   "icons": [
     {
-      "src": "./1797111012288.jpg",
+      "src": "/znovuspojeni--web/1797111012288.jpg",
       "sizes": "192x192",
       "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "./1797111012288.jpg",
+      "src": "/znovuspojeni--web/1797111012288.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any"
