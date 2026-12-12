@@ -1,4 +1,4 @@
-const CACHE_NAME = "znovuspojeni-v1";
+const CACHE_NAME = "znovuspojeni-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -48,8 +48,8 @@ self.addEventListener("push", (event) => {
 
   const options = {
     body: data.body,
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
+    icon: "./1797111012288.jpg",
+    badge: "./1797111012288.jpg",
     data: { url: data.url },
     vibrate: [120, 60, 120],
   };
