@@ -535,7 +535,7 @@
           <div class="row" style="justify-content:space-between; margin-bottom:10px;">
             <div>
               <h2 id="feedTitle" style="margin:0; font-size:1.15rem; font-weight:700;">Aktivní vzkazy</h2>
-              <div class="muted" style="font-size:0.84rem;">Filtr podle města</div>
+              <div class="muted" style="font-size:0.84rem;">Filtr podle města · rozbalení vzkazů na kliknutí</div>
             </div>
             <button type="button" id="refreshPostsBtn" class="secondary small">Obnovit</button>
           </div>
@@ -546,9 +546,13 @@
             </div>
             <button type="button" id="clearCityFilterBtn" class="secondary small">Vymazat</button>
           </div>
+
+          <div class="row" style="margin-top:12px;">
+            <button type="button" id="togglePostsExpandBtn" class="secondary">Rozbalit vzkazy</button>
+          </div>
         </div>
 
-        <div id="postsList"></div>
+        <div id="postsList" class="hidden"></div>
       </div>
 
       <div class="card hidden" id="newPostSection">
@@ -622,7 +626,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.18-less-transparent-glass</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.19-collapsed-feed</div>
   </div>
 
   <script>
@@ -636,6 +640,7 @@
     let currentIsAdmin = localStorage.getItem(STORAGE_ADMIN_KEY) === "true";
 
     let activeTab = "active";
+    let postsExpanded = false;
     let allPosts = [];
     const repliesByPostId = new Map();
     let cachedConversations = [];
@@ -672,6 +677,7 @@
     const cityFilterInput = document.getElementById("cityFilterInput");
     const clearCityFilterBtn = document.getElementById("clearCityFilterBtn");
     const refreshPostsBtn = document.getElementById("refreshPostsBtn");
+    const togglePostsExpandBtn = document.getElementById("togglePostsExpandBtn");
     const postsListEl = document.getElementById("postsList");
 
     const newPostForm = document.getElementById("newPostForm");
@@ -737,6 +743,7 @@
 
     function resetToHomeView() {
       activeTab = "active";
+      postsExpanded = false;
       cityFilterInput.value = "";
       dmRecipientInput.value = "";
       dmTextInput.value = "";
@@ -750,6 +757,7 @@
       newPostSection.classList.add("hidden");
       dmSection.classList.add("hidden");
       feedTitle.textContent = "Aktivní vzkazy";
+      syncExpandButtonAndList();
       window.scrollTo({ top: 0, behavior: "instant" });
     }
 
@@ -767,6 +775,7 @@
       authToken = "";
       currentUser = "";
       currentIsAdmin = false;
+      postsExpanded = false;
       allPosts = [];
       repliesByPostId.clear();
       cachedConversations = [];
@@ -825,7 +834,7 @@
         authPassword.value = "";
         setAuthStatus("");
         setStatus(`Přihlášen jako ${data.username}.`);
-        await Promise.all([loadPosts(), refreshInbox({ silent: true })]);
+        await Promise.all([loadPosts({ expandAfter: false }), refreshInbox({ silent: true })]);
       } catch (err) {
         if (err && err.name === "AbortError") {
           setAuthStatus("Server neodpověděl včas. Zkus to prosím ještě jednou.", true);
@@ -850,8 +859,26 @@
       setAuthStatus("Byl jsi odhlášen.");
     });
 
+    function getFilteredPosts() {
+      const cityQuery = cityFilterInput.value.trim().toLowerCase();
+      return allPosts.filter((post) => {
+        if (activeTab === "mine" && post.author_username !== currentUser) return false;
+        if (cityQuery && !String(post.city || "").toLowerCase().includes(cityQuery)) return false;
+        return true;
+      });
+    }
+
+    function syncExpandButtonAndList() {
+      const count = getFilteredPosts().length;
+      postsListEl.classList.toggle("hidden", !postsExpanded);
+      togglePostsExpandBtn.textContent = postsExpanded
+        ? `Skrýt vzkazy (${count})`
+        : `Rozbalit vzkazy (${count})`;
+    }
+
     async function switchTab(tabName) {
       activeTab = tabName;
+      postsExpanded = false;
       document.querySelectorAll(".nav-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.tab === activeTab);
       });
@@ -862,10 +889,10 @@
 
       if (activeTab === "active") {
         feedTitle.textContent = "Aktivní vzkazy";
-        renderPosts();
+        syncExpandButtonAndList();
       } else if (activeTab === "mine") {
         feedTitle.textContent = "Moje vzkazy";
-        renderPosts();
+        syncExpandButtonAndList();
       } else if (activeTab === "dm") {
         await refreshInbox({ silent: true });
         await loadDirectMessages({ silent: true });
@@ -880,6 +907,7 @@
       const mineCount = allPosts.filter((p) => p.author_username === currentUser).length;
       activeCountEl.textContent = String(allPosts.length);
       mineCountEl.textContent = String(mineCount);
+      syncExpandButtonAndList();
     }
 
     async function loadRepliesForPost(postId) {
@@ -895,7 +923,7 @@
       } catch {}
     }
 
-    async function loadPosts() {
+    async function loadPosts({ expandAfter = postsExpanded, loadReplies = true } = {}) {
       if (!authToken) return;
       try {
         const res = await fetch(`${API_BASE}/posts`, {
@@ -907,23 +935,23 @@
           return;
         }
         allPosts = Array.isArray(data.posts) ? data.posts : [];
+        postsExpanded = Boolean(expandAfter);
         updatePostCounts();
-        await Promise.all(allPosts.map((p) => loadRepliesForPost(p.id)));
-        renderPosts();
+        if (loadReplies) {
+          await Promise.all(allPosts.map((p) => loadRepliesForPost(p.id)));
+        }
+        if (postsExpanded) {
+          renderPosts();
+        }
       } catch {
         setStatus("Chyba sítě při načítání vzkazů.", true);
       }
     }
 
     function renderPosts() {
-      if (!currentUser) return;
-      const cityQuery = cityFilterInput.value.trim().toLowerCase();
-
-      const filtered = allPosts.filter((post) => {
-        if (activeTab === "mine" && post.author_username !== currentUser) return false;
-        if (cityQuery && !String(post.city || "").toLowerCase().includes(cityQuery)) return false;
-        return true;
-      });
+      if (!currentUser || !postsExpanded) return;
+      const filtered = getFilteredPosts();
+      syncExpandButtonAndList();
 
       if (!filtered.length) {
         postsListEl.innerHTML = `<div class="card muted" style="padding:14px;">Žádné vzkazy neodpovídají filtru.</div>`;
@@ -1010,7 +1038,7 @@
             setStatus(data.error || "Nepodařilo se smazat vzkaz.", true);
             return;
           }
-          await loadPosts();
+          await loadPosts({ expandAfter: true });
           setStatus("Vzkaz byl smazán.");
         });
       });
@@ -1026,7 +1054,7 @@
             setStatus(data.error || "Nepodařilo se smazat reakci.", true);
             return;
           }
-          await loadPosts();
+          await loadPosts({ expandAfter: true });
         });
       });
 
@@ -1055,12 +1083,32 @@
       });
     }
 
-    cityFilterInput.addEventListener("input", renderPosts);
+    togglePostsExpandBtn.addEventListener("click", async () => {
+      if (postsExpanded) {
+        postsExpanded = false;
+        syncExpandButtonAndList();
+        return;
+      }
+      postsExpanded = true;
+      syncExpandButtonAndList();
+      if (!allPosts.length) {
+        postsListEl.innerHTML = `<div class="card muted" style="padding:14px;">Načítám vzkazy...</div>`;
+        await loadPosts({ expandAfter: true, loadReplies: true });
+      } else {
+        renderPosts();
+      }
+    });
+
+    cityFilterInput.addEventListener("input", () => {
+      syncExpandButtonAndList();
+      if (postsExpanded) renderPosts();
+    });
     clearCityFilterBtn.addEventListener("click", () => {
       cityFilterInput.value = "";
-      renderPosts();
+      syncExpandButtonAndList();
+      if (postsExpanded) renderPosts();
     });
-    refreshPostsBtn.addEventListener("click", loadPosts);
+    refreshPostsBtn.addEventListener("click", () => loadPosts({ expandAfter: postsExpanded }));
 
     newPostForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1086,7 +1134,7 @@
 
       newPostForm.reset();
       setStatus("Vzkaz byl zveřejněn.");
-      await loadPosts();
+      await loadPosts({ expandAfter: false });
       await switchTab("active");
     });
 
@@ -1349,7 +1397,7 @@
 
     applySessionUI();
     if (authToken && currentUser) {
-      Promise.all([loadPosts(), refreshInbox({ silent: true })]);
+      Promise.all([loadPosts({ expandAfter: false, loadReplies: false }), refreshInbox({ silent: true })]);
     }
   </script>
 </body>
