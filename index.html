@@ -195,6 +195,11 @@
       font-weight: 700;
     }
 
+    .badge.unread-alert {
+      background: #ef4444;
+      color: #fff;
+    }
+
     .admin-pill {
       background: rgba(245, 158, 11, 0.18);
       color: #fbbf24;
@@ -284,6 +289,10 @@
       font-weight: 600;
     }
 
+    .conv-chip.has-unread {
+      border-color: #ef4444;
+    }
+
     .conv-chip.active {
       background: var(--accent);
       border-color: var(--accent);
@@ -291,10 +300,12 @@
     }
 
     .conv-num {
-      background: rgba(255, 255, 255, 0.16);
+      background: #ef4444;
+      color: #fff;
       border-radius: 999px;
       padding: 1px 7px;
       font-size: 0.76rem;
+      font-weight: 700;
     }
 
     .dm-thread {
@@ -416,7 +427,7 @@
         </button>
         <button type="button" class="nav-btn" data-tab="dm">
           <span>Zprávy</span>
-          <span class="badge" id="dmReceivedCount">0</span>
+          <span class="badge" id="dmUnreadCount">0</span>
         </button>
       </div>
 
@@ -490,7 +501,7 @@
           </div>
         </div>
         <div class="muted" style="font-size:0.83rem;">
-          Zobrazují se jen uživatelé, kteří ti poslali zprávu · automatická aktualizace každých 5 s
+          Zobrazují se jen uživatelé, kteří ti poslali zprávu · číslo ukazuje jen nepřečtené zprávy
         </div>
 
         <div id="dmConversations" class="conv-list"></div>
@@ -515,7 +526,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení · verze v6.5-dm-single-delete</div>
+    <div class="footer-note">ZnovuSpojení · verze v6.6-dm-unread-only</div>
   </div>
 
   <script>
@@ -523,6 +534,7 @@
     const STORAGE_TOKEN_KEY = "znovuspojeni_token";
     const STORAGE_USER_KEY = "znovuspojeni_user";
     const STORAGE_ADMIN_KEY = "znovuspojeni_is_admin";
+    const STORAGE_SEEN_DM_PREFIX = "znovuspojeni_seen_dm_";
 
     let authToken = localStorage.getItem(STORAGE_TOKEN_KEY) || "";
     let currentUser = (localStorage.getItem(STORAGE_USER_KEY) || "").toLowerCase();
@@ -559,7 +571,7 @@
 
     const activeCountEl = document.getElementById("activeCount");
     const mineCountEl = document.getElementById("mineCount");
-    const dmReceivedCountEl = document.getElementById("dmReceivedCount");
+    const dmUnreadCountEl = document.getElementById("dmUnreadCount");
 
     const cityFilterInput = document.getElementById("cityFilterInput");
     const clearCityFilterBtn = document.getElementById("clearCityFilterBtn");
@@ -599,6 +611,51 @@
     function setStatus(msg, isError = false) {
       globalStatus.textContent = msg || "";
       globalStatus.className = `status ${isError ? "error" : "ok"}`;
+    }
+
+    // --- SLEDOVÁNÍ NEPŘEČTENÝCH ZPRÁV ---
+    function getSeenMap() {
+      if (!currentUser) return {};
+      try {
+        const raw = localStorage.getItem(`${STORAGE_SEEN_DM_PREFIX}${currentUser}`);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveSeenMap(mapObj) {
+      if (!currentUser) return;
+      localStorage.setItem(`${STORAGE_SEEN_DM_PREFIX}${currentUser}`, JSON.stringify(mapObj));
+    }
+
+    function markPartnerReadUpTo(partner, maxIncomingId) {
+      const cleanPartner = String(partner || "").trim().toLowerCase();
+      const idNum = Number(maxIncomingId || 0);
+      if (!cleanPartner || idNum <= 0) return;
+
+      const mapObj = getSeenMap();
+      const prev = Number(mapObj[cleanPartner] || 0);
+      if (idNum > prev) {
+        mapObj[cleanPartner] = idNum;
+        saveSeenMap(mapObj);
+      }
+    }
+
+    function computeUnreadCount(conv) {
+      const cleanPartner = String(conv.username || "").trim().toLowerCase();
+      if (!cleanPartner) return 0;
+
+      // Pokud právě prohlížíme záložku Zprávy a tuto konverzaci máme otevřenou, označíme jako přečtené
+      const activePartner = dmRecipientInput.value.trim().toLowerCase();
+      if (activeTab === "dm" && activePartner === cleanPartner && conv.latestIncomingId > 0) {
+        markPartnerReadUpTo(cleanPartner, conv.latestIncomingId);
+      }
+
+      const seenMap = getSeenMap();
+      const lastSeenId = Number(seenMap[cleanPartner] || 0);
+      const ids = Array.isArray(conv.incomingIds) ? conv.incomingIds.map(Number) : [];
+      return ids.filter((id) => id > lastSeenId).length;
     }
 
     function applySessionUI() {
@@ -708,6 +765,7 @@
         } else if (activeTab === "dm") {
           await refreshInbox({ silent: true });
           await loadDirectMessages({ silent: true });
+          renderConversationsList();
         }
       });
     });
@@ -929,20 +987,27 @@
       if (!currentUser) return;
       const activeRecip = dmRecipientInput.value.trim().toLowerCase();
 
-      // Pouze uživatelé, od kterých přihlášenému uživateli skutečně přišla přímá zpráva
+      // Pouze uživatelé, od kterých ti přišla zpráva
       const list = cachedConversations
-        .map((c) => ({
-          username: String(c.username || "").trim().toLowerCase(),
-          receivedCount: Number(c.receivedCount ?? c.received_count ?? 0),
-        }))
-        .filter((item) => item.username && item.username !== currentUser && item.receivedCount > 0)
+        .map((c) => {
+          const username = String(c.username || "").trim().toLowerCase();
+          const unreadCount = computeUnreadCount(c);
+          return {
+            username,
+            unreadCount,
+            latestIncomingId: Number(c.latestIncomingId || 0),
+          };
+        })
+        .filter((item) => item.username && item.username !== currentUser && item.latestIncomingId > 0)
         .sort((a, b) => {
-          if (b.receivedCount !== a.receivedCount) return b.receivedCount - a.receivedCount;
+          if (b.unreadCount !== a.unreadCount) return b.unreadCount - a.unreadCount;
+          if (b.latestIncomingId !== a.latestIncomingId) return b.latestIncomingId - a.latestIncomingId;
           return a.username.localeCompare(b.username, "cs");
         });
 
-      const totalReceived = list.reduce((sum, item) => sum + item.receivedCount, 0);
-      dmReceivedCountEl.textContent = String(totalReceived);
+      const totalUnread = list.reduce((sum, item) => sum + item.unreadCount, 0);
+      dmUnreadCountEl.textContent = String(totalUnread);
+      dmUnreadCountEl.classList.toggle("unread-alert", totalUnread > 0);
 
       if (!list.length) {
         dmConversationsEl.innerHTML = `<div class="muted" style="font-size:0.84rem;">Zatím ti nikdo neposlal přímou zprávu.</div>`;
@@ -952,19 +1017,20 @@
       dmConversationsEl.innerHTML = list
         .map((item) => {
           const isActive = activeRecip === item.username;
-          return `<button type="button" class="conv-chip ${isActive ? "active" : ""}" data-pick-user="${escapeHtml(item.username)}">
+          const hasUnread = item.unreadCount > 0;
+          return `<button type="button" class="conv-chip ${isActive ? "active" : ""} ${hasUnread ? "has-unread" : ""}" data-pick-user="${escapeHtml(item.username)}">
             <span>${escapeHtml(item.username)}</span>
-            <span class="conv-num" title="Počet přijatých zpráv">${item.receivedCount}</span>
+            ${hasUnread ? `<span class="conv-num" title="Počet nepřečtených zpráv">${item.unreadCount}</span>` : ""}
           </button>`;
         })
         .join("");
 
       dmConversationsEl.querySelectorAll("[data-pick-user]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           dmRecipientInput.value = btn.dataset.pickUser;
           lastRenderedThreadKey = "";
+          await loadDirectMessages({ silent: true });
           renderConversationsList();
-          loadDirectMessages();
         });
       });
     }
@@ -982,16 +1048,16 @@
         }
 
         const incoming = Array.isArray(data.conversations) ? data.conversations : [];
-        cachedConversations = incoming
-          .map((c) => ({
-            username: String(c.username || "").trim().toLowerCase(),
-            receivedCount: Number(c.receivedCount ?? c.received_count ?? 0),
-          }))
-          .filter((c) => c.username && c.username !== currentUser && c.receivedCount > 0);
+        cachedConversations = incoming.map((c) => ({
+          username: String(c.username || "").trim().toLowerCase(),
+          incomingIds: Array.isArray(c.incomingIds) ? c.incomingIds.map(Number) : [],
+          latestIncomingId: Number(c.latestIncomingId || 0),
+        }));
 
-        const nextSig = JSON.stringify(cachedConversations);
-        if (nextSig !== lastInboxSignature) {
-          lastInboxSignature = nextSig;
+        const seenMap = getSeenMap();
+        const sig = JSON.stringify({ cachedConversations, seenMap, activeTab, activeRecip: dmRecipientInput.value.trim().toLowerCase() });
+        if (sig !== lastInboxSignature) {
+          lastInboxSignature = sig;
           renderConversationsList();
         }
       } catch {
@@ -1044,6 +1110,18 @@
         }
 
         const messages = Array.isArray(data.messages) ? data.messages : [];
+
+        // Pokud jsme v záložce Zprávy a díváme se na vlákno s partnerem, označ příchozí zprávy jako přečtené
+        if (activeTab === "dm") {
+          const maxIncomingFromPartner = messages
+            .filter((m) => String(m.sender_username || "").toLowerCase() === partner)
+            .reduce((max, m) => Math.max(max, Number(m.id || 0)), 0);
+          if (maxIncomingFromPartner > 0) {
+            markPartnerReadUpTo(partner, maxIncomingFromPartner);
+            renderConversationsList();
+          }
+        }
+
         const threadKey = `${partner}:${JSON.stringify(messages.map((m) => [m.id, m.text]))}`;
         if (threadKey === lastRenderedThreadKey) return;
         lastRenderedThreadKey = threadKey;
@@ -1141,35 +1219,8 @@
       await Promise.all([refreshInbox(), loadDirectMessages()]);
     });
 
-    dmRecipientInput.addEventListener("input", () => {
+    dmRecipientInput.addEventListener("input", async () => {
       lastRenderedThreadKey = "";
+      await loadDirectMessages({ silent: true });
       renderConversationsList();
-      loadDirectMessages({ silent: true });
-    });
-
-    function startDmPolling() {
-      stopDmPolling();
-      dmPollTimer = setInterval(async () => {
-        if (!authToken || !currentUser) return;
-        await refreshInbox({ silent: true });
-        if (activeTab === "dm") {
-          await loadDirectMessages({ silent: true });
-        }
-      }, 5000);
-    }
-
-    function stopDmPolling() {
-      if (dmPollTimer) {
-        clearInterval(dmPollTimer);
-        dmPollTimer = null;
-      }
-    }
-
-    // Start
-    applySessionUI();
-    if (authToken && currentUser) {
-      Promise.all([loadPosts(), refreshInbox({ silent: true })]);
-    }
-  </script>
-</body>
-</html>
+    
