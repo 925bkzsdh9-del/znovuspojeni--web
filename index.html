@@ -177,15 +177,20 @@
       font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.05s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, transform 0.05s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       background: var(--accent-hover);
       border-color: rgba(255, 255, 255, 0.35);
     }
 
-    button:active { transform: scale(0.99); }
+    button:active:not(:disabled) { transform: scale(0.99); }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
 
     button.secondary {
       background: rgba(30, 41, 59, 0.84);
@@ -193,7 +198,7 @@
       border: 1px solid var(--glass-border);
     }
 
-    button.secondary:hover {
+    button.secondary:hover:not(:disabled) {
       background: rgba(51, 65, 85, 0.92);
     }
 
@@ -203,7 +208,7 @@
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
-    button.danger:hover {
+    button.danger:hover:not(:disabled) {
       background: var(--danger-hover);
     }
 
@@ -244,7 +249,7 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
     }
 
-    .nav-btn:hover {
+    .nav-btn:hover:not(:disabled) {
       background: rgba(30, 41, 59, 0.90);
     }
 
@@ -473,20 +478,22 @@
     </div>
 
     <div class="card" id="authCard">
-      <div class="row">
-        <div class="col">
-          <label for="authUsername">Uživatelské jméno</label>
-          <input id="authUsername" type="text" autocomplete="username" placeholder="např. dusan_admin" />
+      <form id="authForm">
+        <div class="row">
+          <div class="col">
+            <label for="authUsername">Uživatelské jméno</label>
+            <input id="authUsername" type="text" autocomplete="username" placeholder="např. dusan_admin" />
+          </div>
+          <div class="col">
+            <label for="authPassword">Heslo (min. 6 znaků)</label>
+            <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••" />
+          </div>
         </div>
-        <div class="col">
-          <label for="authPassword">Heslo (min. 6 znaků)</label>
-          <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••" />
+        <div class="row" style="margin-top:12px;">
+          <button type="submit" id="loginBtn">Přihlásit se</button>
+          <button type="button" id="registerBtn" class="secondary">Vytvořit nový účet</button>
         </div>
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button type="button" id="loginBtn">Přihlásit se</button>
-        <button type="button" id="registerBtn" class="secondary">Vytvořit nový účet</button>
-      </div>
+      </form>
       <div id="authStatus" class="status"></div>
     </div>
 
@@ -604,7 +611,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.12-subtle-glass</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.13-subtle-glass</div>
   </div>
 
   <script>
@@ -624,8 +631,10 @@
     let lastInboxSignature = "";
     let lastRenderedThreadKey = "";
     let dmPollTimer = null;
+    let authBusy = false;
 
     const authCard = document.getElementById("authCard");
+    const authForm = document.getElementById("authForm");
     const authUsername = document.getElementById("authUsername");
     const authPassword = document.getElementById("authPassword");
     const loginBtn = document.getElementById("loginBtn");
@@ -759,6 +768,7 @@
     }
 
     async function handleAuth(mode) {
+      if (authBusy) return;
       const username = authUsername.value.trim().toLowerCase();
       const password = authPassword.value;
 
@@ -767,17 +777,35 @@
         return;
       }
 
-      setAuthStatus(mode === "login" ? "Přihlašuji..." : "Vytvářím účet...");
+      authBusy = true;
+      loginBtn.disabled = true;
+      registerBtn.disabled = true;
+      setAuthStatus(mode === "login" ? "Přihlašuji (pokud server spal, může to chvíli trvat)..." : "Vytvářím účet...");
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 45000);
+
       try {
         const endpoint = mode === "login" ? "/auth/login" : "/auth/register";
         const res = await fetch(`${API_BASE}${endpoint}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ username, password }),
+          signal: controller.signal,
         });
-        const data = await res.json();
+
+        let data = {};
+        try {
+          data = await res.json();
+        } catch {}
+
         if (!res.ok) {
-          setAuthStatus(data.error || "Autentizace selhala.", true);
+          setAuthStatus(data.error || `Přihlášení selhalo (HTTP ${res.status}).`, true);
+          return;
+        }
+
+        if (!data.token || !data.username) {
+          setAuthStatus("Server vrátil neúplnou odpověď.", true);
           return;
         }
 
@@ -787,12 +815,24 @@
         setAuthStatus("");
         setStatus(`Přihlášen jako ${data.username}.`);
         await Promise.all([loadPosts(), refreshInbox({ silent: true })]);
-      } catch {
-        setAuthStatus("Nepodařilo se spojit se serverem.", true);
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          setAuthStatus("Server neodpověděl včas. Zkus to prosím ještě jednou.", true);
+        } else {
+          setAuthStatus("Nepodařilo se spojit se serverem. Zkontroluj připojení nebo stav backendu.", true);
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        authBusy = false;
+        loginBtn.disabled = false;
+        registerBtn.disabled = false;
       }
     }
 
-    loginBtn.addEventListener("click", () => handleAuth("login"));
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleAuth("login");
+    });
     registerBtn.addEventListener("click", () => handleAuth("register"));
     logoutBtn.addEventListener("click", () => {
       clearSession();
@@ -1148,4 +1188,158 @@
 
     async function loadDirectMessages({ silent = false } = {}) {
       if (!authToken || !currentUser) return;
-      const partner = dmRecipientInput.value
+      const partner = dmRecipientInput.value.trim().toLowerCase();
+
+      if (!partner) {
+        if (lastRenderedThreadKey !== "empty") {
+          lastRenderedThreadKey = "empty";
+          dmThreadEl.innerHTML = `<div class="muted" style="font-size:0.86rem;">Vyber uživatele v seznamu nebo zadej příjemce a napiš zprávu.</div>`;
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(partner)}`, {
+          headers: authHeaders(),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (!silent) setStatus(data.error || "Nepodařilo se načíst zprávy.", true);
+          return;
+        }
+
+        cachedConversations = cachedConversations.map((c) =>
+          c.username === partner ? { ...c, unreadCount: 0 } : c
+        );
+        lastInboxSignature = "";
+        renderConversationsList();
+
+        const messages = Array.isArray(data.messages) ? data.messages : [];
+        const threadKey = `${partner}:${JSON.stringify(messages.map((m) => [m.id, m.text]))}`;
+        if (threadKey === lastRenderedThreadKey) return;
+        lastRenderedThreadKey = threadKey;
+
+        if (!messages.length) {
+          dmThreadEl.innerHTML = `<div class="muted" style="font-size:0.86rem;">Zatím žádné zprávy s uživatelem <strong>${escapeHtml(partner)}</strong>.</div>`;
+          return;
+        }
+
+        dmThreadEl.innerHTML = messages
+          .map((m) => {
+            const isMine = String(m.sender_username || "").toLowerCase() === currentUser;
+            const timeLabel = m.created_at
+              ? new Date(m.created_at).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" })
+              : "";
+            return `<div class="dm-bubble ${isMine ? "mine" : "theirs"}">
+              <div class="dm-head">
+                <span><strong>${escapeHtml(m.sender_username)}</strong> · ${escapeHtml(timeLabel)}</span>
+                <button type="button" class="btn-del-msg" data-del-dm-id="${escapeHtml(m.id)}" title="Smazat zprávu">&times;</button>
+              </div>
+              <div style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(m.text)}</div>
+            </div>`;
+          })
+          .join("");
+
+        dmThreadEl.scrollTop = dmThreadEl.scrollHeight;
+
+        dmThreadEl.querySelectorAll("[data-del-dm-id]").forEach((btn) => {
+          btn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            if (!confirm("Opravdu smazat tuto zprávu?")) return;
+            await deleteSingleDirectMessage(btn.dataset.delDmId);
+          });
+        });
+      } catch {
+        if (!silent) setStatus("Chyba sítě při načítání konverzace.", true);
+      }
+    }
+
+    dmSendForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const recipient = dmRecipientInput.value.trim().toLowerCase();
+      const text = dmTextInput.value.trim();
+
+      if (!recipient) {
+        setStatus("Zadej uživatelské jméno příjemce.", true);
+        return;
+      }
+      if (!text) return;
+
+      const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(recipient)}`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ text }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(data.error || "Nepodařilo se odeslat zprávu.", true);
+        return;
+      }
+
+      dmTextInput.value = "";
+      lastRenderedThreadKey = "";
+      lastInboxSignature = "";
+      await Promise.all([loadDirectMessages({ silent: true }), refreshInbox({ silent: true })]);
+    });
+
+    deleteConversationBtn.addEventListener("click", async () => {
+      const partner = dmRecipientInput.value.trim().toLowerCase();
+      if (!partner) {
+        setStatus("Nejdřív vyber nebo zadej konverzaci, kterou chceš smazat.", true);
+        return;
+      }
+      if (!confirm(`Opravdu chceš smazat celou konverzaci s uživatelem „${partner}“?`)) return;
+
+      const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(partner)}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(data.error || "Nepodařilo se smazat konverzaci.", true);
+        return;
+      }
+
+      lastRenderedThreadKey = "";
+      lastInboxSignature = "";
+      await Promise.all([refreshInbox({ silent: true }), loadDirectMessages({ silent: true })]);
+      setStatus(`Konverzace s uživatelem ${partner} byla smazána.`);
+    });
+
+    refreshDmBtn.addEventListener("click", async () => {
+      lastRenderedThreadKey = "";
+      lastInboxSignature = "";
+      await Promise.all([refreshInbox(), loadDirectMessages()]);
+    });
+
+    dmRecipientInput.addEventListener("input", () => {
+      lastRenderedThreadKey = "";
+      renderConversationsList();
+      loadDirectMessages({ silent: true });
+    });
+
+    function startDmPolling() {
+      stopDmPolling();
+      dmPollTimer = setInterval(async () => {
+        if (!authToken || !currentUser) return;
+        await refreshInbox({ silent: true });
+        if (activeTab === "dm") {
+          await loadDirectMessages({ silent: true });
+        }
+      }, 5000);
+    }
+
+    function stopDmPolling() {
+      if (dmPollTimer) {
+        clearInterval(dmPollTimer);
+        dmPollTimer = null;
+      }
+    }
+
+    applySessionUI();
+    if (authToken && currentUser) {
+      Promise.all([loadPosts(), refreshInbox({ silent: true })]);
+    }
+  </script>
+</body>
+</html>
