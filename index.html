@@ -16,6 +16,7 @@
       --accent-hover: #1d4ed8;
       --danger: #ef4444;
       --danger-hover: #dc2626;
+      --heart: #ef4444;
       --ok: #22c55e;
       --admin: #f59e0b;
     }
@@ -158,6 +159,13 @@
       padding: 6px 10px;
       font-size: 0.82rem;
       border-radius: 8px;
+    }
+
+    .heart-icon {
+      color: var(--heart);
+      font-size: 0.95rem;
+      line-height: 1;
+      display: inline-block;
     }
 
     .nav-grid {
@@ -368,7 +376,7 @@
   <div class="app">
     <div class="brand-header">
       <div class="brand-left">
-        <div class="logo">ZS</div>
+        <div class="logo">ZS <span class="heart-icon" aria-hidden="true">&#9829;</span></div>
         <div>
           <h1>ZnovuSpojení</h1>
           <div class="subtitle" id="headerSubtitle">Přihlas se pro zobrazení vzkazů a soukromých zpráv</div>
@@ -413,6 +421,7 @@
           <span class="badge" id="mineCount">0</span>
         </button>
         <button type="button" class="nav-btn" data-tab="dm">
+          <span class="heart-icon" aria-hidden="true">&#9829;</span>
           <span>Zprávy</span>
           <span class="badge" id="dmReceivedCount">0</span>
         </button>
@@ -478,7 +487,7 @@
 
       <div class="card hidden" id="dmSection">
         <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-          <h2 style="margin:0; font-size:1.15rem;">Přímá zpráva</h2>
+          <h2 style="margin:0; font-size:1.15rem;"><span class="heart-icon" aria-hidden="true">&#9829;</span> Přímá zpráva</h2>
           <div class="row">
             <button type="button" id="refreshDmBtn" class="secondary small">Obnovit chat</button>
             <button type="button" id="deleteConversationBtn" class="danger small">Smazat konverzaci</button>
@@ -505,12 +514,12 @@
           <div class="col" style="flex: 1 1 260px;">
             <input id="dmTextInput" type="text" placeholder="Napiš soukromou zprávu..." autocomplete="off" />
           </div>
-          <button type="submit">Odeslat</button>
+          <button type="submit"><span class="heart-icon" aria-hidden="true">&#9829;</span> Odeslat</button>
         </form>
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení · verze v6.6-dm-button-title</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.7-red-heart</div>
   </div>
 
   <script>
@@ -791,7 +800,7 @@
               <div class="row">
                 ${
                   !isOwnPost
-                    ? `<button type="button" class="secondary small" data-dm-user="${escapeHtml(authorLower)}" title="Přímá zpráva uživateli ${escapeHtml(post.author_username)}">Přímá zpráva</button>`
+                    ? `<button type="button" class="secondary small" data-dm-user="${escapeHtml(authorLower)}" title="Přímá zpráva uživateli ${escapeHtml(post.author_username)}"><span class="heart-icon" aria-hidden="true">&#9829;</span> Přímá zpráva</button>`
                     : ""
                 }
                 ${
@@ -948,6 +957,7 @@
         .map((item) => {
           const isActive = activeRecip === item.username;
           return `<button type="button" class="conv-chip ${isActive ? "active" : ""}" data-pick-user="${escapeHtml(item.username)}">
+            <span class="heart-icon" aria-hidden="true">&#9829;</span>
             <span>${escapeHtml(item.username)}</span>
             <span class="conv-num" title="Počet přijatých zpráv">${item.receivedCount}</span>
           </button>`;
