@@ -145,6 +145,16 @@
       border-radius: 8px;
     }
 
+    button.danger-lg {
+      background: var(--danger-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 9px 13px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
     button.mini-del {
       background: transparent;
       color: #f87171;
@@ -325,6 +335,12 @@
       color: #fff;
     }
 
+    .recipient-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
     .dm-thread {
       margin-top: 12px;
       padding: 12px;
@@ -382,6 +398,7 @@
       .row2 { grid-template-columns: 1fr; }
       .tabs { grid-template-columns: repeat(2, 1fr); }
       .tab-btn { font-size: 0.8rem; padding: 8px 6px; }
+      .recipient-bar { flex-direction: column; align-items: stretch; }
     }
   </style>
 </head>
@@ -506,7 +523,7 @@
       <div class="topbar">
         <div>
           <h2>Přímé zprávy</h2>
-          <p class="subtitle">Soukromá konverzace · číslo ukazuje počet přijatých zpráv</p>
+          <p class="subtitle">Automatická aktualizace každých 5 s · číslo = přijaté zprávy</p>
         </div>
         <button id="refreshDmBtn" type="button" class="secondary">Obnovit chat</button>
       </div>
@@ -522,7 +539,10 @@
         </div>
 
         <label for="dmRecipientInput">Příjemce (uživatelské jméno)</label>
-        <input id="dmRecipientInput" type="text" list="knownUsersList" placeholder="např. dencorpse" />
+        <div class="recipient-bar">
+          <input id="dmRecipientInput" type="text" list="knownUsersList" placeholder="např. dencorpse" />
+          <button id="deleteConvBtn" type="button" class="danger-lg">Smazat konverzaci</button>
+        </div>
         <datalist id="knownUsersList"></datalist>
 
         <div id="dmThread" class="dm-thread">
@@ -576,7 +596,7 @@
       <option value="Čáslav"></option>
     </datalist>
 
-    <div class="footer-note">ZnovuSpojení · verze v6.1-dm-inbox</div>
+    <div class="footer-note">ZnovuSpojení · verze v6.3-dm-live-delete</div>
   </div>
 
   <script>
@@ -587,6 +607,8 @@
     let cachedPosts = [];
     let cachedUsers = [];
     let cachedConversations = [];
+    let lastRenderedThreadKey = "";
+    let pollTimer = null;
 
     const authStatus = document.getElementById("authStatus");
     const authBox = document.getElementById("authBox");
@@ -614,12 +636,18 @@
     const dmUnlockedBox = document.getElementById("dmUnlockedBox");
     const dmConversationsEl = document.getElementById("dmConversations");
     const dmRecipientInput = document.getElementById("dmRecipientInput");
+    const deleteConvBtn = document.getElementById("deleteConvBtn");
     const knownUsersList = document.getElementById("knownUsersList");
     const dmThread = document.getElementById("dmThread");
     const dmForm = document.getElementById("dmForm");
     const dmTextInput = document.getElementById("dmTextInput");
     const dmMsg = document.getElementById("dmMsg");
     const refreshDmBtn = document.getElementById("refreshDmBtn");
+
+    function getActiveTab() {
+      const activeBtn = document.querySelector(".tab-btn.active");
+      return activeBtn ? activeBtn.dataset.tab : "all";
+    }
 
     function switchTab(tabName) {
       document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -631,7 +659,7 @@
       if (tabName === "dm" && currentUser) {
         loadUsersList();
         loadDmInbox();
-        loadDirectMessages();
+        loadDirectMessages({ silent: true });
       }
     }
 
@@ -692,6 +720,7 @@
         dmReceivedCountEl.textContent = "0";
         cachedPosts = [];
         cachedConversations = [];
+        lastRenderedThreadKey = "";
         allPostsEl.innerHTML = "";
         myPostsEl.innerHTML = `<div class="empty-state">Přihlas se pro zobrazení svých vzkazů.</div>`;
       }
@@ -798,6 +827,7 @@
     function openDmWith(targetUsername) {
       if (!targetUsername || targetUsername === currentUser) return;
       dmRecipientInput.value = targetUsername.trim().toLowerCase();
+      lastRenderedThreadKey = "";
       switchTab("dm");
       renderConversationsList();
       loadDirectMessages();
@@ -862,7 +892,7 @@
               body: JSON.stringify({ text }),
             });
             input.value = "";
-            await loadReplies(postId, div.querySelector(`#replies-${post.id}`));
+            await loadReplies(post.id, div.querySelector(`#replies-${post.id}`));
           } catch (err) {
             alert(err.message);
           }
@@ -946,13 +976,6 @@
         });
       });
 
-      cachedPosts.forEach((p) => {
-        const u = String(p.author_username || "").toLowerCase();
-        if (u && u !== currentUser && !map.has(u)) {
-          map.set(u, { username: u, receivedCount: 0 });
-        }
-      });
-
       cachedUsers.forEach((u) => {
         const clean = String(u || "").toLowerCase();
         if (clean && clean !== currentUser && !map.has(clean)) {
@@ -986,6 +1009,7 @@
       dmConversationsEl.querySelectorAll("[data-pick-user]").forEach((btn) => {
         btn.addEventListener("click", () => {
           dmRecipientInput.value = btn.dataset.pickUser;
+          lastRenderedThreadKey = "";
           renderConversationsList();
           loadDirectMessages();
         });
@@ -999,16 +1023,17 @@
         cachedConversations = Array.isArray(data.conversations) ? data.conversations : [];
         renderConversationsList();
       } catch {
-        // pokud backend ještě nemá /dm/inbox, vykreslí alespoň známé uživatele
         renderConversationsList();
       }
     }
 
-    async function loadDirectMessages() {
+    async function loadDirectMessages({ silent = false } = {}) {
       if (!currentUser) return;
       const recipient = dmRecipientInput.value.trim().toLowerCase();
       if (!recipient) {
-        dmThread.innerHTML = `<div class="muted">Vyber konverzaci nahoře nebo zadej uživatelské jméno příjemce.</div>`;
+        if (!silent) {
+          dmThread.innerHTML = `<div class="muted">Vyber konverzaci nahoře nebo zadej uživatelské jméno příjemce.</div>`;
+        }
         return;
       }
       try {
@@ -1029,6 +1054,12 @@
         }
         renderConversationsList();
 
+        const threadKey = `${recipient}:${messages.map((m) => `${m.id}:${m.text}`).join("|")}`;
+        if (silent && threadKey === lastRenderedThreadKey) {
+          return;
+        }
+        lastRenderedThreadKey = threadKey;
+
         if (!messages.length) {
           dmThread.innerHTML = `<div class="muted">Zatím žádné soukromé zprávy s uživatelem <strong>${escapeHtml(recipient)}</strong>.</div>`;
           return;
@@ -1040,18 +1071,59 @@
             <div>${escapeHtml(m.text)}</div>
           </div>`;
         }).join("");
-        dmThread.scrollTop = dmThread.scrollHeight;
+
+        const isTypingInDm =
+          document.activeElement === dmTextInput || document.activeElement === dmRecipientInput;
+        if (!silent || !isTypingInDm) {
+          dmThread.scrollTop = dmThread.scrollHeight;
+        }
       } catch (err) {
-        dmThread.innerHTML = `<div class="status-err" style="margin:0;">${escapeHtml(err.message)}</div>`;
+        if (!silent) {
+          dmThread.innerHTML = `<div class="status-err" style="margin:0;">${escapeHtml(err.message)}</div>`;
+        }
       }
     }
 
-    dmRecipientInput.addEventListener("input", renderConversationsList);
+    deleteConvBtn.addEventListener("click", async () => {
+      setMsg(dmMsg, "");
+      if (!currentUser) {
+        setMsg(dmMsg, "Nejdřív se přihlas.", true);
+        return;
+      }
+      const partner = dmRecipientInput.value.trim().toLowerCase();
+      if (!partner) {
+        setMsg(dmMsg, "Vyber nebo zadej uživatele, jehož konverzaci chceš smazat.", true);
+        return;
+      }
+      if (!confirm(`Opravdu chceš smazat celou konverzaci s uživatelem „${partner}“?`)) {
+        return;
+      }
+      try {
+        await apiFetch(`/dm/${encodeURIComponent(partner)}`, { method: "DELETE" });
+        cachedConversations = cachedConversations.filter(
+          (c) => String(c.username || "").toLowerCase() !== partner
+        );
+        lastRenderedThreadKey = "";
+        dmThread.innerHTML = `<div class="muted">Konverzace s uživatelem <strong>${escapeHtml(partner)}</strong> byla smazána.</div>`;
+        renderConversationsList();
+        await loadDmInbox();
+        setMsg(dmMsg, `Konverzace s „${partner}“ byla smazána.`);
+      } catch (err) {
+        setMsg(dmMsg, err.message, true);
+      }
+    });
+
+    dmRecipientInput.addEventListener("input", () => {
+      lastRenderedThreadKey = "";
+      renderConversationsList();
+    });
     dmRecipientInput.addEventListener("change", () => {
+      lastRenderedThreadKey = "";
       renderConversationsList();
       loadDirectMessages();
     });
     refreshDmBtn.addEventListener("click", async () => {
+      lastRenderedThreadKey = "";
       await loadDmInbox();
       await loadDirectMessages();
     });
@@ -1075,6 +1147,7 @@
           body: JSON.stringify({ text }),
         });
         dmTextInput.value = "";
+        lastRenderedThreadKey = "";
         await loadDirectMessages();
         await loadDmInbox();
       } catch (err) {
@@ -1120,6 +1193,17 @@
 
     refreshBtn.addEventListener("click", loadPosts);
 
+    function startLivePolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        if (!currentUser || document.hidden) return;
+        await loadDmInbox();
+        if (getActiveTab() === "dm" && dmRecipientInput.value.trim()) {
+          await loadDirectMessages({ silent: true });
+        }
+      }, 5000);
+    }
+
     (async () => {
       await checkSession();
       if (currentUser) {
@@ -1127,6 +1211,7 @@
         await loadUsersList();
         await loadDmInbox();
       }
+      startLivePolling();
     })();
   </script>
 </body>
