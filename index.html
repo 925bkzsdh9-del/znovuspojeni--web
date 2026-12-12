@@ -32,7 +32,7 @@
       background-color: var(--bg-fallback);
       background-image:
         linear-gradient(180deg, rgba(8, 12, 24, 0.26) 0%, rgba(8, 12, 24, 0.16) 50%, rgba(8, 12, 24, 0.34) 100%),
-        url("./pozadí.jpg");
+        url("./pozadi.jpg");
       background-size: cover;
       background-position: center top;
       background-repeat: no-repeat;
@@ -651,7 +651,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.21-active-tab-notifications</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.22-sw-notifications</div>
   </div>
 
   <script>
@@ -664,6 +664,16 @@
     let authToken = localStorage.getItem(STORAGE_TOKEN_KEY) || "";
     let currentUser = (localStorage.getItem(STORAGE_USER_KEY) || "").toLowerCase();
     let currentIsAdmin = localStorage.getItem(STORAGE_ADMIN_KEY) === "true";
+
+    let swRegistration = null;
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("./service-worker.js")
+        .then((reg) => {
+          swRegistration = reg;
+        })
+        .catch(() => {});
+    }
 
     let activeTab = "active";
     let postsExpanded = false;
@@ -786,10 +796,16 @@
       notifBanner.classList.remove("hidden");
     }
 
-    function sendBrowserNotification(title, body) {
-      if (!("Notification" in window)) return;
-      if (Notification.permission !== "granted") return;
+    async function sendBrowserNotification(title, body) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
       try {
+        if ("serviceWorker" in navigator) {
+          const reg = swRegistration || (await navigator.serviceWorker.getRegistration());
+          if (reg && typeof reg.showNotification === "function") {
+            await reg.showNotification(title, { body });
+            return;
+          }
+        }
         new Notification(title, { body });
       } catch {}
     }
@@ -1129,7 +1145,7 @@
             ? `Nová reakce od ${latest.rep.author_username} u vzkazu (${latest.post.city} · ${latest.post.place}).`
             : `Máš ${freshIncoming.length} nové reakce na své vzkazy.`;
         showNotificationBanner(msg, "mine");
-        sendBrowserNotification("ZnovuSpojení — Nová reakce", msg);
+        await sendBrowserNotification("ZnovuSpojení — Nová reakce", msg);
       }
     }
 
@@ -1443,7 +1459,7 @@
             ? `Nová soukromá zpráva od uživatele ${unreadSender.username}.`
             : `Máš ${nextTotalUnread} nepřečtené zprávy.`;
           showNotificationBanner(msg, "dm");
-          sendBrowserNotification("ZnovuSpojení — Nová zpráva", msg);
+          await sendBrowserNotification("ZnovuSpojení — Nová zpráva", msg);
         }
 
         lastTotalDmUnread = nextTotalUnread;
