@@ -1,80 +1,96 @@
-const CACHE_NAME = "znovuspojeni-v2";
+const CACHE_NAME = 'znovuspojeni-v2';
+const ASSETS_TO_CACHE = [
+  '/znovuspojeni--web/',
+  '/znovuspojeni--web/index.html',
+  '/znovuspojeni--web/manifest.json',
+  '/znovuspojeni--web/1797111012288.png'
+];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(self.skipWaiting());
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+  );
+  self.skipWaiting();
 });
 
-self.addEventListener("activate", (event) => {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
         keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
       )
-    ).then(() => self.clients.claim())
+    )
   );
+  self.clients.claim();
 });
 
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    caches.match(event.request).then((cached) => {
+      return (
+        cached ||
+        fetch(event.request).then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+      );
+    })
   );
 });
 
-self.addEventListener("push", (event) => {
-  let data = {
-    title: "ZnovuSpojení",
-    body: "Máš nové upozornění.",
-    url: "./",
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'ZnovuSpojení',
+    body: 'Máš novou zprávu nebo reakci.',
+    url: '/znovuspojeni--web/'
   };
 
   if (event.data) {
     try {
       const parsed = event.data.json();
-      data = {
-        title: parsed.title || data.title,
-        body: parsed.body || data.body,
-        url: parsed.url || data.url,
+      payload = {
+        title: parsed.title || payload.title,
+        body: parsed.body || payload.body,
+        url: parsed.url || payload.url
       };
     } catch {
-      const text = event.data.text();
-      if (text) data.body = text;
+      payload.body = event.data.text() || payload.body;
     }
   }
 
-  const options = {
-    body: data.body,
-    icon: "./1797111012288.jpg",
-    badge: "./1797111012288.jpg",
-    data: { url: data.url },
-    vibrate: [120, 60, 120],
-  };
-
-  event.waitUntil(self.registration.showNotification(data.title, options));
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: '/znovuspojeni--web/1797111012288.png',
+      badge: '/znovuspojeni--web/1797111012288.png',
+      data: { url: payload.url }
+    })
+  );
 });
 
-self.addEventListener("notificationclick", (event) => {
+self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || "./";
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/znovuspojeni--web/';
 
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if ("focus" in client) {
-          if ("navigate" in client && targetUrl) {
-            client.navigate(targetUrl).catch(() => {});
-          }
+        if ('focus' in client) {
+          client.navigate(targetUrl);
           return client.focus();
         }
       }
-      if (self.clients.openWindow) {
-        return self.clients.openWindow(targetUrl);
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
       }
-      return undefined;
     })
   );
 });
