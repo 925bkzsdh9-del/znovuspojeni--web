@@ -128,6 +128,21 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
     }
 
+    .notif-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(30, 58, 138, 0.66);
+      border: 1px solid rgba(147, 197, 253, 0.42);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      font-size: 0.88rem;
+    }
+
     .row {
       display: flex;
       gap: 10px;
@@ -482,6 +497,7 @@
               <strong id="currentUserLabel"></strong>
               <span id="adminBadge" class="admin-pill hidden">Správce</span>
             </span>
+            <button type="button" id="pushPermBtn" class="secondary small" style="border-radius:999px;">Oznámení</button>
             <button type="button" id="logoutBtn" class="secondary small" style="border-radius:999px;">Odhlásit</button>
           </div>
         </div>
@@ -509,6 +525,14 @@
     </div>
 
     <div id="mainApp" class="hidden">
+      <div id="notifBanner" class="notif-banner hidden">
+        <span id="notifBannerText"></span>
+        <div class="row" style="gap:6px;">
+          <button type="button" id="notifOpenBtn" class="small">Otevřít</button>
+          <button type="button" id="notifDismissBtn" class="secondary small">&times;</button>
+        </div>
+      </div>
+
       <div class="nav-grid">
         <button type="button" class="nav-btn active" data-tab="active">
           <span>&#128276; Aktivní</span>
@@ -520,6 +544,7 @@
         <button type="button" class="nav-btn" data-tab="mine">
           <span>&#128100; Moje</span>
           <span class="badge" id="mineCount">0</span>
+          <span class="badge unread hidden" id="mineReplyBadge">0 nové</span>
         </button>
         <button type="button" class="nav-btn" data-tab="dm">
           <span class="heart-icon" aria-hidden="true">&#9829;</span>
@@ -626,7 +651,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.19-collapsed-feed</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.20-notifications</div>
   </div>
 
   <script>
@@ -634,6 +659,7 @@
     const STORAGE_TOKEN_KEY = "znovuspojeni_token";
     const STORAGE_USER_KEY = "znovuspojeni_user";
     const STORAGE_ADMIN_KEY = "znovuspojeni_is_admin";
+    const SEEN_REPLIES_PREFIX = "znovuspojeni_seen_replies_";
 
     let authToken = localStorage.getItem(STORAGE_TOKEN_KEY) || "";
     let currentUser = (localStorage.getItem(STORAGE_USER_KEY) || "").toLowerCase();
@@ -643,10 +669,15 @@
     let postsExpanded = false;
     let allPosts = [];
     const repliesByPostId = new Map();
+    let seenReplyIds = new Set();
+    let newUnseenReplyCount = 0;
+    let lastTotalDmUnread = null;
+    let bannerTargetTab = null;
+
     let cachedConversations = [];
     let lastInboxSignature = "";
     let lastRenderedThreadKey = "";
-    let dmPollTimer = null;
+    let pollTimer = null;
     let authBusy = false;
 
     const authCard = document.getElementById("authCard");
@@ -662,8 +693,14 @@
     const currentUserLabel = document.getElementById("currentUserLabel");
     const adminBadge = document.getElementById("adminBadge");
     const headerSubtitle = document.getElementById("headerSubtitle");
+    const pushPermBtn = document.getElementById("pushPermBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const globalStatus = document.getElementById("globalStatus");
+
+    const notifBanner = document.getElementById("notifBanner");
+    const notifBannerText = document.getElementById("notifBannerText");
+    const notifOpenBtn = document.getElementById("notifOpenBtn");
+    const notifDismissBtn = document.getElementById("notifDismissBtn");
 
     const feedSection = document.getElementById("feedSection");
     const feedTitle = document.getElementById("feedTitle");
@@ -672,6 +709,7 @@
 
     const activeCountEl = document.getElementById("activeCount");
     const mineCountEl = document.getElementById("mineCount");
+    const mineReplyBadgeEl = document.getElementById("mineReplyBadge");
     const dmUnreadBadgeEl = document.getElementById("dmUnreadBadge");
 
     const cityFilterInput = document.getElementById("cityFilterInput");
@@ -715,6 +753,92 @@
       globalStatus.className = `status ${isError ? "error" : "ok"}`;
     }
 
+    function loadSeenRepliesFromStorage() {
+      seenReplyIds = new Set();
+      if (!currentUser) return;
+      try {
+        const raw = localStorage.getItem(`${SEEN_REPLIES_PREFIX}${currentUser}`);
+        const arr = JSON.parse(raw || "[]");
+        if (Array.isArray(arr)) {
+          arr.forEach((id) => seenReplyIds.add(Number(id)));
+        }
+      } catch {}
+    }
+
+    function saveSeenRepliesToStorage() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(
+          `${SEEN_REPLIES_PREFIX}${currentUser}`,
+          JSON.stringify(Array.from(seenReplyIds))
+        );
+      } catch {}
+    }
+
+    function updateReplyBadgeUI() {
+      mineReplyBadgeEl.textContent = `${newUnseenReplyCount} nové`;
+      mineReplyBadgeEl.classList.toggle("hidden", newUnseenReplyCount <= 0);
+    }
+
+    function showNotificationBanner(text, targetTab) {
+      bannerTargetTab = targetTab || null;
+      notifBannerText.textContent = text;
+      notifBanner.classList.remove("hidden");
+    }
+
+    function sendBrowserNotification(title, body) {
+      if (!("Notification" in window)) return;
+      if (Notification.permission !== "granted") return;
+      if (document.visibilityState === "visible") return;
+      try {
+        new Notification(title, { body });
+      } catch {}
+    }
+
+    function updatePushButtonState() {
+      if (!("Notification" in window)) {
+        pushPermBtn.classList.add("hidden");
+        return;
+      }
+      if (Notification.permission === "granted") {
+        pushPermBtn.textContent = "Oznámení zapnuto";
+        pushPermBtn.disabled = true;
+      } else if (Notification.permission === "denied") {
+        pushPermBtn.textContent = "Oznámení blokováno";
+        pushPermBtn.disabled = true;
+      } else {
+        pushPermBtn.textContent = "Zapnout oznámení";
+        pushPermBtn.disabled = false;
+      }
+    }
+
+    pushPermBtn.addEventListener("click", async () => {
+      if (!("Notification" in window)) return;
+      const perm = await Notification.requestPermission();
+      updatePushButtonState();
+      if (perm === "granted") {
+        setStatus("Oznámení prohlížeče jsou zapnutá.");
+      } else {
+        setStatus("Oznámení prohlížeče nebyla povolena.", true);
+      }
+    });
+
+    notifOpenBtn.addEventListener("click", async () => {
+      const target = bannerTargetTab;
+      notifBanner.classList.add("hidden");
+      if (target === "mine") {
+        postsExpanded = true;
+        await switchTab("mine");
+        await loadPosts({ expandAfter: true, loadReplies: true });
+      } else if (target === "dm") {
+        await switchTab("dm");
+      }
+    });
+
+    notifDismissBtn.addEventListener("click", () => {
+      notifBanner.classList.add("hidden");
+    });
+
     function formatUnreadLabel(count) {
       const n = Math.max(0, Number(count || 0));
       return `${n} nepřečtené`;
@@ -727,17 +851,21 @@
       sessionBox.classList.toggle("hidden", !loggedIn);
 
       if (loggedIn) {
+        loadSeenRepliesFromStorage();
+        updateReplyBadgeUI();
+        updatePushButtonState();
         currentUserLabel.textContent = currentUser;
         adminBadge.classList.toggle("hidden", !currentIsAdmin);
         headerSubtitle.textContent = currentIsAdmin
           ? "Přihlášen jako správce · plná správa vzkazů, reakcí a zpráv"
           : "Přihlášen · vzkazy, reakce a soukromé zprávy";
-        startDmPolling();
+        startPolling();
       } else {
         currentUserLabel.textContent = "";
         adminBadge.classList.add("hidden");
         headerSubtitle.textContent = "Přihlas se pro zobrazení vzkazů a soukromých zpráv";
-        stopDmPolling();
+        notifBanner.classList.add("hidden");
+        stopPolling();
       }
     }
 
@@ -765,6 +893,8 @@
       authToken = token;
       currentUser = String(username || "").toLowerCase();
       currentIsAdmin = Boolean(isAdmin);
+      lastTotalDmUnread = null;
+      newUnseenReplyCount = 0;
       localStorage.setItem(STORAGE_TOKEN_KEY, authToken);
       localStorage.setItem(STORAGE_USER_KEY, currentUser);
       localStorage.setItem(STORAGE_ADMIN_KEY, String(currentIsAdmin));
@@ -776,6 +906,8 @@
       currentUser = "";
       currentIsAdmin = false;
       postsExpanded = false;
+      lastTotalDmUnread = null;
+      newUnseenReplyCount = 0;
       allPosts = [];
       repliesByPostId.clear();
       cachedConversations = [];
@@ -834,7 +966,7 @@
         authPassword.value = "";
         setAuthStatus("");
         setStatus(`Přihlášen jako ${data.username}.`);
-        await Promise.all([loadPosts({ expandAfter: false }), refreshInbox({ silent: true })]);
+        await Promise.all([loadPosts({ expandAfter: false, loadReplies: true }), refreshInbox({ silent: true })]);
       } catch (err) {
         if (err && err.name === "AbortError") {
           setAuthStatus("Server neodpověděl včas. Zkus to prosím ještě jednou.", true);
@@ -876,6 +1008,18 @@
         : `Rozbalit vzkazy (${count})`;
     }
 
+    function markMyRepliesSeen() {
+      newUnseenReplyCount = 0;
+      allPosts
+        .filter((p) => String(p.author_username || "").toLowerCase() === currentUser)
+        .forEach((p) => {
+          const reps = repliesByPostId.get(Number(p.id)) || [];
+          reps.forEach((r) => seenReplyIds.add(Number(r.id)));
+        });
+      saveSeenRepliesToStorage();
+      updateReplyBadgeUI();
+    }
+
     async function switchTab(tabName) {
       activeTab = tabName;
       postsExpanded = false;
@@ -892,6 +1036,7 @@
         syncExpandButtonAndList();
       } else if (activeTab === "mine") {
         feedTitle.textContent = "Moje vzkazy";
+        markMyRepliesSeen();
         syncExpandButtonAndList();
       } else if (activeTab === "dm") {
         await refreshInbox({ silent: true });
@@ -923,7 +1068,73 @@
       } catch {}
     }
 
-    async function loadPosts({ expandAfter = postsExpanded, loadReplies = true } = {}) {
+    async function checkMyPostRepliesForNotifications({ initialLoad = false } = {}) {
+      if (!authToken || !currentUser) return;
+      const myPosts = allPosts.filter(
+        (p) => String(p.author_username || "").trim().toLowerCase() === currentUser
+      );
+      if (!myPosts.length) {
+        newUnseenReplyCount = 0;
+        updateReplyBadgeUI();
+        return;
+      }
+
+      await Promise.all(myPosts.map((p) => loadRepliesForPost(p.id)));
+
+      const freshIncoming = [];
+      let unseenTotal = 0;
+
+      myPosts.forEach((post) => {
+        const reps = repliesByPostId.get(Number(post.id)) || [];
+        reps.forEach((rep) => {
+          const repId = Number(rep.id);
+          const repAuthor = String(rep.author_username || "").trim().toLowerCase();
+          if (!repAuthor || repAuthor === currentUser) return;
+
+          if (!seenReplyIds.has(repId)) {
+            if (initialLoad) {
+              seenReplyIds.add(repId);
+            } else {
+              freshIncoming.push({ post, rep });
+              unseenTotal += 1;
+            }
+          }
+        });
+      });
+
+      if (initialLoad) {
+        saveSeenRepliesToStorage();
+        newUnseenReplyCount = 0;
+        updateReplyBadgeUI();
+        return;
+      }
+
+      if (activeTab === "mine" && postsExpanded) {
+        myPosts.forEach((post) => {
+          const reps = repliesByPostId.get(Number(post.id)) || [];
+          reps.forEach((r) => seenReplyIds.add(Number(r.id)));
+        });
+        saveSeenRepliesToStorage();
+        newUnseenReplyCount = 0;
+        updateReplyBadgeUI();
+        renderPosts();
+        return;
+      }
+
+      if (freshIncoming.length > 0) {
+        newUnseenReplyCount = Math.max(newUnseenReplyCount, unseenTotal);
+        updateReplyBadgeUI();
+        const latest = freshIncoming[freshIncoming.length - 1];
+        const msg =
+          freshIncoming.length === 1
+            ? `Nová reakce od ${latest.rep.author_username} u vzkazu (${latest.post.city} · ${latest.post.place}).`
+            : `Máš ${freshIncoming.length} nové reakce na své vzkazy.`;
+        showNotificationBanner(msg, "mine");
+        sendBrowserNotification("ZnovuSpojení — Nová reakce", msg);
+      }
+    }
+
+    async function loadPosts({ expandAfter = postsExpanded, loadReplies = true, initialLoad = false } = {}) {
       if (!authToken) return;
       try {
         const res = await fetch(`${API_BASE}/posts`, {
@@ -938,7 +1149,11 @@
         postsExpanded = Boolean(expandAfter);
         updatePostCounts();
         if (loadReplies) {
-          await Promise.all(allPosts.map((p) => loadRepliesForPost(p.id)));
+          await checkMyPostRepliesForNotifications({ initialLoad });
+          const otherPosts = allPosts.filter(
+            (p) => String(p.author_username || "").trim().toLowerCase() !== currentUser
+          );
+          await Promise.all(otherPosts.map((p) => loadRepliesForPost(p.id)));
         }
         if (postsExpanded) {
           renderPosts();
@@ -1090,11 +1305,15 @@
         return;
       }
       postsExpanded = true;
+      if (activeTab === "mine") {
+        markMyRepliesSeen();
+      }
       syncExpandButtonAndList();
       if (!allPosts.length) {
         postsListEl.innerHTML = `<div class="card muted" style="padding:14px;">Načítám vzkazy...</div>`;
         await loadPosts({ expandAfter: true, loadReplies: true });
       } else {
+        await Promise.all(allPosts.map((p) => loadRepliesForPost(p.id)));
         renderPosts();
       }
     });
@@ -1204,7 +1423,7 @@
         }
 
         const incoming = Array.isArray(data.conversations) ? data.conversations : [];
-        cachedConversations = incoming
+        const normalized = incoming
           .map((c) => ({
             username: String(c.username || "").trim().toLowerCase(),
             unreadCount: Number(c.unreadCount ?? c.unread_count ?? 0),
@@ -1212,6 +1431,24 @@
             messageCount: Number(c.messageCount ?? c.message_count ?? c.receivedCount ?? c.received_count ?? 0),
           }))
           .filter((c) => c.username && c.username !== currentUser && c.messageCount > 0);
+
+        const nextTotalUnread = normalized.reduce((sum, item) => sum + item.unreadCount, 0);
+        const unreadSender = normalized.find((item) => item.unreadCount > 0);
+
+        if (
+          lastTotalDmUnread !== null &&
+          nextTotalUnread > lastTotalDmUnread &&
+          activeTab !== "dm"
+        ) {
+          const msg = unreadSender
+            ? `Nová soukromá zpráva od uživatele ${unreadSender.username}.`
+            : `Máš ${nextTotalUnread} nepřečtené zprávy.`;
+          showNotificationBanner(msg, "dm");
+          sendBrowserNotification("ZnovuSpojení — Nová zpráva", msg);
+        }
+
+        lastTotalDmUnread = nextTotalUnread;
+        cachedConversations = normalized;
 
         const nextSig = JSON.stringify(cachedConversations);
         if (nextSig !== lastInboxSignature) {
@@ -1270,6 +1507,7 @@
         cachedConversations = cachedConversations.map((c) =>
           c.username === partner ? { ...c, unreadCount: 0 } : c
         );
+        lastTotalDmUnread = cachedConversations.reduce((sum, item) => sum + item.unreadCount, 0);
         lastInboxSignature = "";
         renderConversationsList();
 
@@ -1377,27 +1615,31 @@
       loadDirectMessages({ silent: true });
     });
 
-    function startDmPolling() {
-      stopDmPolling();
-      dmPollTimer = setInterval(async () => {
+    function startPolling() {
+      stopPolling();
+      pollTimer = setInterval(async () => {
         if (!authToken || !currentUser) return;
         await refreshInbox({ silent: true });
+        await checkMyPostRepliesForNotifications({ initialLoad: false });
         if (activeTab === "dm") {
           await loadDirectMessages({ silent: true });
         }
       }, 5000);
     }
 
-    function stopDmPolling() {
-      if (dmPollTimer) {
-        clearInterval(dmPollTimer);
-        dmPollTimer = null;
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
       }
     }
 
     applySessionUI();
     if (authToken && currentUser) {
-      Promise.all([loadPosts({ expandAfter: false, loadReplies: false }), refreshInbox({ silent: true })]);
+      Promise.all([
+        loadPosts({ expandAfter: false, loadReplies: true, initialLoad: true }),
+        refreshInbox({ silent: true }),
+      ]);
     }
   </script>
 </body>
