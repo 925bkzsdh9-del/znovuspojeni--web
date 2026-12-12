@@ -1,91 +1,207 @@
-<script>
-const API_BASE = 'https://znovuspojeni-api.onrender.com';
-const VAPID_PUBLIC_KEY = 'SEM_VLOZ_SVUJ_VAPID_PUBLIC_KEY';
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZnovuSpojení</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#111318" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #111318;
+      color: #f4f6fb;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #1a1d26;
+      border: 1px solid #2b3040;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+    }
+    p.muted {
+      margin: 0 0 14px;
+      color: #a6aec2;
+      font-size: 0.95rem;
+    }
+    .push-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    button {
+      background: #3b82f6;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button[data-enabled="1"] {
+      background: #1f7a4c;
+    }
+    #push-status {
+      font-size: 0.92rem;
+      color: #86efac;
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>ZnovuSpojení</h1>
+      <p class="muted">Správa push oznámení pro nové reakce a soukromé zprávy.</p>
+      <div class="push-row">
+        <button id="enable-push-btn" type="button" data-enabled="0">Zapnout oznámení</button>
+        <span id="push-status" role="status" aria-live="polite"></span>
+      </div>
+    </div>
 
-function urlBase64ToUint8Array(base64String) {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
+    <div id="app-root" class="card">
+      <p class="muted">Aplikace je připravena.</p>
+    </div>
+  </div>
 
-async function registerSWAndSyncPush({ interactive = false, authToken = null } = {}) {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-    updatePushButtonUI(false, 'Nepodporováno');
-    return null;
-  }
+  <script>
+    const API_BASE = 'https://znovuspojeni-api.onrender.com';
+    const VAPID_PUBLIC_KEY = 'SEM_VLOZ_SVUJ_VAPID_PUBLIC_KEY';
+    const SW_URL = '/znovuspojeni--web/service-worker.js';
+    const SW_SCOPE = '/znovuspojeni--web/';
 
-  const registration = await navigator.serviceWorker.register('/znovuspojeni--web/service-worker.js', {
-    scope: '/znovuspojeni--web/'
-  });
-  await navigator.serviceWorker.ready;
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
 
-  // 1. Nejdřív zkontroluj existující odběr – NIKDY nevolej requestPermission() jen tak při startu
-  let subscription = await registration.pushManager.getSubscription();
+    function getAuthToken() {
+      return (
+        localStorage.getItem('authToken') ||
+        localStorage.getItem('token') ||
+        localStorage.getItem('zs_token') ||
+        null
+      );
+    }
 
-  if (!subscription && interactive) {
-    const permission = Notification.permission === 'granted'
-      ? 'granted'
-      : await Notification.requestPermission();
+    function renderPushUI(isEnabled, statusText = '') {
+      const btn = document.getElementById('enable-push-btn');
+      const statusEl = document.getElementById('push-status');
 
-    if (permission !== 'granted') {
-      updatePushButtonUI(false, 'Zapnout oznámení');
+      if (btn) {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+          btn.textContent = 'Nepodporováno';
+          btn.disabled = true;
+          btn.dataset.enabled = '0';
+        } else {
+          btn.disabled = false;
+          btn.textContent = isEnabled ? 'Oznámení zapnuto' : 'Zapnout oznámení';
+          btn.dataset.enabled = isEnabled ? '1' : '0';
+        }
+      }
+
+      if (statusEl) {
+        statusEl.textContent = statusText;
+      }
+    }
+
+    async function sendSubscriptionToBackend(subscription, authToken) {
+      const token = authToken || getAuthToken();
+      if (!token) {
+        return;
+      }
+
+      const res = await fetch(`${API_BASE}/push/subscribe`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ subscription })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`Uložení odběru na server selhalo (${res.status}): ${errText}`);
+      }
+    }
+
+    async function syncPush({ interactive = false, authToken = null } = {}) {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        renderPushUI(false, '');
+        return null;
+      }
+
+      const registration = await navigator.serviceWorker.register(SW_URL, { scope: SW_SCOPE });
+      await navigator.serviceWorker.ready;
+
+      let subscription = await registration.pushManager.getSubscription();
+
+      if (!subscription && interactive) {
+        const permission = Notification.permission === 'granted'
+          ? 'granted'
+          : await Notification.requestPermission();
+
+        if (permission !== 'granted') {
+          renderPushUI(false, 'Povolení oznámení nebylo uděleno.');
+          return null;
+        }
+
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+      }
+
+      const isActive = Boolean(subscription) && Notification.permission === 'granted';
+      if (isActive) {
+        renderPushUI(true, 'Oznámení jsou zapnutá.');
+        try {
+          await sendSubscriptionToBackend(subscription, authToken);
+        } catch (err) {
+          console.error(err);
+        }
+        return subscription;
+      }
+
+      renderPushUI(false, '');
       return null;
     }
 
-    subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+    window.addEventListener('DOMContentLoaded', () => {
+      const btn = document.getElementById('enable-push-btn');
+      btn?.addEventListener('click', () => {
+        syncPush({ interactive: true, authToken: getAuthToken() }).catch(console.error);
+      });
+
+      syncPush({ interactive: false, authToken: getAuthToken() }).catch(console.error);
     });
-  }
 
-  if (subscription && Notification.permission === 'granted') {
-    await sendSubscriptionToBackend(subscription, authToken);
-    updatePushButtonUI(true, 'Oznámení zapnuto');
-    return subscription;
-  }
-
-  updatePushButtonUI(false, 'Zapnout oznámení');
-  return null;
-}
-
-async function sendSubscriptionToBackend(subscription, authToken) {
-  const headers = { 'Content-Type': 'application/json' };
-  if (authToken) {
-    headers['Authorization'] = `Bearer ${authToken}`;
-  }
-
-  const res = await fetch(`${API_BASE}/api/push/subscribe`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ subscription })
-  });
-
-  if (!res.ok) {
-    throw new Error(`Uložení odběru na server selhalo (${res.status})`);
-  }
-}
-
-function updatePushButtonUI(isEnabled, labelText) {
-  const btn = document.getElementById('enable-push-btn');
-  if (!btn) return;
-  btn.textContent = labelText;
-  btn.dataset.enabled = isEnabled ? '1' : '0';
-}
-
-// Při načtení stránky jen tiše zkontroluje stav, nevyhazuje dotaz na povolení
-window.addEventListener('DOMContentLoaded', () => {
-  const token = localStorage.getItem('authToken') || null;
-  registerSWAndSyncPush({ interactive: false, authToken: token }).catch(console.error);
-});
-
-// Při kliknutí na tlačítko "Zapnout oznámení" požádá o povolení a vytvoří/uloží odběr
-document.getElementById('enable-push-btn')?.addEventListener('click', async () => {
-  const token = localStorage.getItem('authToken') || null;
-  await registerSWAndSyncPush({ interactive: true, authToken: token });
-});
-</script>
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncPush({ interactive: false, authToken: getAuthToken() }).catch(console.error);
+      }
+    });
+  </script>
+</body>
+</html>
