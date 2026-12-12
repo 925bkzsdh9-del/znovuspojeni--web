@@ -179,13 +179,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       padding: 11px 12px;
       background: var(--card);
       border: 1px solid var(--line);
       color: var(--text);
       border-radius: 999px;
       font-weight: 600;
+      font-size: 0.9rem;
     }
 
     .nav-btn.active {
@@ -201,6 +202,19 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.unread {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+    }
+
+    .nav-btn.active .badge.unread {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
     }
 
     .admin-pill {
@@ -292,6 +306,11 @@
       font-weight: 600;
     }
 
+    .conv-chip.has-unread {
+      border-color: rgba(239, 68, 68, 0.6);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
     .conv-chip.active {
       background: var(--accent);
       border-color: var(--accent);
@@ -303,6 +322,7 @@
       border-radius: 999px;
       padding: 1px 7px;
       font-size: 0.76rem;
+      white-space: nowrap;
     }
 
     .dm-thread {
@@ -423,7 +443,7 @@
         <button type="button" class="nav-btn" data-tab="dm">
           <span class="heart-icon" aria-hidden="true">&#9829;</span>
           <span>Zprávy</span>
-          <span class="badge" id="dmReceivedCount">0</span>
+          <span class="badge" id="dmUnreadBadge">0 nepřečtené</span>
         </button>
       </div>
 
@@ -519,7 +539,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.9-home-on-login</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.10-unread-badge</div>
   </div>
 
   <script>
@@ -562,7 +582,7 @@
 
     const activeCountEl = document.getElementById("activeCount");
     const mineCountEl = document.getElementById("mineCount");
-    const dmReceivedCountEl = document.getElementById("dmReceivedCount");
+    const dmUnreadBadgeEl = document.getElementById("dmUnreadBadge");
 
     const cityFilterInput = document.getElementById("cityFilterInput");
     const clearCityFilterBtn = document.getElementById("clearCityFilterBtn");
@@ -602,6 +622,11 @@
     function setStatus(msg, isError = false) {
       globalStatus.textContent = msg || "";
       globalStatus.className = `status ${isError ? "error" : "ok"}`;
+    }
+
+    function formatUnreadLabel(count) {
+      const n = Math.max(0, Number(count || 0));
+      return `${n} nepřečtené`;
     }
 
     function applySessionUI() {
@@ -956,18 +981,20 @@
       const list = cachedConversations
         .map((c) => ({
           username: String(c.username || "").trim().toLowerCase(),
+          unreadCount: Number(c.unreadCount ?? c.unread_count ?? 0),
           receivedCount: Number(c.receivedCount ?? c.received_count ?? 0),
           messageCount: Number(c.messageCount ?? c.message_count ?? c.receivedCount ?? c.received_count ?? 0),
         }))
         .filter((item) => item.username && item.username !== currentUser && item.messageCount > 0)
         .sort((a, b) => {
+          if (b.unreadCount !== a.unreadCount) return b.unreadCount - a.unreadCount;
           if (b.receivedCount !== a.receivedCount) return b.receivedCount - a.receivedCount;
-          if (b.messageCount !== a.messageCount) return b.messageCount - a.messageCount;
           return a.username.localeCompare(b.username, "cs");
         });
 
-      const totalReceived = list.reduce((sum, item) => sum + item.receivedCount, 0);
-      dmReceivedCountEl.textContent = String(totalReceived);
+      const totalUnread = list.reduce((sum, item) => sum + item.unreadCount, 0);
+      dmUnreadBadgeEl.textContent = formatUnreadLabel(totalUnread);
+      dmUnreadBadgeEl.classList.toggle("unread", totalUnread > 0);
 
       if (!list.length) {
         dmConversationsEl.innerHTML = `<div class="muted" style="font-size:0.84rem;">Zatím ti nikdo nenapsal a s nikým si nepíšeš.</div>`;
@@ -977,21 +1004,25 @@
       dmConversationsEl.innerHTML = list
         .map((item) => {
           const isActive = activeRecip === item.username;
-          const badgeNum = item.receivedCount > 0 ? item.receivedCount : item.messageCount;
-          return `<button type="button" class="conv-chip ${isActive ? "active" : ""}" data-pick-user="${escapeHtml(item.username)}">
+          const hasUnread = item.unreadCount > 0;
+          const badgeText = hasUnread
+            ? `${item.unreadCount} nepřečtené`
+            : `${item.messageCount}`;
+          return `<button type="button" class="conv-chip ${isActive ? "active" : ""} ${hasUnread ? "has-unread" : ""}" data-pick-user="${escapeHtml(item.username)}">
             <span class="heart-icon" aria-hidden="true">&#9829;</span>
             <span>${escapeHtml(item.username)}</span>
-            <span class="conv-num" title="Přijaté zprávy / zprávy v konverzaci">${badgeNum}</span>
+            <span class="conv-num">${escapeHtml(badgeText)}</span>
           </button>`;
         })
         .join("");
 
       dmConversationsEl.querySelectorAll("[data-pick-user]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           dmRecipientInput.value = btn.dataset.pickUser;
           lastRenderedThreadKey = "";
           renderConversationsList();
-          loadDirectMessages();
+          await loadDirectMessages();
+          await refreshInbox({ silent: true });
         });
       });
     }
@@ -1012,6 +1043,7 @@
         cachedConversations = incoming
           .map((c) => ({
             username: String(c.username || "").trim().toLowerCase(),
+            unreadCount: Number(c.unreadCount ?? c.unread_count ?? 0),
             receivedCount: Number(c.receivedCount ?? c.received_count ?? 0),
             messageCount: Number(c.messageCount ?? c.message_count ?? c.receivedCount ?? c.received_count ?? 0),
           }))
@@ -1070,6 +1102,13 @@
           if (!silent) setStatus(data.error || "Nepodařilo se načíst zprávy.", true);
           return;
         }
+
+        // Otevření vlákna označí nepřečtené zprávy od partnera jako přečtené
+        cachedConversations = cachedConversations.map((c) =>
+          c.username === partner ? { ...c, unreadCount: 0 } : c
+        );
+        lastInboxSignature = "";
+        renderConversationsList();
 
         const messages = Array.isArray(data.messages) ? data.messages : [];
         const threadKey = `${partner}:${JSON.stringify(messages.map((m) => [m.id, m.text]))}`;
