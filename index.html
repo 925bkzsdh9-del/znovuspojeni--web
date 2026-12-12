@@ -7,18 +7,18 @@
   <style>
     :root {
       --bg-fallback: #0b1120;
-      --glass-card: rgba(15, 23, 42, 0.25);
-      --glass-card-strong: rgba(15, 23, 42, 0.29);
-      --glass-inner: rgba(15, 23, 42, 0.20);
-      --glass-border: rgba(255, 255, 255, 0.20);
-      --glass-border-soft: rgba(255, 255, 255, 0.13);
+      --glass-card: rgba(15, 23, 42, 0.58);
+      --glass-card-strong: rgba(15, 23, 42, 0.64);
+      --glass-inner: rgba(15, 23, 42, 0.52);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-border-soft: rgba(255, 255, 255, 0.14);
       --text: rgba(241, 245, 249, 0.88);
-      --muted: rgba(226, 232, 240, 0.74);
-      --accent: rgba(59, 130, 246, 0.56);
-      --accent-hover: rgba(59, 130, 246, 0.72);
-      --danger: rgba(220, 38, 38, 0.58);
-      --danger-hover: rgba(220, 38, 38, 0.74);
-      --heart: rgba(239, 68, 68, 0.85);
+      --muted: rgba(226, 232, 240, 0.76);
+      --accent: rgba(59, 130, 246, 0.68);
+      --accent-hover: rgba(59, 130, 246, 0.82);
+      --danger: rgba(220, 38, 38, 0.70);
+      --danger-hover: rgba(220, 38, 38, 0.84);
+      --heart: rgba(239, 68, 68, 0.86);
     }
 
     * { box-sizing: border-box; }
@@ -31,7 +31,7 @@
       padding: 16px;
       background-color: var(--bg-fallback);
       background-image:
-        linear-gradient(180deg, rgba(8, 12, 24, 0.14) 0%, rgba(8, 12, 24, 0.06) 50%, rgba(8, 12, 24, 0.22) 100%),
+        linear-gradient(180deg, rgba(8, 12, 24, 0.26) 0%, rgba(8, 12, 24, 0.16) 50%, rgba(8, 12, 24, 0.34) 100%),
         url("./pozadi.jpg");
       background-size: cover;
       background-position: center top;
@@ -65,17 +65,17 @@
       width: 50px;
       height: 50px;
       border-radius: 14px;
-      background: rgba(15, 23, 42, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
+      background: rgba(15, 23, 42, 0.60);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
       display: grid;
       place-items: center;
       font-weight: 700;
       font-size: 1.2rem;
       color: var(--text);
       flex-shrink: 0;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
     .logo .logo-heart {
@@ -107,10 +107,10 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(15, 23, 42, 0.28);
+      background: rgba(15, 23, 42, 0.60);
       border: 1px solid var(--glass-border);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
       border-radius: 999px;
       padding: 5px 12px;
       font-size: 0.85rem;
@@ -123,9 +123,9 @@
       border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.20);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
     }
 
     .row {
@@ -150,7 +150,7 @@
 
     input, textarea, select {
       width: 100%;
-      background: rgba(15, 23, 42, 0.24);
+      background: rgba(15, 23, 42, 0.56);
       color: var(--text);
       border: 1px solid var(--glass-border);
       border-radius: 12px;
@@ -162,7 +162,7 @@
     }
 
     input::placeholder, textarea::placeholder {
-      color: rgba(226, 232, 240, 0.62);
+      color: rgba(226, 232, 240, 0.64);
     }
 
     textarea {
@@ -172,14 +172,14 @@
 
     input:focus, textarea:focus, select:focus {
       outline: none;
-      border-color: rgba(147, 197, 253, 0.65);
-      background: rgba(15, 23, 42, 0.34);
+      border-color: rgba(147, 197, 253, 0.68);
+      background: rgba(15, 23, 42, 0.68);
     }
 
     button {
       background: var(--accent);
       color: rgba(248, 250, 252, 0.90);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.20);
       border-radius: 12px;
       padding: 10px 14px;
       font-size: 0.92rem;
@@ -191,7 +191,7 @@
 
     button:hover:not(:disabled) {
       background: var(--accent-hover);
-      border-color: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.30);
     }
 
     button:active:not(:disabled) { transform: scale(0.99); }
@@ -202,19 +202,19 @@
     }
 
     button.secondary {
-      background: rgba(30, 41, 59, 0.28);
-      color: rgba(226, 232, 240, 0.86);
+      background: rgba(30, 41, 59, 0.62);
+      color: rgba(226, 232, 240, 0.88);
       border: 1px solid var(--glass-border);
     }
 
     button.secondary:hover:not(:disabled) {
-      background: rgba(51, 65, 85, 0.40);
+      background: rgba(51, 65, 85, 0.74);
     }
 
     button.danger {
       background: var(--danger);
       color: rgba(248, 250, 252, 0.90);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.20);
     }
 
     button.danger:hover:not(:disabled) {
@@ -247,29 +247,29 @@
       justify-content: center;
       gap: 7px;
       padding: 11px 12px;
-      background: rgba(15, 23, 42, 0.26);
+      background: rgba(15, 23, 42, 0.58);
       border: 1px solid var(--glass-border);
       color: rgba(226, 232, 240, 0.88);
       border-radius: 999px;
       font-weight: 500;
       font-size: 0.9rem;
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
     }
 
     .nav-btn:hover:not(:disabled) {
-      background: rgba(30, 41, 59, 0.38);
+      background: rgba(30, 41, 59, 0.70);
     }
 
     .nav-btn.active {
-      background: rgba(59, 130, 246, 0.60);
-      border-color: rgba(255, 255, 255, 0.32);
+      background: rgba(59, 130, 246, 0.72);
+      border-color: rgba(255, 255, 255, 0.34);
       color: rgba(248, 250, 252, 0.92);
     }
 
     .badge {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: rgba(241, 245, 249, 0.88);
       padding: 2px 8px;
       border-radius: 999px;
@@ -279,15 +279,15 @@
     }
 
     .badge.unread {
-      background: rgba(220, 38, 38, 0.65);
+      background: rgba(220, 38, 38, 0.76);
       color: rgba(248, 250, 252, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.26);
     }
 
     .admin-pill {
-      background: rgba(202, 138, 4, 0.32);
-      color: rgba(254, 240, 138, 0.86);
-      border: 1px solid rgba(250, 204, 21, 0.42);
+      background: rgba(202, 138, 4, 0.38);
+      color: rgba(254, 240, 138, 0.88);
+      border: 1px solid rgba(250, 204, 21, 0.46);
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.75rem;
@@ -311,9 +311,9 @@
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
     }
 
     .post-top {
@@ -331,7 +331,7 @@
     }
 
     .person-box {
-      background: rgba(30, 41, 59, 0.24);
+      background: rgba(30, 41, 59, 0.56);
       border: 1px solid var(--glass-border-soft);
       border-radius: 10px;
       padding: 8px 10px;
@@ -369,7 +369,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: rgba(15, 23, 42, 0.26);
+      background: rgba(15, 23, 42, 0.58);
       border: 1px solid var(--glass-border);
       color: var(--text);
       border-radius: 999px;
@@ -379,18 +379,18 @@
     }
 
     .conv-chip.has-unread {
-      border-color: rgba(239, 68, 68, 0.55);
-      background: rgba(239, 68, 68, 0.26);
+      border-color: rgba(239, 68, 68, 0.62);
+      background: rgba(239, 68, 68, 0.36);
     }
 
     .conv-chip.active {
       background: var(--accent);
-      border-color: rgba(255, 255, 255, 0.30);
+      border-color: rgba(255, 255, 255, 0.32);
       color: rgba(248, 250, 252, 0.92);
     }
 
     .conv-num {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       border-radius: 999px;
       padding: 1px 7px;
       font-size: 0.76rem;
@@ -404,7 +404,7 @@
       flex-direction: column;
       gap: 8px;
       padding: 10px;
-      background: rgba(15, 23, 42, 0.22);
+      background: rgba(15, 23, 42, 0.54);
       border: 1px solid var(--glass-border-soft);
       border-radius: 14px;
       margin-bottom: 10px;
@@ -416,13 +416,13 @@
       border-radius: 12px;
       font-size: 0.9rem;
       border: 1px solid var(--glass-border-soft);
-      background: rgba(30, 41, 59, 0.30);
+      background: rgba(30, 41, 59, 0.64);
     }
 
     .dm-bubble.mine {
       align-self: flex-end;
-      background: rgba(37, 99, 235, 0.44);
-      border-color: rgba(147, 197, 253, 0.38);
+      background: rgba(37, 99, 235, 0.62);
+      border-color: rgba(147, 197, 253, 0.42);
     }
 
     .dm-bubble.theirs {
@@ -458,7 +458,7 @@
 
     .footer-note {
       text-align: center;
-      color: rgba(226, 232, 240, 0.78);
+      color: rgba(226, 232, 240, 0.80);
       font-size: 0.8rem;
       font-weight: 400;
       margin: 18px 0 8px;
@@ -622,7 +622,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.17-soft-contrast-glass</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.18-less-transparent-glass</div>
   </div>
 
   <script>
