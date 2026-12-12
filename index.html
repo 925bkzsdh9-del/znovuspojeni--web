@@ -184,7 +184,7 @@
       background: var(--card);
       border: 1px solid var(--line);
       color: var(--text);
-      border-radius: 12px;
+      border-radius: 999px;
       font-weight: 600;
     }
 
@@ -410,14 +410,14 @@
     <div id="mainApp" class="hidden">
       <div class="nav-grid">
         <button type="button" class="nav-btn active" data-tab="active">
-          <span>Aktivní</span>
+          <span>&#128276; Aktivní</span>
           <span class="badge" id="activeCount">0</span>
         </button>
         <button type="button" class="nav-btn" data-tab="new">
           <span>+ Nový vzkaz</span>
         </button>
         <button type="button" class="nav-btn" data-tab="mine">
-          <span>Moje</span>
+          <span>&#128100; Moje</span>
           <span class="badge" id="mineCount">0</span>
         </button>
         <button type="button" class="nav-btn" data-tab="dm">
@@ -519,7 +519,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.8-active-chats</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.9-home-on-login</div>
   </div>
 
   <script>
@@ -625,6 +625,24 @@
       }
     }
 
+    function resetToHomeView() {
+      activeTab = "active";
+      cityFilterInput.value = "";
+      dmRecipientInput.value = "";
+      dmTextInput.value = "";
+      lastRenderedThreadKey = "";
+
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === "active");
+      });
+
+      feedSection.classList.remove("hidden");
+      newPostSection.classList.add("hidden");
+      dmSection.classList.add("hidden");
+      feedTitle.textContent = "Aktivní vzkazy";
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
     function saveSession(token, username, isAdmin) {
       authToken = token;
       currentUser = String(username || "").toLowerCase();
@@ -674,6 +692,7 @@
         }
 
         saveSession(data.token, data.username, data.isAdmin);
+        resetToHomeView();
         authPassword.value = "";
         setAuthStatus("");
         setStatus(`Přihlášen jako ${data.username}.`);
@@ -800,7 +819,7 @@
               <div class="row">
                 ${
                   !isOwnPost
-                    ? `<button type="button" class="secondary small" data-dm-user="${escapeHtml(authorLower)}" title="Přímá zpráva uživateli ${escapeHtml(post.author_username)}"><span class="heart-icon" aria-hidden="true">&#9829;</span> Přímá zpráva</button>`
+                    ? `<button type="button" class="small" data-dm-user="${escapeHtml(authorLower)}" title="Přímá zpráva uživateli ${escapeHtml(post.author_username)}"><span class="heart-icon" aria-hidden="true">&#9829;</span> Přímá zpráva</button>`
                     : ""
                 }
                 ${
