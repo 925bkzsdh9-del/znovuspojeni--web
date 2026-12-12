@@ -9,16 +9,16 @@
       --bg-fallback: #0b1120;
       --glass-card: rgba(15, 23, 42, 0.25);
       --glass-card-strong: rgba(15, 23, 42, 0.29);
-      --glass-inner: rgba(15, 23, 42, 0.22);
-      --glass-border: rgba(255, 255, 255, 0.30);
-      --glass-border-soft: rgba(255, 255, 255, 0.20);
-      --text: #ffffff;
-      --muted: rgba(255, 255, 255, 0.94);
-      --accent: rgba(59, 130, 246, 0.78);
-      --accent-hover: rgba(37, 99, 235, 0.94);
-      --danger: rgba(220, 38, 38, 0.82);
-      --danger-hover: rgba(185, 28, 28, 0.96);
-      --heart: #ef4444;
+      --glass-inner: rgba(15, 23, 42, 0.20);
+      --glass-border: rgba(255, 255, 255, 0.20);
+      --glass-border-soft: rgba(255, 255, 255, 0.13);
+      --text: rgba(241, 245, 249, 0.88);
+      --muted: rgba(226, 232, 240, 0.74);
+      --accent: rgba(59, 130, 246, 0.56);
+      --accent-hover: rgba(59, 130, 246, 0.72);
+      --danger: rgba(220, 38, 38, 0.58);
+      --danger-hover: rgba(220, 38, 38, 0.74);
+      --heart: rgba(239, 68, 68, 0.85);
     }
 
     * { box-sizing: border-box; }
@@ -37,7 +37,7 @@
       background-position: center top;
       background-repeat: no-repeat;
       background-attachment: fixed;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92), 0 0 2px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
     }
 
     .app {
@@ -51,7 +51,7 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 14px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
     }
 
     .brand-left {
@@ -65,17 +65,17 @@
       width: 50px;
       height: 50px;
       border-radius: 14px;
-      background: rgba(15, 23, 42, 0.30);
-      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
       display: grid;
       place-items: center;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 1.2rem;
-      color: #fff;
+      color: var(--text);
       flex-shrink: 0;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     }
 
     .logo .logo-heart {
@@ -84,7 +84,7 @@
       right: -6px;
       color: var(--heart);
       font-size: 1.05rem;
-      filter: drop-shadow(0 2px 6px rgba(239, 68, 68, 0.75));
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
     }
 
     h1 {
@@ -92,28 +92,29 @@
       font-size: 1.55rem;
       line-height: 1.15;
       letter-spacing: -0.01em;
-      font-weight: 800;
+      font-weight: 700;
+      color: rgba(248, 250, 252, 0.92);
     }
 
     .subtitle {
       color: var(--muted);
       font-size: 0.9rem;
       margin-top: 3px;
-      font-weight: 500;
+      font-weight: 400;
     }
 
     .session-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(15, 23, 42, 0.34);
+      background: rgba(15, 23, 42, 0.28);
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
       border-radius: 999px;
       padding: 5px 12px;
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .card {
@@ -124,7 +125,7 @@
       margin-bottom: 14px;
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.20);
     }
 
     .row {
@@ -144,24 +145,24 @@
     label {
       font-size: 0.85rem;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     input, textarea, select {
       width: 100%;
-      background: rgba(15, 23, 42, 0.28);
+      background: rgba(15, 23, 42, 0.24);
       color: var(--text);
       border: 1px solid var(--glass-border);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 0.95rem;
       font-family: inherit;
-      font-weight: 500;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
+      font-weight: 400;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
     }
 
     input::placeholder, textarea::placeholder {
-      color: rgba(255, 255, 255, 0.84);
+      color: rgba(226, 232, 240, 0.62);
     }
 
     textarea {
@@ -171,49 +172,49 @@
 
     input:focus, textarea:focus, select:focus {
       outline: none;
-      border-color: rgba(147, 197, 253, 0.95);
-      background: rgba(15, 23, 42, 0.44);
+      border-color: rgba(147, 197, 253, 0.65);
+      background: rgba(15, 23, 42, 0.34);
     }
 
     button {
       background: var(--accent);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.30);
+      color: rgba(248, 250, 252, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 12px;
       padding: 10px 14px;
       font-size: 0.92rem;
-      font-weight: 700;
+      font-weight: 500;
       cursor: pointer;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
       transition: background 0.15s ease, transform 0.05s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
 
     button:hover:not(:disabled) {
       background: var(--accent-hover);
-      border-color: rgba(255, 255, 255, 0.48);
+      border-color: rgba(255, 255, 255, 0.28);
     }
 
     button:active:not(:disabled) { transform: scale(0.99); }
 
     button:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     button.secondary {
-      background: rgba(30, 41, 59, 0.36);
-      color: var(--text);
+      background: rgba(30, 41, 59, 0.28);
+      color: rgba(226, 232, 240, 0.86);
       border: 1px solid var(--glass-border);
     }
 
     button.secondary:hover:not(:disabled) {
-      background: rgba(51, 65, 85, 0.54);
+      background: rgba(51, 65, 85, 0.40);
     }
 
     button.danger {
       background: var(--danger);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.30);
+      color: rgba(248, 250, 252, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     button.danger:hover:not(:disabled) {
@@ -246,63 +247,63 @@
       justify-content: center;
       gap: 7px;
       padding: 11px 12px;
-      background: rgba(15, 23, 42, 0.30);
+      background: rgba(15, 23, 42, 0.26);
       border: 1px solid var(--glass-border);
-      color: var(--text);
+      color: rgba(226, 232, 240, 0.88);
       border-radius: 999px;
-      font-weight: 700;
+      font-weight: 500;
       font-size: 0.9rem;
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
     }
 
     .nav-btn:hover:not(:disabled) {
-      background: rgba(30, 41, 59, 0.46);
+      background: rgba(30, 41, 59, 0.38);
     }
 
     .nav-btn.active {
-      background: rgba(59, 130, 246, 0.84);
-      border-color: rgba(255, 255, 255, 0.55);
-      color: #fff;
+      background: rgba(59, 130, 246, 0.60);
+      border-color: rgba(255, 255, 255, 0.32);
+      color: rgba(248, 250, 252, 0.92);
     }
 
     .badge {
-      background: rgba(255, 255, 255, 0.24);
-      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(241, 245, 249, 0.88);
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 600;
       white-space: nowrap;
     }
 
     .badge.unread {
-      background: rgba(239, 68, 68, 0.88);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.40);
+      background: rgba(220, 38, 38, 0.65);
+      color: rgba(248, 250, 252, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.24);
     }
 
     .admin-pill {
-      background: rgba(202, 138, 4, 0.48);
-      color: #fef08a;
-      border: 1px solid rgba(250, 204, 21, 0.72);
+      background: rgba(202, 138, 4, 0.32);
+      color: rgba(254, 240, 138, 0.86);
+      border: 1px solid rgba(250, 204, 21, 0.42);
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.75rem;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .status {
       min-height: 20px;
       font-size: 0.88rem;
       margin-top: 8px;
-      color: #e0f2fe;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+      color: rgba(224, 242, 254, 0.85);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
     }
 
-    .status.error { color: #fecaca; }
-    .status.ok { color: #bbf7d0; }
+    .status.error { color: rgba(254, 202, 202, 0.88); }
+    .status.ok { color: rgba(187, 247, 208, 0.88); }
 
     .post-card {
       background: var(--glass-card-strong);
@@ -312,7 +313,7 @@
       margin-bottom: 12px;
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
     }
 
     .post-top {
@@ -326,12 +327,12 @@
     .post-meta {
       font-size: 0.85rem;
       color: var(--muted);
-      font-weight: 500;
+      font-weight: 400;
     }
 
     .person-box {
-      background: rgba(30, 41, 59, 0.30);
-      border: 1px solid var(--glass-border);
+      background: rgba(30, 41, 59, 0.24);
+      border: 1px solid var(--glass-border-soft);
       border-radius: 10px;
       padding: 8px 10px;
       margin: 8px 0;
@@ -368,28 +369,28 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: rgba(15, 23, 42, 0.30);
+      background: rgba(15, 23, 42, 0.26);
       border: 1px solid var(--glass-border);
       color: var(--text);
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 0.86rem;
-      font-weight: 700;
+      font-weight: 500;
     }
 
     .conv-chip.has-unread {
-      border-color: rgba(239, 68, 68, 0.88);
-      background: rgba(239, 68, 68, 0.36);
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.26);
     }
 
     .conv-chip.active {
       background: var(--accent);
-      border-color: rgba(255, 255, 255, 0.55);
-      color: #fff;
+      border-color: rgba(255, 255, 255, 0.30);
+      color: rgba(248, 250, 252, 0.92);
     }
 
     .conv-num {
-      background: rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.14);
       border-radius: 999px;
       padding: 1px 7px;
       font-size: 0.76rem;
@@ -403,8 +404,8 @@
       flex-direction: column;
       gap: 8px;
       padding: 10px;
-      background: rgba(15, 23, 42, 0.26);
-      border: 1px solid var(--glass-border);
+      background: rgba(15, 23, 42, 0.22);
+      border: 1px solid var(--glass-border-soft);
       border-radius: 14px;
       margin-bottom: 10px;
     }
@@ -414,14 +415,14 @@
       padding: 9px 12px;
       border-radius: 12px;
       font-size: 0.9rem;
-      border: 1px solid var(--glass-border);
-      background: rgba(30, 41, 59, 0.36);
+      border: 1px solid var(--glass-border-soft);
+      background: rgba(30, 41, 59, 0.30);
     }
 
     .dm-bubble.mine {
       align-self: flex-end;
-      background: rgba(37, 99, 235, 0.62);
-      border-color: rgba(147, 197, 253, 0.62);
+      background: rgba(37, 99, 235, 0.44);
+      border-color: rgba(147, 197, 253, 0.38);
     }
 
     .dm-bubble.theirs {
@@ -441,15 +442,15 @@
     .btn-del-msg {
       background: transparent !important;
       border: none !important;
-      color: #fca5a5 !important;
+      color: rgba(252, 165, 165, 0.85) !important;
       padding: 0 3px !important;
       font-size: 1rem !important;
       line-height: 1 !important;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .btn-del-msg:hover {
-      color: #ffffff !important;
+      color: rgba(248, 250, 252, 0.95) !important;
     }
 
     .muted { color: var(--muted); }
@@ -457,11 +458,11 @@
 
     .footer-note {
       text-align: center;
-      color: rgba(255, 255, 255, 0.96);
+      color: rgba(226, 232, 240, 0.78);
       font-size: 0.8rem;
-      font-weight: 600;
+      font-weight: 400;
       margin: 18px 0 8px;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
     }
   </style>
 </head>
@@ -533,7 +534,7 @@
         <div class="card">
           <div class="row" style="justify-content:space-between; margin-bottom:10px;">
             <div>
-              <h2 id="feedTitle" style="margin:0; font-size:1.15rem; font-weight:800;">Aktivní vzkazy</h2>
+              <h2 id="feedTitle" style="margin:0; font-size:1.15rem; font-weight:700;">Aktivní vzkazy</h2>
               <div class="muted" style="font-size:0.84rem;">Filtr podle města</div>
             </div>
             <button type="button" id="refreshPostsBtn" class="secondary small">Obnovit</button>
@@ -551,7 +552,7 @@
       </div>
 
       <div class="card hidden" id="newPostSection">
-        <h2 style="margin:0 0 12px; font-size:1.15rem; font-weight:800;">Nový vzkaz</h2>
+        <h2 style="margin:0 0 12px; font-size:1.15rem; font-weight:700;">Nový vzkaz</h2>
         <form id="newPostForm">
           <div class="row">
             <div class="col">
@@ -589,7 +590,7 @@
 
       <div class="card hidden" id="dmSection">
         <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-          <h2 style="margin:0; font-size:1.15rem; font-weight:800;"><span class="heart-icon" aria-hidden="true">&#9829;</span> Přímá zpráva</h2>
+          <h2 style="margin:0; font-size:1.15rem; font-weight:700;"><span class="heart-icon" aria-hidden="true">&#9829;</span> Přímá zpráva</h2>
           <div class="row">
             <button type="button" id="refreshDmBtn" class="secondary small">Obnovit chat</button>
             <button type="button" id="deleteConversationBtn" class="danger small">Smazat konverzaci</button>
@@ -621,7 +622,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.16-crisp-open-glass</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.17-soft-contrast-glass</div>
   </div>
 
   <script>
@@ -953,7 +954,7 @@
           return `<div class="post-card">
             <div class="post-top">
               <div>
-                <div style="font-weight:800; font-size:1.05rem;">${escapeHtml(post.city)} · ${escapeHtml(post.place)}</div>
+                <div style="font-weight:700; font-size:1.05rem;">${escapeHtml(post.city)} · ${escapeHtml(post.place)}</div>
                 <div class="post-meta">${escapeHtml(post.event_date)} · ${escapeHtml(post.event_time)} · autor: <strong>${escapeHtml(post.author_username)}</strong></div>
               </div>
               <div class="row">
@@ -971,7 +972,7 @@
             </div>
 
             <div class="person-box"><strong>Popis osoby:</strong> ${escapeHtml(post.person_desc)}</div>
-            <div style="white-space:pre-wrap; line-height:1.45; font-weight:500;">${escapeHtml(post.message)}</div>
+            <div style="white-space:pre-wrap; line-height:1.45; font-weight:400;">${escapeHtml(post.message)}</div>
 
             <div class="replies-box">
               ${repliesHtml}
