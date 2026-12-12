@@ -7,17 +7,17 @@
   <style>
     :root {
       --bg-fallback: #0b1120;
-      --glass-card: rgba(15, 23, 42, 0.34);
-      --glass-card-strong: rgba(15, 23, 42, 0.48);
-      --glass-inner: rgba(15, 23, 42, 0.32);
-      --glass-border: rgba(255, 255, 255, 0.24);
-      --glass-border-soft: rgba(255, 255, 255, 0.16);
+      --glass-card: rgba(15, 23, 42, 0.80);
+      --glass-card-strong: rgba(15, 23, 42, 0.86);
+      --glass-inner: rgba(15, 23, 42, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-border-soft: rgba(255, 255, 255, 0.14);
       --text: #ffffff;
-      --muted: rgba(241, 245, 249, 0.82);
-      --accent: rgba(59, 130, 246, 0.78);
-      --accent-hover: rgba(37, 99, 235, 0.92);
-      --danger: rgba(239, 68, 68, 0.85);
-      --danger-hover: rgba(220, 38, 38, 0.96);
+      --muted: rgba(241, 245, 249, 0.84);
+      --accent: rgba(59, 130, 246, 0.88);
+      --accent-hover: rgba(37, 99, 235, 0.98);
+      --danger: rgba(239, 68, 68, 0.90);
+      --danger-hover: rgba(220, 38, 38, 1);
       --heart: #ef4444;
     }
 
@@ -31,10 +31,8 @@
       padding: 16px;
       background-color: var(--bg-fallback);
       background-image:
-        linear-gradient(180deg, rgba(8, 12, 24, 0.36) 0%, rgba(8, 12, 24, 0.18) 45%, rgba(8, 12, 24, 0.46) 100%),
-        url("pozadi.jpg"),
-        url("pozadi.png"),
-        url("bg.jpg");
+        linear-gradient(180deg, rgba(8, 12, 24, 0.52) 0%, rgba(8, 12, 24, 0.36) 50%, rgba(8, 12, 24, 0.62) 100%),
+        url("./pozadi.jpg");
       background-size: cover;
       background-position: center top;
       background-repeat: no-repeat;
@@ -52,7 +50,7 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 14px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
     }
 
     .brand-left {
@@ -66,17 +64,17 @@
       width: 50px;
       height: 50px;
       border-radius: 14px;
-      background: rgba(148, 163, 184, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: grid;
       place-items: center;
       font-weight: 800;
       font-size: 1.2rem;
       color: #fff;
       flex-shrink: 0;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
     .logo .logo-heart {
@@ -105,10 +103,10 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(15, 23, 42, 0.36);
+      background: rgba(15, 23, 42, 0.80);
       border: 1px solid var(--glass-border);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border-radius: 999px;
       padding: 5px 12px;
       font-size: 0.85rem;
@@ -120,9 +118,9 @@
       border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
     }
 
     .row {
@@ -142,24 +140,21 @@
     label {
       font-size: 0.85rem;
       color: var(--muted);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     }
 
     input, textarea, select {
       width: 100%;
-      background: rgba(15, 23, 42, 0.35);
+      background: rgba(15, 23, 42, 0.78);
       color: var(--text);
       border: 1px solid var(--glass-border);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 0.95rem;
       font-family: inherit;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
     }
 
     input::placeholder, textarea::placeholder {
-      color: rgba(241, 245, 249, 0.65);
+      color: rgba(241, 245, 249, 0.62);
     }
 
     textarea {
@@ -169,45 +164,43 @@
 
     input:focus, textarea:focus, select:focus {
       outline: none;
-      border-color: rgba(255, 255, 255, 0.55);
-      background: rgba(15, 23, 42, 0.5);
+      border-color: rgba(96, 165, 250, 0.85);
+      background: rgba(15, 23, 42, 0.90);
     }
 
     button {
       background: var(--accent);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 12px;
       padding: 10px 14px;
       font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       transition: background 0.15s ease, transform 0.05s ease, border-color 0.15s ease;
     }
 
     button:hover {
       background: var(--accent-hover);
-      border-color: rgba(255, 255, 255, 0.45);
+      border-color: rgba(255, 255, 255, 0.35);
     }
 
     button:active { transform: scale(0.99); }
 
     button.secondary {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.84);
       color: var(--text);
       border: 1px solid var(--glass-border);
     }
 
     button.secondary:hover {
-      background: rgba(255, 255, 255, 0.24);
+      background: rgba(51, 65, 85, 0.92);
     }
 
     button.danger {
       background: var(--danger);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
     button.danger:hover {
@@ -240,29 +233,29 @@
       justify-content: center;
       gap: 7px;
       padding: 11px 12px;
-      background: rgba(15, 23, 42, 0.34);
+      background: rgba(15, 23, 42, 0.80);
       border: 1px solid var(--glass-border);
       color: var(--text);
       border-radius: 999px;
       font-weight: 600;
       font-size: 0.9rem;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
     }
 
     .nav-btn:hover {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(30, 41, 59, 0.90);
     }
 
     .nav-btn.active {
-      background: linear-gradient(135deg, rgba(96, 165, 250, 0.62), rgba(59, 130, 246, 0.72));
-      border-color: rgba(255, 255, 255, 0.55);
+      background: rgba(59, 130, 246, 0.92);
+      border-color: rgba(255, 255, 255, 0.45);
       color: #fff;
     }
 
     .badge {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.18);
       color: #fff;
       padding: 2px 8px;
       border-radius: 999px;
@@ -272,9 +265,9 @@
     }
 
     .badge.unread {
-      background: rgba(239, 68, 68, 0.88);
+      background: rgba(239, 68, 68, 0.92);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.3);
     }
 
     .admin-pill {
@@ -292,7 +285,7 @@
       font-size: 0.88rem;
       margin-top: 8px;
       color: #dbeafe;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
     }
 
     .status.error { color: #fecaca; }
@@ -304,9 +297,9 @@
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
     }
 
     .post-top {
@@ -323,7 +316,7 @@
     }
 
     .person-box {
-      background: rgba(15, 23, 42, 0.42);
+      background: rgba(30, 41, 59, 0.78);
       border: 1px solid var(--glass-border);
       border-radius: 10px;
       padding: 8px 10px;
@@ -361,7 +354,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: rgba(15, 23, 42, 0.42);
+      background: rgba(15, 23, 42, 0.80);
       border: 1px solid var(--glass-border);
       color: var(--text);
       border-radius: 999px;
@@ -371,18 +364,18 @@
     }
 
     .conv-chip.has-unread {
-      border-color: rgba(239, 68, 68, 0.75);
-      background: rgba(239, 68, 68, 0.26);
+      border-color: rgba(239, 68, 68, 0.8);
+      background: rgba(239, 68, 68, 0.35);
     }
 
     .conv-chip.active {
       background: var(--accent);
-      border-color: rgba(255, 255, 255, 0.55);
+      border-color: rgba(255, 255, 255, 0.45);
       color: #fff;
     }
 
     .conv-num {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.2);
       border-radius: 999px;
       padding: 1px 7px;
       font-size: 0.76rem;
@@ -396,7 +389,7 @@
       flex-direction: column;
       gap: 8px;
       padding: 10px;
-      background: rgba(15, 23, 42, 0.36);
+      background: rgba(15, 23, 42, 0.76);
       border: 1px solid var(--glass-border);
       border-radius: 14px;
       margin-bottom: 10px;
@@ -408,13 +401,13 @@
       border-radius: 12px;
       font-size: 0.9rem;
       border: 1px solid var(--glass-border);
-      background: rgba(15, 23, 42, 0.48);
+      background: rgba(30, 41, 59, 0.88);
     }
 
     .dm-bubble.mine {
       align-self: flex-end;
-      background: rgba(59, 130, 246, 0.42);
-      border-color: rgba(147, 197, 253, 0.55);
+      background: rgba(37, 99, 235, 0.78);
+      border-color: rgba(147, 197, 253, 0.5);
     }
 
     .dm-bubble.theirs {
@@ -439,7 +432,6 @@
       font-size: 1rem !important;
       line-height: 1 !important;
       font-weight: 700;
-      backdrop-filter: none !important;
     }
 
     .btn-del-msg:hover {
@@ -451,10 +443,10 @@
 
     .footer-note {
       text-align: center;
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.88);
       font-size: 0.8rem;
       margin: 18px 0 8px;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
     }
   </style>
 </head>
@@ -612,7 +604,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.11-glass-theme</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.12-subtle-glass</div>
   </div>
 
   <script>
@@ -1156,158 +1148,4 @@
 
     async function loadDirectMessages({ silent = false } = {}) {
       if (!authToken || !currentUser) return;
-      const partner = dmRecipientInput.value.trim().toLowerCase();
-
-      if (!partner) {
-        if (lastRenderedThreadKey !== "empty") {
-          lastRenderedThreadKey = "empty";
-          dmThreadEl.innerHTML = `<div class="muted" style="font-size:0.86rem;">Vyber uživatele v seznamu nebo zadej příjemce a napiš zprávu.</div>`;
-        }
-        return;
-      }
-
-      try {
-        const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(partner)}`, {
-          headers: authHeaders(),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          if (!silent) setStatus(data.error || "Nepodařilo se načíst zprávy.", true);
-          return;
-        }
-
-        cachedConversations = cachedConversations.map((c) =>
-          c.username === partner ? { ...c, unreadCount: 0 } : c
-        );
-        lastInboxSignature = "";
-        renderConversationsList();
-
-        const messages = Array.isArray(data.messages) ? data.messages : [];
-        const threadKey = `${partner}:${JSON.stringify(messages.map((m) => [m.id, m.text]))}`;
-        if (threadKey === lastRenderedThreadKey) return;
-        lastRenderedThreadKey = threadKey;
-
-        if (!messages.length) {
-          dmThreadEl.innerHTML = `<div class="muted" style="font-size:0.86rem;">Zatím žádné zprávy s uživatelem <strong>${escapeHtml(partner)}</strong>.</div>`;
-          return;
-        }
-
-        dmThreadEl.innerHTML = messages
-          .map((m) => {
-            const isMine = String(m.sender_username || "").toLowerCase() === currentUser;
-            const timeLabel = m.created_at
-              ? new Date(m.created_at).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" })
-              : "";
-            return `<div class="dm-bubble ${isMine ? "mine" : "theirs"}">
-              <div class="dm-head">
-                <span><strong>${escapeHtml(m.sender_username)}</strong> · ${escapeHtml(timeLabel)}</span>
-                <button type="button" class="btn-del-msg" data-del-dm-id="${escapeHtml(m.id)}" title="Smazat zprávu">&times;</button>
-              </div>
-              <div style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(m.text)}</div>
-            </div>`;
-          })
-          .join("");
-
-        dmThreadEl.scrollTop = dmThreadEl.scrollHeight;
-
-        dmThreadEl.querySelectorAll("[data-del-dm-id]").forEach((btn) => {
-          btn.addEventListener("click", async (e) => {
-            e.stopPropagation();
-            if (!confirm("Opravdu smazat tuto zprávu?")) return;
-            await deleteSingleDirectMessage(btn.dataset.delDmId);
-          });
-        });
-      } catch {
-        if (!silent) setStatus("Chyba sítě při načítání konverzace.", true);
-      }
-    }
-
-    dmSendForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const recipient = dmRecipientInput.value.trim().toLowerCase();
-      const text = dmTextInput.value.trim();
-
-      if (!recipient) {
-        setStatus("Zadej uživatelské jméno příjemce.", true);
-        return;
-      }
-      if (!text) return;
-
-      const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(recipient)}`, {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify({ text }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setStatus(data.error || "Nepodařilo se odeslat zprávu.", true);
-        return;
-      }
-
-      dmTextInput.value = "";
-      lastRenderedThreadKey = "";
-      lastInboxSignature = "";
-      await Promise.all([loadDirectMessages({ silent: true }), refreshInbox({ silent: true })]);
-    });
-
-    deleteConversationBtn.addEventListener("click", async () => {
-      const partner = dmRecipientInput.value.trim().toLowerCase();
-      if (!partner) {
-        setStatus("Nejdřív vyber nebo zadej konverzaci, kterou chceš smazat.", true);
-        return;
-      }
-      if (!confirm(`Opravdu chceš smazat celou konverzaci s uživatelem „${partner}“?`)) return;
-
-      const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(partner)}`, {
-        method: "DELETE",
-        headers: authHeaders(),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setStatus(data.error || "Nepodařilo se smazat konverzaci.", true);
-        return;
-      }
-
-      lastRenderedThreadKey = "";
-      lastInboxSignature = "";
-      await Promise.all([refreshInbox({ silent: true }), loadDirectMessages({ silent: true })]);
-      setStatus(`Konverzace s uživatelem ${partner} byla smazána.`);
-    });
-
-    refreshDmBtn.addEventListener("click", async () => {
-      lastRenderedThreadKey = "";
-      lastInboxSignature = "";
-      await Promise.all([refreshInbox(), loadDirectMessages()]);
-    });
-
-    dmRecipientInput.addEventListener("input", () => {
-      lastRenderedThreadKey = "";
-      renderConversationsList();
-      loadDirectMessages({ silent: true });
-    });
-
-    function startDmPolling() {
-      stopDmPolling();
-      dmPollTimer = setInterval(async () => {
-        if (!authToken || !currentUser) return;
-        await refreshInbox({ silent: true });
-        if (activeTab === "dm") {
-          await loadDirectMessages({ silent: true });
-        }
-      }, 5000);
-    }
-
-    function stopDmPolling() {
-      if (dmPollTimer) {
-        clearInterval(dmPollTimer);
-        dmPollTimer = null;
-      }
-    }
-
-    applySessionUI();
-    if (authToken && currentUser) {
-      Promise.all([loadPosts(), refreshInbox({ silent: true })]);
-    }
-  </script>
-</body>
-</html>
+      const partner = dmRecipientInput.value
