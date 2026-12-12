@@ -494,7 +494,7 @@
           </div>
         </div>
         <div class="muted" style="font-size:0.83rem;">
-          Zobrazují se jen uživatelé, kteří ti poslali zprávu · automatická aktualizace každých 5 s
+          Lidé, kteří ti napsali nebo se kterými si píšeš · automatická aktualizace každých 5 s
         </div>
 
         <div id="dmConversations" class="conv-list"></div>
@@ -507,7 +507,7 @@
         </div>
 
         <div id="dmThread" class="dm-thread">
-          <div class="muted" style="font-size:0.86rem;">Vyber odesílatele nebo zadej příjemce a napiš zprávu.</div>
+          <div class="muted" style="font-size:0.86rem;">Vyber uživatele v seznamu nebo zadej příjemce a napiš zprávu.</div>
         </div>
 
         <form id="dmSendForm" class="row">
@@ -519,7 +519,7 @@
       </div>
     </div>
 
-    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.7-red-heart</div>
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.8-active-chats</div>
   </div>
 
   <script>
@@ -938,10 +938,12 @@
         .map((c) => ({
           username: String(c.username || "").trim().toLowerCase(),
           receivedCount: Number(c.receivedCount ?? c.received_count ?? 0),
+          messageCount: Number(c.messageCount ?? c.message_count ?? c.receivedCount ?? c.received_count ?? 0),
         }))
-        .filter((item) => item.username && item.username !== currentUser && item.receivedCount > 0)
+        .filter((item) => item.username && item.username !== currentUser && item.messageCount > 0)
         .sort((a, b) => {
           if (b.receivedCount !== a.receivedCount) return b.receivedCount - a.receivedCount;
+          if (b.messageCount !== a.messageCount) return b.messageCount - a.messageCount;
           return a.username.localeCompare(b.username, "cs");
         });
 
@@ -949,17 +951,18 @@
       dmReceivedCountEl.textContent = String(totalReceived);
 
       if (!list.length) {
-        dmConversationsEl.innerHTML = `<div class="muted" style="font-size:0.84rem;">Zatím ti nikdo neposlal přímou zprávu.</div>`;
+        dmConversationsEl.innerHTML = `<div class="muted" style="font-size:0.84rem;">Zatím ti nikdo nenapsal a s nikým si nepíšeš.</div>`;
         return;
       }
 
       dmConversationsEl.innerHTML = list
         .map((item) => {
           const isActive = activeRecip === item.username;
+          const badgeNum = item.receivedCount > 0 ? item.receivedCount : item.messageCount;
           return `<button type="button" class="conv-chip ${isActive ? "active" : ""}" data-pick-user="${escapeHtml(item.username)}">
             <span class="heart-icon" aria-hidden="true">&#9829;</span>
             <span>${escapeHtml(item.username)}</span>
-            <span class="conv-num" title="Počet přijatých zpráv">${item.receivedCount}</span>
+            <span class="conv-num" title="Přijaté zprávy / zprávy v konverzaci">${badgeNum}</span>
           </button>`;
         })
         .join("");
@@ -991,8 +994,9 @@
           .map((c) => ({
             username: String(c.username || "").trim().toLowerCase(),
             receivedCount: Number(c.receivedCount ?? c.received_count ?? 0),
+            messageCount: Number(c.messageCount ?? c.message_count ?? c.receivedCount ?? c.received_count ?? 0),
           }))
-          .filter((c) => c.username && c.username !== currentUser && c.receivedCount > 0);
+          .filter((c) => c.username && c.username !== currentUser && c.messageCount > 0);
 
         const nextSig = JSON.stringify(cachedConversations);
         if (nextSig !== lastInboxSignature) {
@@ -1033,7 +1037,7 @@
       if (!partner) {
         if (lastRenderedThreadKey !== "empty") {
           lastRenderedThreadKey = "empty";
-          dmThreadEl.innerHTML = `<div class="muted" style="font-size:0.86rem;">Vyber odesílatele nebo zadej příjemce a napiš zprávu.</div>`;
+          dmThreadEl.innerHTML = `<div class="muted" style="font-size:0.86rem;">Vyber uživatele v seznamu nebo zadej příjemce a napiš zprávu.</div>`;
         }
         return;
       }
