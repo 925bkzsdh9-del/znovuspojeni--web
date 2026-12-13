@@ -209,6 +209,26 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
 .conv-chip.has-unread { border-color: rgba(239, 68, 68, 0.62); background: rgba(239, 68, 68, 0.36); }
 .conv-chip.active { background: var(--accent); }
 
+.blocked-box {
+  background: rgba(15, 23, 42, 0.44);
+  border: 1px solid var(--glass-border-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  font-size: 0.84rem;
+}
+
+.blocked-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(127, 29, 29, 0.55);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+}
+
 .dm-thread { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: rgba(15, 23, 42, 0.54); border: 1px solid var(--glass-border-soft); border-radius: 14px; margin-bottom: 10px; }
 .dm-bubble { max-width: 85%; padding: 9px 12px; border-radius: 12px; font-size: 0.9rem; border: 1px solid var(--glass-border-soft); background: rgba(30, 41, 59, 0.64); }
 .dm-bubble.mine { align-self: flex-end; background: rgba(37, 99, 235, 0.62); }
@@ -364,6 +384,7 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
         </h2>
         <div class="row">
           <button type="button" id="refreshDmBtn" class="secondary small">Obnovit chat</button>
+          <button type="button" id="blockUserBtn" class="secondary small">Blokovat</button>
           <button type="button" id="deleteConversationBtn" class="danger small">Smazat konverzaci</button>
         </div>
       </div>
@@ -371,6 +392,10 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
         Lidé, kteří ti napsali nebo se kterými si píšeš · automatická aktualizace každých 5 s
       </div>
       <div id="dmConversations" class="conv-list"></div>
+      <div id="blockedUsersBox" class="blocked-box hidden">
+        <div class="muted" style="margin-bottom:6px;">Zablokovaní uživatelé (nemohou ti psát):</div>
+        <div id="blockedUsersList" class="row" style="gap:6px;"></div>
+      </div>
       <div class="row" style="margin-bottom:10px;">
         <div class="col" style="flex: 1 1 220px;">
           <label for="dmRecipient">Příjemce (uživatelské jméno)</label>
@@ -393,7 +418,7 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
   </div>
 
   <div class="footer-note">
-    ZnovuSpojení <span class="heart-icon" aria-hidden="true">♥</span> · verze v6.27-pwa-push
+    ZnovuSpojení <span class="heart-icon" aria-hidden="true">♥</span> · verze v6.28-pwa-push
   </div>
 </div>
 
@@ -405,11 +430,13 @@ const STORAGE_TOKEN_KEY = "znovuspojeni_token";
 const STORAGE_USER_KEY = "znovuspojeni_user";
 const STORAGE_ADMIN_KEY = "znovuspojeni_is_admin";
 const SEEN_REPLIES_PREFIX = "znovuspojeni_seen_replies_";
+const BLOCKED_USERS_PREFIX = "znovuspojeni_blocked_";
 
 let authToken = localStorage.getItem(STORAGE_TOKEN_KEY) || "";
 let currentUser = (localStorage.getItem(STORAGE_USER_KEY) || "").toLowerCase();
 let currentIsAdmin = localStorage.getItem(STORAGE_ADMIN_KEY) === "true";
 let swRegistration = null;
+let blockedUsers = new Set();
 
 function urlBase64ToUint8Array(base64String) {
   const clean = String(base64String || "").trim().replace(/\s+/g, "");
@@ -518,12 +545,15 @@ const togglePostsExpandBtn = document.getElementById("togglePostsExpandBtn");
 const postsListEl = document.getElementById("postsList");
 const newPostForm = document.getElementById("newPostForm");
 const dmConversationsEl = document.getElementById("dmConversations");
+const blockedUsersBoxEl = document.getElementById("blockedUsersBox");
+const blockedUsersListEl = document.getElementById("blockedUsersList");
 const dmRecipientInput = document.getElementById("dmRecipient");
 const dmThreadEl = document.getElementById("dmThread");
 const dmSendForm = document.getElementById("dmSendForm");
 const dmTextInput = document.getElementById("dmTextInput");
 const dmHomeBtn = document.getElementById("dmHomeBtn");
 const refreshDmBtn = document.getElementById("refreshDmBtn");
+const blockUserBtn = document.getElementById("blockUserBtn");
 const deleteConversationBtn = document.getElementById("deleteConversationBtn");
 
 function escapeHtml(value) {
@@ -547,6 +577,121 @@ function setAuthStatus(msg, isError = false) {
 function setStatus(msg, isError = false) {
   globalStatus.textContent = msg || "";
   globalStatus.className = `status ${isError ? "error" : "ok"}`;
+}
+
+function loadBlockedUsersFromStorage() {
+  blockedUsers = new Set();
+  if (!currentUser) return;
+  try {
+    const arr = JSON.parse(localStorage.getItem(`${BLOCKED_USERS_PREFIX}${currentUser}`) || "[]");
+    if (Array.isArray(arr)) {
+      arr.forEach((u) => {
+        const clean = String(u || "").trim().toLowerCase();
+        if (clean) blockedUsers.add(clean);
+      });
+    }
+  } catch {}
+}
+
+function saveBlockedUsersToStorage() {
+  if (!currentUser) return;
+  try {
+    localStorage.setItem(`${BLOCKED_USERS_PREFIX}${currentUser}`, JSON.stringify(Array.from(blockedUsers)));
+  } catch {}
+}
+
+function renderBlockedUsersUI() {
+  const list = Array.from(blockedUsers).sort();
+  if (!list.length) {
+    blockedUsersBoxEl.classList.add("hidden");
+    blockedUsersListEl.innerHTML = "";
+    return;
+  }
+  blockedUsersBoxEl.classList.remove("hidden");
+  blockedUsersListEl.innerHTML = list.map((u) => `
+    <span class="blocked-chip">
+      <span>${escapeHtml(u)}</span>
+      <button type="button" class="btn-del-msg" data-unblock-user="${escapeHtml(u)}" title="Odblokovat">×</button>
+    </span>
+  `).join("");
+
+  blockedUsersListEl.querySelectorAll("[data-unblock-user]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      await unblockUser(btn.dataset.unblockUser);
+    });
+  });
+}
+
+async function syncBlockedUsersFromServer() {
+  if (!authToken || !currentUser) return;
+  try {
+    const res = await fetch(`${API_BASE}/dm/blocked`, { headers: authHeaders() });
+    if (!res.ok) return;
+    const data = await res.json().catch(() => ({}));
+    if (Array.isArray(data.blockedUsers)) {
+      blockedUsers = new Set(data.blockedUsers.map((u) => String(u || "").trim().toLowerCase()).filter(Boolean));
+      saveBlockedUsersToStorage();
+      renderBlockedUsersUI();
+    }
+  } catch {}
+}
+
+async function blockUser(targetUsername) {
+  const target = String(targetUsername || "").trim().toLowerCase();
+  if (!target) {
+    setStatus("Vyber nebo zadej uživatelské jméno, které chceš zablokovat.", true);
+    return;
+  }
+  if (target === currentUser) {
+    setStatus("Nemůžeš zablokovat sám sebe.", true);
+    return;
+  }
+  blockedUsers.add(target);
+  saveBlockedUsersToStorage();
+  renderBlockedUsersUI();
+
+  if (authToken) {
+    try {
+      await fetch(`${API_BASE}/dm/block`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ username: target }),
+      });
+    } catch {}
+  }
+
+  if (dmRecipientInput.value.trim().toLowerCase() === target) {
+    dmRecipientInput.value = "";
+  }
+  lastInboxSignature = "";
+  lastRenderedThreadKey = "";
+  setStatus(`Uživatel ${target} byl zablokován.`);
+  await refreshInbox({ silent: true });
+  await loadDirectMessages({ silent: true });
+}
+
+async function unblockUser(targetUsername) {
+  const target = String(targetUsername || "").trim().toLowerCase();
+  if (!target) return;
+  blockedUsers.delete(target);
+  saveBlockedUsersToStorage();
+  renderBlockedUsersUI();
+
+  if (authToken) {
+    try {
+      await fetch(`${API_BASE}/dm/unblock`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ username: target }),
+      });
+    } catch {}
+  }
+
+  lastInboxSignature = "";
+  lastRenderedThreadKey = "";
+  setStatus(`Uživatel ${target} byl odblokován.`);
+  await refreshInbox({ silent: true });
+  await loadDirectMessages({ silent: true });
 }
 
 function loadSeenRepliesFromStorage() {
@@ -653,6 +798,9 @@ function applySessionUI() {
   sessionBox.classList.toggle("hidden", !loggedIn);
   if (loggedIn) {
     loadSeenRepliesFromStorage();
+    loadBlockedUsersFromStorage();
+    renderBlockedUsersUI();
+    syncBlockedUsersFromServer();
     updateReplyBadgeUI();
     updatePushButtonState();
     currentUserLabel.textContent = currentUser;
@@ -712,6 +860,7 @@ function clearSession() {
   allPosts = [];
   repliesByPostId.clear();
   cachedConversations = [];
+  blockedUsers = new Set();
   lastInboxSignature = "";
   lastRenderedThreadKey = "";
   localStorage.removeItem(STORAGE_TOKEN_KEY);
@@ -794,7 +943,7 @@ async function switchTab(tabName) {
   dmSection.classList.toggle("hidden", activeTab !== "dm");
   if (activeTab === "active") { feedTitle.textContent = "Hledání"; syncExpandButtonAndList(); }
   else if (activeTab === "mine") { feedTitle.textContent = "Moje hledání"; markMyRepliesSeen(); syncExpandButtonAndList(); }
-  else if (activeTab === "dm") { await refreshInbox({ silent: false }); await loadDirectMessages({ silent: false }); }
+  else if (activeTab === "dm") { renderBlockedUsersUI(); await refreshInbox({ silent: false }); await loadDirectMessages({ silent: false }); }
 }
 
 document.querySelectorAll(".nav-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
@@ -826,7 +975,7 @@ async function checkMyPostRepliesForNotifications({ initialLoad = false } = {}) 
     (repliesByPostId.get(Number(post.id)) || []).forEach((rep) => {
       const repId = Number(rep.id);
       const repAuthor = String(rep.author_username || "").trim().toLowerCase();
-      if (!repAuthor || repAuthor === currentUser) return;
+      if (!repAuthor || repAuthor === currentUser || blockedUsers.has(repAuthor)) return;
       if (!seenReplyIds.has(repId)) {
         if (initialLoad) seenReplyIds.add(repId);
         else freshIncoming.push({ post, rep });
@@ -872,7 +1021,7 @@ function renderPosts() {
     const authorLower = String(post.author_username || "").trim().toLowerCase();
     const isOwnPost = authorLower === currentUser;
     const canDeletePost = isOwnPost || currentIsAdmin;
-    const replies = repliesByPostId.get(Number(post.id)) || [];
+    const replies = (repliesByPostId.get(Number(post.id)) || []).filter((rep) => !blockedUsers.has(String(rep.author_username || "").trim().toLowerCase()));
     const repliesHtml = replies.map((rep) => {
       const canDeleteReply = String(rep.author_username || "").toLowerCase() === currentUser || currentIsAdmin;
       return `<div class="reply-item"><span><strong>${escapeHtml(rep.author_username)}:</strong> ${escapeHtml(rep.text)}</span>${
@@ -969,11 +1118,12 @@ newPostForm.addEventListener("submit", async (e) => {
 
 function renderConversationsList(conversations) {
   const activePeer = dmRecipientInput.value.trim().toLowerCase();
-  if (!Array.isArray(conversations) || !conversations.length) {
+  const visible = (Array.isArray(conversations) ? conversations : []).filter((c) => !blockedUsers.has(String(c.username || "").trim().toLowerCase()));
+  if (!visible.length) {
     dmConversationsEl.innerHTML = `<span class="muted" style="font-size:0.84rem;">Zatím žádné konverzace.</span>`;
     return;
   }
-  dmConversationsEl.innerHTML = conversations.map((c) => {
+  dmConversationsEl.innerHTML = visible.map((c) => {
     const peer = String(c.username || "").trim().toLowerCase();
     const unread = Number(c.unread_count || 0);
     return `<button type="button" class="conv-chip ${peer === activePeer ? "active" : ""} ${unread > 0 ? "has-unread" : ""}" data-peer="${escapeHtml(peer)}">
@@ -994,9 +1144,9 @@ async function refreshInbox({ silent = false } = {}) {
     const res = await fetch(`${API_BASE}/dm/conversations`, { headers: authHeaders() });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { if (!silent) setStatus(data.error || `Chyba konverzací (HTTP ${res.status}).`, true); return; }
-    const conversations = Array.isArray(data.conversations) ? data.conversations : [];
+    const conversations = (Array.isArray(data.conversations) ? data.conversations : []).filter((c) => !blockedUsers.has(String(c.username || "").trim().toLowerCase()));
     const totalUnread = conversations.reduce((sum, c) => sum + Number(c.unread_count || 0), 0);
-    const sig = JSON.stringify(conversations.map((c) => [c.username, c.unread_count, c.last_message_id]));
+    const sig = JSON.stringify(conversations.map((c) => [c.username, c.unread_count, c.last_message_id, Array.from(blockedUsers)]));
     dmUnreadBadgeEl.textContent = `${totalUnread} nepřečtené`;
     dmUnreadBadgeEl.classList.toggle("unread", totalUnread > 0);
     if (lastTotalDmUnread !== null && totalUnread > lastTotalDmUnread) {
@@ -1015,6 +1165,12 @@ async function loadDirectMessages({ silent = false } = {}) {
   if (!peer) {
     lastRenderedThreadKey = "";
     dmThreadEl.innerHTML = `<div class="muted" style="font-size:0.86rem;">Vyber uživatele v seznamu nebo zadej příjemce a napiš zprávu.</div>`;
+    renderConversationsList(cachedConversations);
+    return;
+  }
+  if (blockedUsers.has(peer)) {
+    lastRenderedThreadKey = "";
+    dmThreadEl.innerHTML = `<div class="muted" style="font-size:0.86rem;">Uživatel <strong>${escapeHtml(peer)}</strong> je zablokován. Odblokuj ho v seznamu zablokovaných uživatelů výše.</div>`;
     renderConversationsList(cachedConversations);
     return;
   }
@@ -1060,6 +1216,16 @@ dmSendForm.addEventListener("submit", async (e) => {
     await loadDirectMessages({ silent: false });
     await refreshInbox({ silent: false });
   } catch { setStatus("Chyba sítě při odesílání zprávy.", true); }
+});
+
+blockUserBtn.addEventListener("click", async () => {
+  const peer = dmRecipientInput.value.trim().toLowerCase();
+  if (!peer) {
+    setStatus("Nejprve vyber nebo zadej uživatele v poli Příjemce.", true);
+    return;
+  }
+  if (!confirm(`Opravdu zablokovat uživatele ${peer}?`)) return;
+  await blockUser(peer);
 });
 
 refreshDmBtn.addEventListener("click", async () => { lastRenderedThreadKey = ""; await refreshInbox({ silent: false }); await loadDirectMessages({ silent: false }); });
