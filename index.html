@@ -231,7 +231,7 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
       </div>
       <div>
         <h1>ZnovuSpojení</h1>
-        <div class="subtitle" id="headerSubtitle">Přihlas se pro zobrazení vzkazů a soukromých zpráv</div>
+        <div class="subtitle" id="headerSubtitle">Přihlas se pro zobrazení hledání a soukromých zpráv</div>
         <div id="sessionBox" class="row hidden" style="margin-top:6px;">
           <span class="session-pill">
             <strong id="currentUserLabel"></strong>
@@ -275,14 +275,14 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
 
     <div class="nav-grid">
       <button type="button" class="nav-btn active" data-tab="active">
-        <span>Aktivní</span>
+        <span>Hledání</span>
         <span class="badge" id="activeCount">0</span>
       </button>
       <button type="button" class="nav-btn" data-tab="new">
-        <span>+ Nový vzkaz</span>
+        <span>+ Nové hledání</span>
       </button>
       <button type="button" class="nav-btn" data-tab="mine">
-        <span>Moje</span>
+        <span>Moje hledání</span>
         <span class="badge" id="mineCount">0</span>
         <span class="badge unread hidden" id="mineReplyBadge">0 nové</span>
       </button>
@@ -299,8 +299,8 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
       <div class="card">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
           <div>
-            <h2 id="feedTitle" style="margin:0; font-size:1.15rem; font-weight:700;">Aktivní vzkazy</h2>
-            <div class="muted" style="font-size:0.84rem;">Filtr podle města · rozbalení vzkazů na kliknutí</div>
+            <h2 id="feedTitle" style="margin:0; font-size:1.15rem; font-weight:700;">Hledání</h2>
+            <div class="muted" style="font-size:0.84rem;">Filtr podle města · rozbalení hledání na kliknutí</div>
           </div>
           <button type="button" id="refreshPostsBtn" class="secondary small">Obnovit</button>
         </div>
@@ -311,14 +311,14 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
           <button type="button" id="clearCityFilterBtn" class="secondary small">Vymazat</button>
         </div>
         <div class="row" style="margin-top:12px;">
-          <button type="button" id="togglePostsExpandBtn" class="secondary">Rozbalit vzkazy</button>
+          <button type="button" id="togglePostsExpandBtn" class="secondary">Rozbalit hledání</button>
         </div>
       </div>
       <div id="postsList" class="hidden"></div>
     </div>
 
     <div class="card hidden" id="newPostSection">
-      <h2 style="margin:0 0 12px; font-size:1.15rem; font-weight:700;">Nový vzkaz</h2>
+      <h2 style="margin:0 0 12px; font-size:1.15rem; font-weight:700;">Nové hledání</h2>
       <form id="newPostForm">
         <div class="row">
           <div class="col">
@@ -346,10 +346,10 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
         </div>
         <div class="col" style="margin-top:10px;">
           <label for="postMessage">Vzkaz</label>
-          <textarea id="postMessage" required placeholder="Napiš, co se stalo a co chceš vzkázat..."></textarea>
+          <textarea id="postMessage" required placeholder="Napiš, co se stalo a koho hledáš..."></textarea>
         </div>
         <div class="row" style="margin-top:12px;">
-          <button type="submit">Zveřejnit vzkaz</button>
+          <button type="submit">Zveřejnit hledání</button>
         </div>
       </form>
     </div>
@@ -387,7 +387,7 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
   </div>
 
   <div class="footer-note">
-    ZnovuSpojení <span class="heart-icon" aria-hidden="true">♥</span> · verze v6.25-pwa-push
+    ZnovuSpojení <span class="heart-icon" aria-hidden="true">♥</span> · verze v6.26-pwa-push
   </div>
 </div>
 
@@ -613,7 +613,7 @@ pushPermBtn.addEventListener("click", async () => {
     if (perm === "granted") {
       const reg = await getSwRegistration();
       if (reg) await syncPushSubscription(reg, null, wasAlreadyGranted);
-      setStatus("Push odběr byl aktualizován pro aktuální klíč.");
+      setStatus("Push odběr byl aktualizován.");
     } else {
       setStatus("Oznámení nebyla povolena.", true);
     }
@@ -651,13 +651,13 @@ function applySessionUI() {
     currentUserLabel.textContent = currentUser;
     adminBadge.classList.toggle("hidden", !currentIsAdmin);
     headerSubtitle.textContent = currentIsAdmin
-      ? "Přihlášen jako správce · plná správa vzkazů, reakcí a zpráv"
-      : "Přihlášen · vzkazy, reakce a soukromé zprávy";
+      ? "Přihlášen jako správce · plná správa hledání, reakcí a zpráv"
+      : "Přihlášen · hledání, reakce a soukromé zprávy";
     startPolling();
   } else {
     currentUserLabel.textContent = "";
     adminBadge.classList.add("hidden");
-    headerSubtitle.textContent = "Přihlas se pro zobrazení vzkazů a soukromých zpráv";
+    headerSubtitle.textContent = "Přihlas se pro zobrazení hledání a soukromých zpráv";
     notifBanner.classList.add("hidden");
     stopPolling();
   }
@@ -674,7 +674,7 @@ function resetToHomeView() {
   feedSection.classList.remove("hidden");
   newPostSection.classList.add("hidden");
   dmSection.classList.add("hidden");
-  feedTitle.textContent = "Aktivní vzkazy";
+  feedTitle.textContent = "Hledání";
   syncExpandButtonAndList();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -762,7 +762,7 @@ function getFilteredPosts() {
 function syncExpandButtonAndList() {
   const count = getFilteredPosts().length;
   postsListEl.classList.toggle("hidden", !postsExpanded);
-  togglePostsExpandBtn.textContent = postsExpanded ? `Skrýt vzkazy (${count})` : `Rozbalit vzkazy (${count})`;
+  togglePostsExpandBtn.textContent = postsExpanded ? `Skrýt hledání (${count})` : `Rozbalit hledání (${count})`;
 }
 
 function markMyRepliesSeen() {
@@ -781,8 +781,8 @@ async function switchTab(tabName) {
   feedSection.classList.toggle("hidden", activeTab !== "active" && activeTab !== "mine");
   newPostSection.classList.toggle("hidden", activeTab !== "new");
   dmSection.classList.toggle("hidden", activeTab !== "dm");
-  if (activeTab === "active") { feedTitle.textContent = "Aktivní vzkazy"; syncExpandButtonAndList(); }
-  else if (activeTab === "mine") { feedTitle.textContent = "Moje vzkazy"; markMyRepliesSeen(); syncExpandButtonAndList(); }
+  if (activeTab === "active") { feedTitle.textContent = "Hledání"; syncExpandButtonAndList(); }
+  else if (activeTab === "mine") { feedTitle.textContent = "Moje hledání"; markMyRepliesSeen(); syncExpandButtonAndList(); }
   else if (activeTab === "dm") { await refreshInbox({ silent: false }); await loadDirectMessages({ silent: false }); }
 }
 
@@ -829,7 +829,7 @@ async function checkMyPostRepliesForNotifications({ initialLoad = false } = {}) 
     newUnseenReplyCount = Math.max(newUnseenReplyCount, unseenTotal);
     updateReplyBadgeUI();
     const latest = freshIncoming[freshIncoming.length - 1];
-    const msg = freshIncoming.length === 1 ? `Nová reakce od ${latest.rep.author_username} u vzkazu (${latest.post.city}).` : `${freshIncoming.length} nové reakce na své vzkazy.`;
+    const msg = freshIncoming.length === 1 ? `Nová reakce od ${latest.rep.author_username} u hledání (${latest.post.city}).` : `${freshIncoming.length} nové reakce na tvá hledání.`;
     await notifyUser({ bannerText: msg, targetTab: "mine", pushTitle: "ZnovuSpojení – Nová reakce", pushBody: msg });
   }
 }
@@ -839,7 +839,7 @@ async function loadPosts({ expandAfter = postsExpanded, loadReplies = true, init
   try {
     const res = await fetch(`${API_BASE}/posts`, { headers: authHeaders() });
     const data = await res.json();
-    if (!res.ok) { setStatus(data.error || "Nepodařilo se načíst vzkazy.", true); return; }
+    if (!res.ok) { setStatus(data.error || "Nepodařilo se načíst hledání.", true); return; }
     allPosts = Array.isArray(data.posts) ? data.posts : [];
     postsExpanded = Boolean(expandAfter);
     updatePostCounts();
@@ -849,14 +849,14 @@ async function loadPosts({ expandAfter = postsExpanded, loadReplies = true, init
       await Promise.all(otherPosts.map((p) => loadRepliesForPost(p.id)));
     }
     if (postsExpanded) renderPosts();
-  } catch { setStatus("Chyba sítě při načítání vzkazů.", true); }
+  } catch { setStatus("Chyba sítě při načítání hledání.", true); }
 }
 
 function renderPosts() {
   if (!currentUser || !postsExpanded) return;
   const filtered = getFilteredPosts();
   syncExpandButtonAndList();
-  if (!filtered.length) { postsListEl.innerHTML = `<div class="card muted" style="padding:14px;">Žádné vzkazy neodpovídají filtru.</div>`; return; }
+  if (!filtered.length) { postsListEl.innerHTML = `<div class="card muted" style="padding:14px;">Žádná hledání neodpovídají filtru.</div>`; return; }
   postsListEl.innerHTML = filtered.map((post) => {
     const authorLower = String(post.author_username || "").trim().toLowerCase();
     const isOwnPost = authorLower === currentUser;
@@ -900,10 +900,10 @@ function renderPosts() {
   }));
 
   postsListEl.querySelectorAll("[data-del-post]").forEach((btn) => btn.addEventListener("click", async () => {
-    if (!confirm("Opravdu smazat tento vzkaz?")) return;
+    if (!confirm("Opravdu smazat toto hledání?")) return;
     const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(btn.dataset.delPost)}`, { method: "DELETE", headers: authHeaders() });
-    if (res.ok) { await loadPosts({ expandAfter: true }); setStatus("Vzkaz byl smazán."); }
-    else { const d = await res.json().catch(() => ({})); setStatus(d.error || "Nepodařilo se smazat vzkaz.", true); }
+    if (res.ok) { await loadPosts({ expandAfter: true }); setStatus("Hledání bylo smazáno."); }
+    else { const d = await res.json().catch(() => ({})); setStatus(d.error || "Nepodařilo se smazat hledání.", true); }
   }));
 
   postsListEl.querySelectorAll("[data-del-reply]").forEach((btn) => btn.addEventListener("click", async () => {
@@ -932,7 +932,7 @@ togglePostsExpandBtn.addEventListener("click", async () => {
   if (postsExpanded && activeTab === "mine") markMyRepliesSeen();
   syncExpandButtonAndList();
   if (postsExpanded) {
-    if (!allPosts.length) { postsListEl.innerHTML = `<div class="card muted" style="padding:14px;">Načítám vzkazy...</div>`; await loadPosts({ expandAfter: true, loadReplies: true }); }
+    if (!allPosts.length) { postsListEl.innerHTML = `<div class="card muted" style="padding:14px;">Načítám hledání...</div>`; await loadPosts({ expandAfter: true, loadReplies: true }); }
     else { await Promise.all(allPosts.map((p) => loadRepliesForPost(p.id))); renderPosts(); }
   }
 });
@@ -952,8 +952,8 @@ newPostForm.addEventListener("submit", async (e) => {
     message: document.getElementById("postMessage").value.trim(),
   };
   const res = await fetch(`${API_BASE}/posts`, { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
-  if (res.ok) { newPostForm.reset(); setStatus("Vzkaz byl zveřejněn."); await switchTab("active"); await loadPosts({ expandAfter: true, loadReplies: true }); }
-  else { const d = await res.json().catch(() => ({})); setStatus(d.error || "Nepodařilo se zveřejnit vzkaz.", true); }
+  if (res.ok) { newPostForm.reset(); setStatus("Hledání bylo zveřejněno."); await switchTab("active"); await loadPosts({ expandAfter: true, loadReplies: true }); }
+  else { const d = await res.json().catch(() => ({})); setStatus(d.error || "Nepodařilo se zveřejnit hledání.", true); }
 });
 
 function renderConversationsList(conversations) {
