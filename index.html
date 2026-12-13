@@ -431,12 +431,24 @@ const STORAGE_USER_KEY = "znovuspojeni_user";
 const STORAGE_ADMIN_KEY = "znovuspojeni_is_admin";
 const SEEN_REPLIES_PREFIX = "znovuspojeni_seen_replies_";
 const BLOCKED_USERS_PREFIX = "znovuspojeni_blocked_";
+const PUSH_MUTED_PREFIX = "znovuspojeni_push_muted_";
 
 let authToken = localStorage.getItem(STORAGE_TOKEN_KEY) || "";
 let currentUser = (localStorage.getItem(STORAGE_USER_KEY) || "").toLowerCase();
 let currentIsAdmin = localStorage.getItem(STORAGE_ADMIN_KEY) === "true";
 let swRegistration = null;
 let blockedUsers = new Set();
+let pushMuted = false;
+
+function loadPushMutedFromStorage() {
+  if (!currentUser) { pushMuted = false; return; }
+  pushMuted = localStorage.getItem(`${PUSH_MUTED_PREFIX}${currentUser}`) === "true";
+}
+
+function savePushMutedToStorage() {
+  if (!currentUser) return;
+  try { localStorage.setItem(`${PUSH_MUTED_PREFIX}${currentUser}`, String(Boolean(pushMuted))); } catch {}
+}
 
 function urlBase64ToUint8Array(base64String) {
   const clean = String(base64String || "").trim().replace(/\s+/g, "");
@@ -461,7 +473,7 @@ async function getSwRegistration() {
 
 async function syncPushSubscription(reg, tokenOverride = null, forceResubscribe = false) {
   const activeToken = tokenOverride || authToken;
-  if (!activeToken || !reg || !("pushManager" in reg) || !VAPID_PUBLIC_KEY) return;
+  if (pushMuted || !activeToken || !reg || !("pushManager" in reg) || !VAPID_PUBLIC_KEY) return;
   let sub = await reg.pushManager.getSubscription();
   if (sub && forceResubscribe) {
     await sub.unsubscribe().catch(() => {});
@@ -486,10 +498,31 @@ async function syncPushSubscription(reg, tokenOverride = null, forceResubscribe 
   }
 }
 
+async function unsubscribePushSubscription(reg) {
+  let endpoint = "";
+  try {
+    if (reg && "pushManager" in reg) {
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        endpoint = sub.endpoint || "";
+        await sub.unsubscribe().catch(() => {});
+      }
+    }
+  } catch {}
+  if (authToken) {
+    await fetch(`${API_BASE}/push/unsubscribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+      body: JSON.stringify({ endpoint }),
+    }).catch(() => {});
+  }
+}
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
+    loadPushMutedFromStorage();
     getSwRegistration().then((reg) => {
-      if (reg && authToken && currentUser && "Notification" in window && Notification.permission === "granted") {
+      if (reg && !pushMuted && authToken && currentUser && "Notification" in window && Notification.permission === "granted") {
         syncPushSubscription(reg).catch(() => {});
       }
     }).catch(() => {});
@@ -714,13 +747,14 @@ function updateReplyBadgeUI() {
 }
 
 function showNotificationBanner(text, targetTab) {
+  if (pushMuted) return;
   bannerTargetTab = targetTab || null;
   notifBannerText.textContent = text;
   notifBanner.classList.remove("hidden");
 }
 
 async function sendBrowserNotification(title, body) {
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  if (pushMuted || !("Notification" in window) || Notification.permission !== "granted") return;
   try {
     const reg = await getSwRegistration();
     if (reg && typeof reg.showNotification === "function") {
@@ -732,6 +766,7 @@ async function sendBrowserNotification(title, body) {
 }
 
 async function notifyUser({ bannerText, targetTab, pushTitle, pushBody }) {
+  if (pushMuted) return;
   const onTargetTab = (targetTab === "mine" && activeTab === "mine") || (targetTab === "dm" && activeTab === "dm");
   if (!onTargetTab && bannerText) showNotificationBanner(bannerText, targetTab);
   if (document.hidden && pushTitle && pushBody) await sendBrowserNotification(pushTitle, pushBody);
@@ -744,15 +779,18 @@ async function updatePushButtonState() {
     pushPermBtn.disabled = true;
     return;
   }
+  pushPermBtn.disabled = pushBusy;
+  if (pushMuted) {
+    pushPermBtn.textContent = "Oznámení vypnuto";
+    return;
+  }
   if (Notification.permission === "granted") {
     pushPermBtn.textContent = "Oznámení zapnuté";
-    pushPermBtn.disabled = pushBusy;
     const reg = await getSwRegistration().catch(() => null);
     if (reg) await syncPushSubscription(reg, null, false).catch(() => {});
     return;
   }
   pushPermBtn.textContent = "Zapnout oznámení";
-  pushPermBtn.disabled = pushBusy;
 }
 
 pushPermBtn.addEventListener("click", async () => {
@@ -760,17 +798,28 @@ pushPermBtn.addEventListener("click", async () => {
   pushBusy = true;
   pushPermBtn.disabled = true;
   try {
-    const wasAlreadyGranted = Notification.permission === "granted";
-    const perm = wasAlreadyGranted ? "granted" : await Notification.requestPermission();
-    if (perm === "granted") {
-      const reg = await getSwRegistration();
-      if (reg) await syncPushSubscription(reg, null, wasAlreadyGranted);
-      setStatus("Oznámení jsou zapnutá.");
+    const isCurrentlyOn = !pushMuted && Notification.permission === "granted";
+    if (isCurrentlyOn) {
+      pushMuted = true;
+      savePushMutedToStorage();
+      notifBanner.classList.add("hidden");
+      const reg = await getSwRegistration().catch(() => null);
+      await unsubscribePushSubscription(reg);
+      setStatus("Oznámení byla vypnuta.");
     } else {
-      setStatus("Oznámení nebyla povolena.", true);
+      const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+      if (perm === "granted") {
+        pushMuted = false;
+        savePushMutedToStorage();
+        const reg = await getSwRegistration();
+        if (reg) await syncPushSubscription(reg, null, true);
+        setStatus("Oznámení jsou zapnutá.");
+      } else {
+        setStatus("Oznámení nebyla povolena.", true);
+      }
     }
   } catch (err) {
-    setStatus(err && err.message ? err.message : "Nepodařilo se zapnout oznámení.", true);
+    setStatus(err && err.message ? err.message : "Nepodařilo se změnit stav oznámení.", true);
   } finally {
     pushBusy = false;
     await updatePushButtonState();
@@ -799,6 +848,7 @@ function applySessionUI() {
   if (loggedIn) {
     loadSeenRepliesFromStorage();
     loadBlockedUsersFromStorage();
+    loadPushMutedFromStorage();
     renderBlockedUsersUI();
     syncBlockedUsersFromServer();
     updateReplyBadgeUI();
@@ -861,6 +911,7 @@ function clearSession() {
   repliesByPostId.clear();
   cachedConversations = [];
   blockedUsers = new Set();
+  pushMuted = false;
   lastInboxSignature = "";
   lastRenderedThreadKey = "";
   localStorage.removeItem(STORAGE_TOKEN_KEY);
