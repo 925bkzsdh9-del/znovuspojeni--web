@@ -387,13 +387,13 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
   </div>
 
   <div class="footer-note">
-    ZnovuSpojení <span class="heart-icon" aria-hidden="true">♥</span> · verze v6.24-pwa-push
+    ZnovuSpojení <span class="heart-icon" aria-hidden="true">♥</span> · verze v6.25-pwa-push
   </div>
 </div>
 
 <script>
 const API_BASE = "https://znovuspojeni-api.onrender.com";
-const VAPID_PUBLIC_KEY = "BOhs_k3ur5WXJCIgYHc3kWoCBkuSLuWmcvEfm-trmAvyBcIhNjKi225cjWVDL7krXGlsAnJ6BRRRl2a3zgR6kcU";
+const VAPID_PUBLIC_KEY = "BJgNLliMtD-bNH5Ft4OL9b9SYtd7IVag5vC_4VpKnEb8xTVhCBVot_dkM9kZa-tfFSc8A9bBFgHAe7FdAzAV1ag";
 
 const STORAGE_TOKEN_KEY = "znovuspojeni_token";
 const STORAGE_USER_KEY = "znovuspojeni_user";
@@ -405,20 +405,10 @@ let currentUser = (localStorage.getItem(STORAGE_USER_KEY) || "").toLowerCase();
 let currentIsAdmin = localStorage.getItem(STORAGE_ADMIN_KEY) === "true";
 let swRegistration = null;
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").then((reg) => {
-      swRegistration = reg;
-      if (authToken && currentUser && "Notification" in window && Notification.permission === "granted") {
-        syncPushSubscription(reg).catch(() => {});
-      }
-    }).catch(() => {});
-  });
-}
-
 function urlBase64ToUint8Array(base64String) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const clean = String(base64String || "").trim().replace(/\s+/g, "");
+  const padding = "=".repeat((4 - (clean.length % 4)) % 4);
+  const base64 = (clean + padding).replace(/-/g, "+").replace(/_/g, "/");
   const rawData = window.atob(base64);
   const outputArray = new Uint8Array(rawData.length);
   for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
@@ -428,30 +418,49 @@ function urlBase64ToUint8Array(base64String) {
 async function getSwRegistration() {
   if (swRegistration) return swRegistration;
   if (!("serviceWorker" in navigator)) return null;
-  const existing = await navigator.serviceWorker.getRegistration();
+  const existing = await navigator.serviceWorker.getRegistration("./");
   if (existing) { swRegistration = existing; return existing; }
-  const registered = await navigator.serviceWorker.register("./service-worker.js");
+  const registered = await navigator.serviceWorker.register("./service-worker.js", { scope: "./" });
+  await navigator.serviceWorker.ready;
   swRegistration = registered;
   return registered;
 }
 
-async function syncPushSubscription(reg, tokenOverride = null) {
+async function syncPushSubscription(reg, tokenOverride = null, forceResubscribe = false) {
   const activeToken = tokenOverride || authToken;
   if (!activeToken || !reg || !("pushManager" in reg) || !VAPID_PUBLIC_KEY) return;
   let sub = await reg.pushManager.getSubscription();
+  if (sub && forceResubscribe) {
+    await sub.unsubscribe().catch(() => {});
+    sub = null;
+  }
   if (!sub) {
     sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY.trim()),
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
     });
   }
   if (sub) {
-    await fetch(`${API_BASE}/push/subscribe`, {
+    const res = await fetch(`${API_BASE}/push/subscribe`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${activeToken}` },
       body: JSON.stringify({ subscription: sub.toJSON() }),
     });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || `Nepodařilo se uložit odběr (HTTP ${res.status})`);
+    }
   }
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    getSwRegistration().then((reg) => {
+      if (reg && authToken && currentUser && "Notification" in window && Notification.permission === "granted") {
+        syncPushSubscription(reg).catch(() => {});
+      }
+    }).catch(() => {});
+  });
 }
 
 let activeTab = "active";
@@ -563,7 +572,7 @@ async function sendBrowserNotification(title, body) {
   try {
     const reg = await getSwRegistration();
     if (reg && typeof reg.showNotification === "function") {
-      await reg.showNotification(title, { body, data: { url: "/znovuspojeni--web/" } });
+      await reg.showNotification(title, { body, data: { url: "./" } });
       return;
     }
     new Notification(title, { body });
@@ -578,12 +587,16 @@ async function notifyUser({ bannerText, targetTab, pushTitle, pushBody }) {
 
 async function updatePushButtonState() {
   if (!("Notification" in window)) { pushPermBtn.classList.add("hidden"); return; }
-  if (Notification.permission === "denied") { pushPermBtn.textContent = "Oznámení blokována"; pushPermBtn.disabled = true; return; }
-  if (Notification.permission === "granted") {
-    pushPermBtn.textContent = "Oznámení aktivní";
+  if (Notification.permission === "denied") {
+    pushPermBtn.textContent = "Oznámení blokována";
     pushPermBtn.disabled = true;
+    return;
+  }
+  if (Notification.permission === "granted") {
+    pushPermBtn.textContent = "Obnovit odběr";
+    pushPermBtn.disabled = pushBusy;
     const reg = await getSwRegistration().catch(() => null);
-    if (reg) await syncPushSubscription(reg).catch(() => {});
+    if (reg) await syncPushSubscription(reg, null, false).catch(() => {});
     return;
   }
   pushPermBtn.textContent = "Povolit oznámení";
@@ -595,16 +608,17 @@ pushPermBtn.addEventListener("click", async () => {
   pushBusy = true;
   pushPermBtn.disabled = true;
   try {
-    const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+    const wasAlreadyGranted = Notification.permission === "granted";
+    const perm = wasAlreadyGranted ? "granted" : await Notification.requestPermission();
     if (perm === "granted") {
       const reg = await getSwRegistration();
-      if (reg) await syncPushSubscription(reg);
-      setStatus("Oznámení jsou zapnutá.");
+      if (reg) await syncPushSubscription(reg, null, wasAlreadyGranted);
+      setStatus("Push odběr byl aktualizován pro aktuální klíč.");
     } else {
       setStatus("Oznámení nebyla povolena.", true);
     }
-  } catch {
-    setStatus("Nepodařilo se zapnout oznámení.", true);
+  } catch (err) {
+    setStatus(err && err.message ? err.message : "Nepodařilo se zapnout oznámení.", true);
   } finally {
     pushBusy = false;
     await updatePushButtonState();
@@ -889,11 +903,13 @@ function renderPosts() {
     if (!confirm("Opravdu smazat tento vzkaz?")) return;
     const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(btn.dataset.delPost)}`, { method: "DELETE", headers: authHeaders() });
     if (res.ok) { await loadPosts({ expandAfter: true }); setStatus("Vzkaz byl smazán."); }
+    else { const d = await res.json().catch(() => ({})); setStatus(d.error || "Nepodařilo se smazat vzkaz.", true); }
   }));
 
   postsListEl.querySelectorAll("[data-del-reply]").forEach((btn) => btn.addEventListener("click", async () => {
     const res = await fetch(`${API_BASE}/replies/${encodeURIComponent(btn.dataset.delReply)}`, { method: "DELETE", headers: authHeaders() });
     if (res.ok) await loadPosts({ expandAfter: true });
+    else { const d = await res.json().catch(() => ({})); setStatus(d.error || "Nepodařilo se smazat reakci.", true); }
   }));
 
   postsListEl.querySelectorAll(".reply-form").forEach((form) => form.addEventListener("submit", async (e) => {
@@ -907,6 +923,7 @@ function renderPosts() {
       body: JSON.stringify({ text }),
     });
     if (res.ok) { input.value = ""; await loadRepliesForPost(form.dataset.postId); renderPosts(); }
+    else { const d = await res.json().catch(() => ({})); setStatus(d.error || "Nepodařilo se odeslat reakci.", true); }
   }));
 }
 
@@ -936,6 +953,7 @@ newPostForm.addEventListener("submit", async (e) => {
   };
   const res = await fetch(`${API_BASE}/posts`, { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
   if (res.ok) { newPostForm.reset(); setStatus("Vzkaz byl zveřejněn."); await switchTab("active"); await loadPosts({ expandAfter: true, loadReplies: true }); }
+  else { const d = await res.json().catch(() => ({})); setStatus(d.error || "Nepodařilo se zveřejnit vzkaz.", true); }
 });
 
 function renderConversationsList(conversations) {
