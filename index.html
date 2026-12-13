@@ -128,7 +128,7 @@
     async function sendSubscriptionToBackend(subscription, authToken) {
       const token = authToken || getAuthToken();
       if (!token) {
-        return;
+        return false;
       }
 
       const res = await fetch(`${API_BASE}/push/subscribe`, {
@@ -144,6 +144,8 @@
         const errText = await res.text().catch(() => '');
         throw new Error(`Uložení odběru na server selhalo (${res.status}): ${errText}`);
       }
+
+      return true;
     }
 
     async function syncPush({ interactive = false, authToken = null } = {}) {
@@ -156,21 +158,22 @@
       await navigator.serviceWorker.ready;
 
       let subscription = await registration.pushManager.getSubscription();
+      let permission = Notification.permission;
 
-      if (!subscription && interactive) {
-        const permission = Notification.permission === 'granted'
-          ? 'granted'
-          : await Notification.requestPermission();
-
+      if (!subscription && (interactive || permission === 'granted')) {
         if (permission !== 'granted') {
+          permission = interactive ? await Notification.requestPermission() : permission;
+        }
+
+        if (permission === 'granted') {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+        } else if (interactive) {
           renderPushUI(false, 'Povolení oznámení nebylo uděleno.');
           return null;
         }
-
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-        });
       }
 
       const isActive = Boolean(subscription) && Notification.permission === 'granted';
@@ -187,6 +190,19 @@
       renderPushUI(false, '');
       return null;
     }
+
+    // Zavolej po úspěšném přihlášení ve tvém kódu: window.onUserAuthenticated?.(token)
+    window.onUserAuthenticated = function(token = null) {
+      return syncPush({ interactive: false, authToken: token || getAuthToken() }).catch(console.error);
+    };
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'authToken' || event.key === 'token' || event.key === 'zs_token') {
+        if (event.newValue) {
+          syncPush({ interactive: false, authToken: event.newValue }).catch(console.error);
+        }
+      }
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       const btn = document.getElementById('enable-push-btn');
