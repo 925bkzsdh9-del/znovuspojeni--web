@@ -1,107 +1,70 @@
-const CACHE_NAME = 'znovuspojeni-v4';
-const ASSETS_TO_CACHE = [
-  '/znovuspojeni--web/',
-  '/znovuspojeni--web/index.html',
-  '/znovuspojeni--web/manifest.json'
-];
+const CACHE_NAME = "znovuspojeni-v5";
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
-  );
-  self.skipWaiting();
+self.addEventListener("install", (event) => {
+  event.waitUntil(self.skipWaiting());
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
       )
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (event.request.mode === 'navigate' || url.pathname.endsWith('service-worker.js')) {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(event.request))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request).then((response) => {
-        if (response && response.status === 200) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      });
-      return cached || networkFetch;
-    })
+    ).then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('push', (event) => {
-  let payload = {
-    title: 'ZnovuSpojení',
-    body: 'Máš novou zprávu nebo reakci.',
-    url: '/znovuspojeni--web/'
+self.addEventListener("push", (event) => {
+  let data = {
+    title: "ZnovuSpojení",
+    body: "Máš nové upozornění.",
+    url: "./",
   };
 
   if (event.data) {
     try {
       const parsed = event.data.json();
-      payload = {
-        title: parsed.title || payload.title,
-        body: parsed.body || payload.body,
-        url: parsed.url || payload.url
+      data = {
+        title: parsed.title || data.title,
+        body: parsed.body || data.body,
+        url: parsed.url || data.url,
       };
     } catch {
-      try {
-        const text = event.data.text();
-        if (text) payload.body = text;
-      } catch {}
+      const txt = event.data.text();
+      if (txt) {
+        data.body = txt;
+      }
     }
   }
 
   event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      data: { url: payload.url }
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
+      data: { url: data.url },
     })
   );
 });
 
-self.addEventListener('notificationclick', (event) => {
+self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/znovuspojeni--web/';
+  const targetUrl = (event.notification.data && event.notification.data.url) || "./";
+
   event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if ('focus' in client) {
-          client.navigate(targetUrl);
+        if ("focus" in client) {
+          client.navigate(targetUrl).catch(() => {});
           return client.focus();
         }
       }
-      if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
       }
+      return undefined;
     })
   );
 });
