@@ -5,88 +5,687 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZnovuSpojení</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#111318" />
+  <meta name="theme-color" content="#0b1120" />
   <style>
+    :root {
+      --bg-fallback: #0b1120;
+      --glass-card: rgba(15, 23, 42, 0.58);
+      --glass-card-strong: rgba(15, 23, 42, 0.64);
+      --glass-inner: rgba(15, 23, 42, 0.52);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-border-soft: rgba(255, 255, 255, 0.14);
+      --text: rgba(241, 245, 249, 0.88);
+      --muted: rgba(226, 232, 240, 0.76);
+      --accent: rgba(59, 130, 246, 0.68);
+      --accent-hover: rgba(59, 130, 246, 0.82);
+      --danger: rgba(220, 38, 38, 0.70);
+      --danger-hover: rgba(220, 38, 38, 0.84);
+      --heart: rgba(239, 68, 68, 0.86);
+    }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #111318;
-      color: #f4f6fb;
+      color: var(--text);
       min-height: 100vh;
-      padding: 20px;
+      padding: 16px;
+      background-color: var(--bg-fallback);
+      background-image:
+        linear-gradient(180deg, rgba(8, 12, 24, 0.26) 0%, rgba(8, 12, 24, 0.16) 50%, rgba(8, 12, 24, 0.34) 100%),
+        url("./pozadi.jpg");
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
     }
-    .wrap {
-      max-width: 720px;
+
+    .app {
+      max-width: 780px;
       margin: 0 auto;
     }
-    .card {
-      background: #1a1d26;
-      border: 1px solid #2b3040;
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 1.5rem;
-    }
-    p.muted {
-      margin: 0 0 14px;
-      color: #a6aec2;
-      font-size: 0.95rem;
-    }
-    .push-row {
+
+    .brand-header {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    }
+
+    .brand-left {
+      display: flex;
       align-items: center;
       gap: 12px;
     }
-    button {
-      background: #3b82f6;
-      color: #fff;
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 16px;
+
+    .logo {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.60);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--text);
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .logo .logo-heart {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      color: var(--heart);
+      font-size: 1.05rem;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      font-weight: 700;
+      color: rgba(248, 250, 252, 0.92);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 3px;
+      font-weight: 400;
+    }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.60);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--glass-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+    }
+
+    .notif-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(30, 58, 138, 0.66);
+      border: 1px solid rgba(147, 197, 253, 0.42);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      font-size: 0.88rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1 1 200px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.56);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 10px 12px;
       font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
+      font-family: inherit;
+      font-weight: 400;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
     }
-    button[data-enabled="1"] {
-      background: #1f7a4c;
+
+    input::placeholder, textarea::placeholder {
+      color: rgba(226, 232, 240, 0.64);
     }
-    #push-status {
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: rgba(147, 197, 253, 0.68);
+      background: rgba(15, 23, 42, 0.68);
+    }
+
+    button {
+      background: var(--accent);
+      color: rgba(248, 250, 252, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      border-radius: 12px;
+      padding: 10px 14px;
       font-size: 0.92rem;
-      color: #86efac;
-      min-height: 1.2em;
+      font-weight: 500;
+      cursor: pointer;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      transition: background 0.15s ease, transform 0.05s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: rgba(255, 255, 255, 0.30);
+    }
+
+    button:active:not(:disabled) { transform: scale(0.99); }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: rgba(30, 41, 59, 0.62);
+      color: rgba(226, 232, 240, 0.88);
+      border: 1px solid var(--glass-border);
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.74);
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: rgba(248, 250, 252, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+    }
+
+    button.small {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    .heart-icon {
+      color: var(--heart);
+      font-size: 0.95rem;
+      line-height: 1;
+      display: inline-block;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 12px;
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid var(--glass-border);
+      color: rgba(226, 232, 240, 0.88);
+      border-radius: 999px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(30, 41, 59, 0.70);
+    }
+
+    .nav-btn.active {
+      background: rgba(59, 130, 246, 0.72);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: rgba(248, 250, 252, 0.92);
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.16);
+      color: rgba(241, 245, 249, 0.88);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge.unread {
+      background: rgba(220, 38, 38, 0.76);
+      color: rgba(248, 250, 252, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+    }
+
+    .admin-pill {
+      background: rgba(202, 138, 4, 0.38);
+      color: rgba(254, 240, 138, 0.88);
+      border: 1px solid rgba(250, 204, 21, 0.46);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .status {
+      min-height: 20px;
+      font-size: 0.88rem;
+      margin-top: 8px;
+      color: rgba(224, 242, 254, 0.85);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    .status.error { color: rgba(254, 202, 202, 0.88); }
+    .status.ok { color: rgba(187, 247, 208, 0.88); }
+
+    .post-card {
+      background: var(--glass-card-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .post-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .post-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .person-box {
+      background: rgba(30, 41, 59, 0.56);
+      border: 1px solid var(--glass-border-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 8px 0;
+      font-size: 0.9rem;
+    }
+
+    .replies-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--glass-border-soft);
+    }
+
+    .reply-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass-inner);
+      border: 1px solid var(--glass-border-soft);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+    }
+
+    .conv-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .conv-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .conv-chip.has-unread {
+      border-color: rgba(239, 68, 68, 0.62);
+      background: rgba(239, 68, 68, 0.36);
+    }
+
+    .conv-chip.active {
+      background: var(--accent);
+      border-color: rgba(255, 255, 255, 0.32);
+      color: rgba(248, 250, 252, 0.92);
+    }
+
+    .conv-num {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .dm-thread {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      background: rgba(15, 23, 42, 0.54);
+      border: 1px solid var(--glass-border-soft);
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .dm-bubble {
+      max-width: 85%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      border: 1px solid var(--glass-border-soft);
+      background: rgba(30, 41, 59, 0.64);
+    }
+
+    .dm-bubble.mine {
+      align-self: flex-end;
+      background: rgba(37, 99, 235, 0.62);
+      border-color: rgba(147, 197, 253, 0.42);
+    }
+
+    .dm-bubble.theirs {
+      align-self: flex-start;
+    }
+
+    .dm-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .btn-del-msg {
+      background: transparent !important;
+      border: none !important;
+      color: rgba(252, 165, 165, 0.85) !important;
+      padding: 0 3px !important;
+      font-size: 1rem !important;
+      line-height: 1 !important;
+      font-weight: 600;
+    }
+
+    .btn-del-msg:hover {
+      color: rgba(248, 250, 252, 0.95) !important;
+    }
+
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    .footer-note {
+      text-align: center;
+      color: rgba(226, 232, 240, 0.80);
+      font-size: 0.8rem;
+      font-weight: 400;
+      margin: 18px 0 8px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <h1>ZnovuSpojení</h1>
-      <p class="muted">Správa push oznámení pro nové reakce a soukromé zprávy.</p>
-      <div class="push-row">
-        <button id="enable-push-btn" type="button" data-enabled="0">Zapnout oznámení</button>
-        <span id="push-status" role="status" aria-live="polite"></span>
+  <div class="app">
+    <div class="brand-header">
+      <div class="brand-left">
+        <div class="logo">
+          <span>ZS</span>
+          <span class="logo-heart" aria-hidden="true">&#9829;</span>
+        </div>
+        <div>
+          <h1>ZnovuSpojení</h1>
+          <div class="subtitle" id="headerSubtitle">Přihlas se pro zobrazení vzkazů a soukromých zpráv</div>
+          <div id="sessionBox" class="row hidden" style="margin-top:6px;">
+            <span class="session-pill">
+              <strong id="currentUserLabel"></strong>
+              <span id="adminBadge" class="admin-pill hidden">Správce</span>
+            </span>
+            <button type="button" id="pushPermBtn" class="secondary small" style="border-radius:999px;">Oznámení</button>
+            <button type="button" id="logoutBtn" class="secondary small" style="border-radius:999px;">Odhlásit</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div id="app-root" class="card">
-      <p class="muted">Aplikace je připravena.</p>
+    <div class="card" id="authCard">
+      <form id="authForm">
+        <div class="row">
+          <div class="col">
+            <label for="authUsername">Uživatelské jméno</label>
+            <input id="authUsername" type="text" autocomplete="username" placeholder="např. dusan_admin" />
+          </div>
+          <div class="col">
+            <label for="authPassword">Heslo (min. 6 znaků)</label>
+            <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button type="submit" id="loginBtn">Přihlásit se</button>
+          <button type="button" id="registerBtn" class="secondary">Vytvořit nový účet</button>
+        </div>
+      </form>
+      <div id="authStatus" class="status"></div>
     </div>
+
+    <div id="mainApp" class="hidden">
+      <div id="notifBanner" class="notif-banner hidden">
+        <span id="notifBannerText"></span>
+        <div class="row" style="gap:6px;">
+          <button type="button" id="notifOpenBtn" class="small">Otevřít</button>
+          <button type="button" id="notifDismissBtn" class="secondary small">&times;</button>
+        </div>
+      </div>
+
+      <div class="nav-grid">
+        <button type="button" class="nav-btn active" data-tab="active">
+          <span>&#128276; Aktivní</span>
+          <span class="badge" id="activeCount">0</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="new">
+          <span>+ Nový vzkaz</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="mine">
+          <span>&#128100; Moje</span>
+          <span class="badge" id="mineCount">0</span>
+          <span class="badge unread hidden" id="mineReplyBadge">0 nové</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="dm">
+          <span class="heart-icon" aria-hidden="true">&#9829;</span>
+          <span>Zprávy</span>
+          <span class="badge" id="dmUnreadBadge">0 nepřečtené</span>
+        </button>
+      </div>
+
+      <div id="globalStatus" class="status" style="margin-bottom:10px;"></div>
+
+      <div id="feedSection">
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <div>
+              <h2 id="feedTitle" style="margin:0; font-size:1.15rem; font-weight:700;">Aktivní vzkazy</h2>
+              <div class="muted" style="font-size:0.84rem;">Filtr podle města · rozbalení vzkazů na kliknutí</div>
+            </div>
+            <button type="button" id="refreshPostsBtn" class="secondary small">Obnovit</button>
+          </div>
+
+          <div class="row">
+            <div class="col" style="flex: 1 1 220px;">
+              <input id="cityFilterInput" type="text" placeholder="Město (např. Šenov, Ostrava...)" />
+            </div>
+            <button type="button" id="clearCityFilterBtn" class="secondary small">Vymazat</button>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <button type="button" id="togglePostsExpandBtn" class="secondary">Rozbalit vzkazy</button>
+          </div>
+        </div>
+
+        <div id="postsList" class="hidden"></div>
+      </div>
+
+      <div class="card hidden" id="newPostSection">
+        <h2 style="margin:0 0 12px; font-size:1.15rem; font-weight:700;">Nový vzkaz</h2>
+        <form id="newPostForm">
+          <div class="row">
+            <div class="col">
+              <label for="postCity">Město</label>
+              <input id="postCity" type="text" required placeholder="např. Šenov" />
+            </div>
+            <div class="col">
+              <label for="postPlace">Místo setkání</label>
+              <input id="postPlace" type="text" required placeholder="např. Radniční náměstí" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <div class="col">
+              <label for="postDate">Datum</label>
+              <input id="postDate" type="text" required placeholder="např. 11.12." />
+            </div>
+            <div class="col">
+              <label for="postTime">Čas</label>
+              <input id="postTime" type="text" required placeholder="např. Kolem 15. hodiny" />
+            </div>
+          </div>
+          <div class="col" style="margin-top:10px;">
+            <label for="postPerson">Popis osoby</label>
+            <input id="postPerson" type="text" required placeholder="např. Černé vlasy, černý kabát..." />
+          </div>
+          <div class="col" style="margin-top:10px;">
+            <label for="postMessage">Vzkaz</label>
+            <textarea id="postMessage" required placeholder="Napiš, co se stalo a co chceš vzkázat..."></textarea>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <button type="submit">Zveřejnit vzkaz</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card hidden" id="dmSection">
+        <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+          <h2 style="margin:0; font-size:1.15rem; font-weight:700;"><span class="heart-icon" aria-hidden="true">&#9829;</span> Přímá zpráva</h2>
+          <div class="row">
+            <button type="button" id="refreshDmBtn" class="secondary small">Obnovit chat</button>
+            <button type="button" id="deleteConversationBtn" class="danger small">Smazat konverzaci</button>
+          </div>
+        </div>
+        <div class="muted" style="font-size:0.83rem;">
+          Lidé, kteří ti napsali nebo se kterými si píšeš · automatická aktualizace každých 5 s
+        </div>
+
+        <div id="dmConversations" class="conv-list"></div>
+
+        <div class="row" style="margin-bottom:10px;">
+          <div class="col" style="flex: 1 1 220px;">
+            <label for="dmRecipient">Příjemce (uživatelské jméno)</label>
+            <input id="dmRecipient" type="text" placeholder="např. dedo112" />
+          </div>
+        </div>
+
+        <div id="dmThread" class="dm-thread">
+          <div class="muted" style="font-size:0.86rem;">Vyber uživatele v seznamu nebo zadej příjemce a napiš zprávu.</div>
+        </div>
+
+        <form id="dmSendForm" class="row">
+          <div class="col" style="flex: 1 1 260px;">
+            <input id="dmTextInput" type="text" placeholder="Napiš soukromou zprávu..." autocomplete="off" />
+          </div>
+          <button type="submit"><span class="heart-icon" aria-hidden="true">&#9829;</span> Odeslat</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="footer-note">ZnovuSpojení <span class="heart-icon" aria-hidden="true">&#9829;</span> · verze v6.23-pwa-push</div>
   </div>
 
   <script>
-    const API_BASE = 'https://znovuspojeni-api.onrender.com';
-    const VAPID_PUBLIC_KEY = 'BOhs_k3ur5WXJClgYHc3kWoCBkuSLuWmcvEfm-trmAvyBcIhNjKi225cjWVDL7krXGlsAnJ6BRRRl2a3zgR6kcU';
-    const SW_URL = '/znovuspojeni--web/service-worker.js';
-    const SW_SCOPE = '/znovuspojeni--web/';
+    const API_BASE = "https://znovuspojeni-api.onrender.com";
+    const VAPID_PUBLIC_KEY = ""; // Volitelně vlož veřejný VAPID klíč, pokud chceš odběr přímo z klienta
+    const STORAGE_TOKEN_KEY = "znovuspojeni_token";
+    const STORAGE_USER_KEY = "znovuspojeni_user";
+    const STORAGE_ADMIN_KEY = "znovuspojeni_is_admin";
+    const SEEN_REPLIES_PREFIX = "znovuspojeni_seen_replies_";
+
+    let authToken = localStorage.getItem(STORAGE_TOKEN_KEY) || "";
+    let currentUser = (localStorage.getItem(STORAGE_USER_KEY) || "").toLowerCase();
+    let currentIsAdmin = localStorage.getItem(STORAGE_ADMIN_KEY) === "true";
+
+    let swRegistration = null;
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("./service-worker.js")
+          .then((reg) => {
+            swRegistration = reg;
+            if (authToken && currentUser && "Notification" in window && Notification.permission === "granted") {
+              syncPushSubscription(reg).catch(() => {});
+            }
+          })
+          .catch(() => {});
+      });
+    }
 
     function urlBase64ToUint8Array(base64String) {
-      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
       const rawData = window.atob(base64);
       const outputArray = new Uint8Array(rawData.length);
       for (let i = 0; i < rawData.length; ++i) {
@@ -95,128 +694,1084 @@
       return outputArray;
     }
 
-    function getAuthToken() {
-      return (
-        localStorage.getItem('authToken') ||
-        localStorage.getItem('token') ||
-        localStorage.getItem('zs_token') ||
-        null
-      );
+    async function getSwRegistration() {
+      if (swRegistration) return swRegistration;
+      if (!("serviceWorker" in navigator)) return null;
+      const existing = await navigator.serviceWorker.getRegistration();
+      if (existing) {
+        swRegistration = existing;
+        return existing;
+      }
+      const registered = await navigator.serviceWorker.register("./service-worker.js");
+      swRegistration = registered;
+      return registered;
     }
 
-    function renderPushUI(isEnabled, statusText = '') {
-      const btn = document.getElementById('enable-push-btn');
-      const statusEl = document.getElementById('push-status');
+    async function syncPushSubscription(reg) {
+      if (!authToken || !reg || !("pushManager" in reg)) return;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub && VAPID_PUBLIC_KEY) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY.trim()),
+        });
+      }
+      if (sub) {
+        await fetch(`${API_BASE}/push/subscribe`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ subscription: sub.toJSON() }),
+        });
+      }
+    }
 
-      if (btn) {
-        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-          btn.textContent = 'Nepodporováno';
-          btn.disabled = true;
-          btn.dataset.enabled = '0';
-        } else {
-          btn.disabled = false;
-          btn.textContent = isEnabled ? 'Oznámení zapnuto' : 'Zapnout oznámení';
-          btn.dataset.enabled = isEnabled ? '1' : '0';
+    async function unsubscribePushSubscription() {
+      let endpoint = "";
+      try {
+        const reg = await getSwRegistration();
+        if (reg && "pushManager" in reg) {
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) {
+            endpoint = sub.endpoint || "";
+            await sub.unsubscribe().catch(() => {});
+          }
         }
-      }
+      } catch {}
 
-      if (statusEl) {
-        statusEl.textContent = statusText;
+      if (authToken) {
+        await fetch(`${API_BASE}/push/unsubscribe`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ endpoint }),
+        }).catch(() => {});
       }
     }
 
-    async function sendSubscriptionToBackend(subscription, authToken) {
-      const token = authToken || getAuthToken();
-      if (!token) {
-        return false;
-      }
+    let activeTab = "active";
+    let postsExpanded = false;
+    let allPosts = [];
+    const repliesByPostId = new Map();
+    let seenReplyIds = new Set();
+    let newUnseenReplyCount = 0;
+    let lastTotalDmUnread = null;
+    let bannerTargetTab = null;
 
-      const res = await fetch(`${API_BASE}/push/subscribe`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ subscription })
-      });
+    let cachedConversations = [];
+    let lastInboxSignature = "";
+    let lastRenderedThreadKey = "";
+    let pollTimer = null;
+    let authBusy = false;
+    let pushBusy = false;
 
-      if (!res.ok) {
-        const errText = await res.text().catch(() => '');
-        throw new Error(`Uložení odběru na server selhalo (${res.status}): ${errText}`);
-      }
+    const authCard = document.getElementById("authCard");
+    const authForm = document.getElementById("authForm");
+    const authUsername = document.getElementById("authUsername");
+    const authPassword = document.getElementById("authPassword");
+    const loginBtn = document.getElementById("loginBtn");
+    const registerBtn = document.getElementById("registerBtn");
+    const authStatus = document.getElementById("authStatus");
 
-      return true;
+    const mainApp = document.getElementById("mainApp");
+    const sessionBox = document.getElementById("sessionBox");
+    const currentUserLabel = document.getElementById("currentUserLabel");
+    const adminBadge = document.getElementById("adminBadge");
+    const headerSubtitle = document.getElementById("headerSubtitle");
+    const pushPermBtn = document.getElementById("pushPermBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const globalStatus = document.getElementById("globalStatus");
+
+    const notifBanner = document.getElementById("notifBanner");
+    const notifBannerText = document.getElementById("notifBannerText");
+    const notifOpenBtn = document.getElementById("notifOpenBtn");
+    const notifDismissBtn = document.getElementById("notifDismissBtn");
+
+    const feedSection = document.getElementById("feedSection");
+    const feedTitle = document.getElementById("feedTitle");
+    const newPostSection = document.getElementById("newPostSection");
+    const dmSection = document.getElementById("dmSection");
+
+    const activeCountEl = document.getElementById("activeCount");
+    const mineCountEl = document.getElementById("mineCount");
+    const mineReplyBadgeEl = document.getElementById("mineReplyBadge");
+    const dmUnreadBadgeEl = document.getElementById("dmUnreadBadge");
+
+    const cityFilterInput = document.getElementById("cityFilterInput");
+    const clearCityFilterBtn = document.getElementById("clearCityFilterBtn");
+    const refreshPostsBtn = document.getElementById("refreshPostsBtn");
+    const togglePostsExpandBtn = document.getElementById("togglePostsExpandBtn");
+    const postsListEl = document.getElementById("postsList");
+
+    const newPostForm = document.getElementById("newPostForm");
+    const dmConversationsEl = document.getElementById("dmConversations");
+    const dmRecipientInput = document.getElementById("dmRecipient");
+    const dmThreadEl = document.getElementById("dmThread");
+    const dmSendForm = document.getElementById("dmSendForm");
+    const dmTextInput = document.getElementById("dmTextInput");
+    const refreshDmBtn = document.getElementById("refreshDmBtn");
+    const deleteConversationBtn = document.getElementById("deleteConversationBtn");
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    async function syncPush({ interactive = false, authToken = null } = {}) {
-      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-        renderPushUI(false, '');
-        return null;
-      }
+    function authHeaders() {
+      return {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${authToken}`,
+      };
+    }
 
-      const registration = await navigator.serviceWorker.register(SW_URL, { scope: SW_SCOPE });
-      await navigator.serviceWorker.ready;
+    function setAuthStatus(msg, isError = false) {
+      authStatus.textContent = msg || "";
+      authStatus.className = `status ${isError ? "error" : "ok"}`;
+    }
 
-      let subscription = await registration.pushManager.getSubscription();
-      let permission = Notification.permission;
+    function setStatus(msg, isError = false) {
+      globalStatus.textContent = msg || "";
+      globalStatus.className = `status ${isError ? "error" : "ok"}`;
+    }
 
-      if (!subscription && (interactive || permission === 'granted')) {
-        if (permission !== 'granted') {
-          permission = interactive ? await Notification.requestPermission() : permission;
+    function loadSeenRepliesFromStorage() {
+      seenReplyIds = new Set();
+      if (!currentUser) return;
+      try {
+        const raw = localStorage.getItem(`${SEEN_REPLIES_PREFIX}${currentUser}`);
+        const arr = JSON.parse(raw || "[]");
+        if (Array.isArray(arr)) {
+          arr.forEach((id) => seenReplyIds.add(Number(id)));
         }
+      } catch {}
+    }
 
-        if (permission === 'granted') {
-          subscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+    function saveSeenRepliesToStorage() {
+      if (!currentUser) return;
+      try {
+        localStorage.setItem(
+          `${SEEN_REPLIES_PREFIX}${currentUser}`,
+          JSON.stringify(Array.from(seenReplyIds))
+        );
+      } catch {}
+    }
+
+    function updateReplyBadgeUI() {
+      mineReplyBadgeEl.textContent = `${newUnseenReplyCount} nové`;
+      mineReplyBadgeEl.classList.toggle("hidden", newUnseenReplyCount <= 0);
+    }
+
+    function showNotificationBanner(text, targetTab) {
+      bannerTargetTab = targetTab || null;
+      notifBannerText.textContent = text;
+      notifBanner.classList.remove("hidden");
+    }
+
+    async function sendBrowserNotification(title, body) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        const reg = await getSwRegistration();
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification(title, {
+            body,
+            icon: "./icon-192.png",
+            badge: "./icon-192.png",
           });
-        } else if (interactive) {
-          renderPushUI(false, 'Povolení oznámení nebylo uděleno.');
-          return null;
+          return;
         }
-      }
-
-      const isActive = Boolean(subscription) && Notification.permission === 'granted';
-      if (isActive) {
-        renderPushUI(true, 'Oznámení jsou zapnutá.');
-        try {
-          await sendSubscriptionToBackend(subscription, authToken);
-        } catch (err) {
-          console.error(err);
-        }
-        return subscription;
-      }
-
-      renderPushUI(false, '');
-      return null;
+        new Notification(title, { body });
+      } catch {}
     }
 
-    window.onUserAuthenticated = function(token = null) {
-      return syncPush({ interactive: false, authToken: token || getAuthToken() }).catch(console.error);
-    };
+    async function updatePushButtonState() {
+      if (!("Notification" in window)) {
+        pushPermBtn.classList.add("hidden");
+        return;
+      }
+      if (Notification.permission === "denied") {
+        pushPermBtn.textContent = "Oznámení blokováno";
+        pushPermBtn.disabled = true;
+        return;
+      }
 
-    window.addEventListener('storage', (event) => {
-      if (event.key === 'authToken' || event.key === 'token' || event.key === 'zs_token') {
-        if (event.newValue) {
-          syncPush({ interactive: false, authToken: event.newValue }).catch(console.error);
+      let hasActiveSub = false;
+      try {
+        const reg = await getSwRegistration();
+        if (reg && "pushManager" in reg) {
+          const sub = await reg.pushManager.getSubscription();
+          hasActiveSub = Boolean(sub);
         }
+      } catch {}
+
+      if (Notification.permission === "granted" && hasActiveSub) {
+        pushPermBtn.textContent = "Vypnout oznámení";
+        pushPermBtn.disabled = pushBusy;
+      } else if (Notification.permission === "granted") {
+        pushPermBtn.textContent = "Zapnout oznámení";
+        pushPermBtn.disabled = pushBusy;
+      } else {
+        pushPermBtn.textContent = "Zapnout oznámení";
+        pushPermBtn.disabled = pushBusy;
+      }
+    }
+
+    pushPermBtn.addEventListener("click", async () => {
+      if (!("Notification" in window) || pushBusy) return;
+      pushBusy = true;
+      pushPermBtn.disabled = true;
+
+      try {
+        const reg = await getSwRegistration();
+        const existingSub = reg && "pushManager" in reg ? await reg.pushManager.getSubscription() : null;
+
+        if (Notification.permission === "granted" && existingSub) {
+          await unsubscribePushSubscription();
+          setStatus("Push oznámení byla vypnuta.");
+        } else {
+          const perm = Notification.permission === "granted"
+            ? "granted"
+            : await Notification.requestPermission();
+          if (perm === "granted") {
+            if (reg) {
+              await syncPushSubscription(reg);
+            }
+            setStatus("Oznámení jsou zapnutá.");
+          } else {
+            setStatus("Oznámení nebyla povolena.", true);
+          }
+        }
+      } catch {
+        setStatus("Nepodařilo se změnit stav oznámení.", true);
+      } finally {
+        pushBusy = false;
+        await updatePushButtonState();
       }
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
-      const btn = document.getElementById('enable-push-btn');
-      btn?.addEventListener('click', () => {
-        syncPush({ interactive: true, authToken: getAuthToken() }).catch(console.error);
+    notifOpenBtn.addEventListener("click", async () => {
+      const target = bannerTargetTab;
+      notifBanner.classList.add("hidden");
+      if (target === "mine") {
+        postsExpanded = true;
+        await switchTab("mine");
+        await loadPosts({ expandAfter: true, loadReplies: true });
+      } else if (target === "dm") {
+        await switchTab("dm");
+      }
+    });
+
+    notifDismissBtn.addEventListener("click", () => {
+      notifBanner.classList.add("hidden");
+    });
+
+    function formatUnreadLabel(count) {
+      const n = Math.max(0, Number(count || 0));
+      return `${n} nepřečtené`;
+    }
+
+    function applySessionUI() {
+      const loggedIn = Boolean(authToken && currentUser);
+      authCard.classList.toggle("hidden", loggedIn);
+      mainApp.classList.toggle("hidden", !loggedIn);
+      sessionBox.classList.toggle("hidden", !loggedIn);
+
+      if (loggedIn) {
+        loadSeenRepliesFromStorage();
+        updateReplyBadgeUI();
+        updatePushButtonState();
+        currentUserLabel.textContent = currentUser;
+        adminBadge.classList.toggle("hidden", !currentIsAdmin);
+        headerSubtitle.textContent = currentIsAdmin
+          ? "Přihlášen jako správce · plná správa vzkazů, reakcí a zpráv"
+          : "Přihlášen · vzkazy, reakce a soukromé zprávy";
+        startPolling();
+      } else {
+        currentUserLabel.textContent = "";
+        adminBadge.classList.add("hidden");
+        headerSubtitle.textContent = "Přihlas se pro zobrazení vzkazů a soukromých zpráv";
+        notifBanner.classList.add("hidden");
+        stopPolling();
+      }
+    }
+
+    function resetToHomeView() {
+      activeTab = "active";
+      postsExpanded = false;
+      cityFilterInput.value = "";
+      dmRecipientInput.value = "";
+      dmTextInput.value = "";
+      lastRenderedThreadKey = "";
+
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === "active");
       });
 
-      syncPush({ interactive: false, authToken: getAuthToken() }).catch(console.error);
+      feedSection.classList.remove("hidden");
+      newPostSection.classList.add("hidden");
+      dmSection.classList.add("hidden");
+      feedTitle.textContent = "Aktivní vzkazy";
+      syncExpandButtonAndList();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function saveSession(token, username, isAdmin) {
+      authToken = token;
+      currentUser = String(username || "").toLowerCase();
+      currentIsAdmin = Boolean(isAdmin);
+      lastTotalDmUnread = null;
+      newUnseenReplyCount = 0;
+      localStorage.setItem(STORAGE_TOKEN_KEY, authToken);
+      localStorage.setItem(STORAGE_USER_KEY, currentUser);
+      localStorage.setItem(STORAGE_ADMIN_KEY, String(currentIsAdmin));
+      applySessionUI();
+    }
+
+    function clearSession() {
+      authToken = "";
+      currentUser = "";
+      currentIsAdmin = false;
+      postsExpanded = false;
+      lastTotalDmUnread = null;
+      newUnseenReplyCount = 0;
+      allPosts = [];
+      repliesByPostId.clear();
+      cachedConversations = [];
+      lastInboxSignature = "";
+      lastRenderedThreadKey = "";
+      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      localStorage.removeItem(STORAGE_USER_KEY);
+      localStorage.removeItem(STORAGE_ADMIN_KEY);
+      applySessionUI();
+    }
+
+    async function handleAuth(mode) {
+      if (authBusy) return;
+      const username = authUsername.value.trim().toLowerCase();
+      const password = authPassword.value;
+
+      if (!username || !password) {
+        setAuthStatus("Vyplň uživatelské jméno i heslo.", true);
+        return;
+      }
+
+      authBusy = true;
+      loginBtn.disabled = true;
+      registerBtn.disabled = true;
+      setAuthStatus(mode === "login" ? "Přihlašuji (pokud server spal, může to chvíli trvat)..." : "Vytvářím účet...");
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 45000);
+
+      try {
+        const endpoint = mode === "login" ? "/auth/login" : "/auth/register";
+        const res = await fetch(`${API_BASE}${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+          signal: controller.signal,
+        });
+
+        let data = {};
+        try {
+          data = await res.json();
+        } catch {}
+
+        if (!res.ok) {
+          setAuthStatus(data.error || `Přihlášení selhalo (HTTP ${res.status}).`, true);
+          return;
+        }
+
+        if (!data.token || !data.username) {
+          setAuthStatus("Server vrátil neúplnou odpověď.", true);
+          return;
+        }
+
+        saveSession(data.token, data.username, data.isAdmin);
+        resetToHomeView();
+        authPassword.value = "";
+        setAuthStatus("");
+        setStatus(`Přihlášen jako ${data.username}.`);
+        const reg = await getSwRegistration();
+        if (reg && "Notification" in window && Notification.permission === "granted") {
+          await syncPushSubscription(reg).catch(() => {});
+        }
+        await Promise.all([loadPosts({ expandAfter: false, loadReplies: true }), refreshInbox({ silent: true })]);
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          setAuthStatus("Server neodpověděl včas. Zkus to prosím ještě jednou.", true);
+        } else {
+          setAuthStatus("Nepodařilo se spojit se serverem. Zkontroluj připojení nebo stav backendu.", true);
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        authBusy = false;
+        loginBtn.disabled = false;
+        registerBtn.disabled = false;
+      }
+    }
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleAuth("login");
+    });
+    registerBtn.addEventListener("click", () => handleAuth("register"));
+    logoutBtn.addEventListener("click", () => {
+      clearSession();
+      setAuthStatus("Byl jsi odhlášen.");
     });
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        syncPush({ interactive: false, authToken: getAuthToken() }).catch(console.error);
+    function getFilteredPosts() {
+      const cityQuery = cityFilterInput.value.trim().toLowerCase();
+      return allPosts.filter((post) => {
+        if (activeTab === "mine" && post.author_username !== currentUser) return false;
+        if (cityQuery && !String(post.city || "").toLowerCase().includes(cityQuery)) return false;
+        return true;
+      });
+    }
+
+    function syncExpandButtonAndList() {
+      const count = getFilteredPosts().length;
+      postsListEl.classList.toggle("hidden", !postsExpanded);
+      togglePostsExpandBtn.textContent = postsExpanded
+        ? `Skrýt vzkazy (${count})`
+        : `Rozbalit vzkazy (${count})`;
+    }
+
+    function markMyRepliesSeen() {
+      newUnseenReplyCount = 0;
+      allPosts
+        .filter((p) => String(p.author_username || "").toLowerCase() === currentUser)
+        .forEach((p) => {
+          const reps = repliesByPostId.get(Number(p.id)) || [];
+          reps.forEach((r) => seenReplyIds.add(Number(r.id)));
+        });
+      saveSeenRepliesToStorage();
+      updateReplyBadgeUI();
+    }
+
+    async function switchTab(tabName) {
+      activeTab = tabName;
+      postsExpanded = false;
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === activeTab);
+      });
+
+      feedSection.classList.toggle("hidden", activeTab !== "active" && activeTab !== "mine");
+      newPostSection.classList.toggle("hidden", activeTab !== "new");
+      dmSection.classList.toggle("hidden", activeTab !== "dm");
+
+      if (activeTab === "active") {
+        feedTitle.textContent = "Aktivní vzkazy";
+        syncExpandButtonAndList();
+      } else if (activeTab === "mine") {
+        feedTitle.textContent = "Moje vzkazy";
+        markMyRepliesSeen();
+        syncExpandButtonAndList();
+      } else if (activeTab === "dm") {
+        await refreshInbox({ silent: true });
+        await loadDirectMessages({ silent: true });
+      }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function updatePostCounts() {
+      const mineCount = allPosts.filter((p) => p.author_username === currentUser).length;
+      activeCountEl.textContent = String(allPosts.length);
+      mineCountEl.textContent = String(mineCount);
+      syncExpandButtonAndList();
+    }
+
+    async function loadRepliesForPost(postId) {
+      if (!authToken) return;
+      try {
+        const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(postId)}/replies`, {
+          headers: authHeaders(),
+        });
+        const data = await res.json();
+        if (res.ok && Array.isArray(data.replies)) {
+          repliesByPostId.set(Number(postId), data.replies);
+        }
+      } catch {}
+    }
+
+    async function checkMyPostRepliesForNotifications({ initialLoad = false } = {}) {
+      if (!authToken || !currentUser) return;
+      const myPosts = allPosts.filter(
+        (p) => String(p.author_username || "").trim().toLowerCase() === currentUser
+      );
+      if (!myPosts.length) {
+        newUnseenReplyCount = 0;
+        updateReplyBadgeUI();
+        return;
+      }
+
+      await Promise.all(myPosts.map((p) => loadRepliesForPost(p.id)));
+
+      const freshIncoming = [];
+      let unseenTotal = 0;
+
+      myPosts.forEach((post) => {
+        const reps = repliesByPostId.get(Number(post.id)) || [];
+        reps.forEach((rep) => {
+          const repId = Number(rep.id);
+          const repAuthor = String(rep.author_username || "").trim().toLowerCase();
+          if (!repAuthor || repAuthor === currentUser) return;
+
+          if (!seenReplyIds.has(repId)) {
+            if (initialLoad) {
+              seenReplyIds.add(repId);
+            } else {
+              freshIncoming.push({ post, rep });
+              unseenTotal += 1;
+            }
+          }
+        });
+      });
+
+      if (initialLoad) {
+        saveSeenRepliesToStorage();
+        newUnseenReplyCount = 0;
+        updateReplyBadgeUI();
+        return;
+      }
+
+      if (activeTab === "mine" && postsExpanded) {
+        myPosts.forEach((post) => {
+          const reps = repliesByPostId.get(Number(post.id)) || [];
+          reps.forEach((r) => seenReplyIds.add(Number(r.id)));
+        });
+        saveSeenRepliesToStorage();
+        newUnseenReplyCount = 0;
+        updateReplyBadgeUI();
+        renderPosts();
+        return;
+      }
+
+      if (freshIncoming.length > 0) {
+        newUnseenReplyCount = Math.max(newUnseenReplyCount, unseenTotal);
+        updateReplyBadgeUI();
+        const latest = freshIncoming[freshIncoming.length - 1];
+        const msg =
+          freshIncoming.length === 1
+            ? `Nová reakce od ${latest.rep.author_username} u vzkazu (${latest.post.city} · ${latest.post.place}).`
+            : `Máš ${freshIncoming.length} nové reakce na své vzkazy.`;
+        showNotificationBanner(msg, "mine");
+        await sendBrowserNotification("ZnovuSpojení — Nová reakce", msg);
+      }
+    }
+
+    async function loadPosts({ expandAfter = postsExpanded, loadReplies = true, initialLoad = false } = {}) {
+      if (!authToken) return;
+      try {
+        const res = await fetch(`${API_BASE}/posts`, {
+          headers: authHeaders(),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setStatus(data.error || "Nepodařilo se načíst vzkazy.", true);
+          return;
+        }
+        allPosts = Array.isArray(data.posts) ? data.posts : [];
+        postsExpanded = Boolean(expandAfter);
+        updatePostCounts();
+        if (loadReplies) {
+          await checkMyPostRepliesForNotifications({ initialLoad });
+          const otherPosts = allPosts.filter(
+            (p) => String(p.author_username || "").trim().toLowerCase() !== currentUser
+          );
+          await Promise.all(otherPosts.map((p) => loadRepliesForPost(p.id)));
+        }
+        if (postsExpanded) {
+          renderPosts();
+        }
+      } catch {
+        setStatus("Chyba sítě při načítání vzkazů.", true);
+      }
+    }
+
+    function renderPosts() {
+      if (!currentUser || !postsExpanded) return;
+      const filtered = getFilteredPosts();
+      syncExpandButtonAndList();
+
+      if (!filtered.length) {
+        postsListEl.innerHTML = `<div class="card muted" style="padding:14px;">Žádné vzkazy neodpovídají filtru.</div>`;
+        return;
+      }
+
+      postsListEl.innerHTML = filtered
+        .map((post) => {
+          const authorLower = String(post.author_username || "").trim().toLowerCase();
+          const isOwnPost = authorLower === currentUser;
+          const canDeletePost = isOwnPost || currentIsAdmin;
+          const replies = repliesByPostId.get(Number(post.id)) || [];
+
+          const repliesHtml = replies
+            .map((rep) => {
+              const canDeleteReply = rep.author_username === currentUser || currentIsAdmin;
+              return `<div class="reply-item">
+                <span><strong>${escapeHtml(rep.author_username)}:</strong> ${escapeHtml(rep.text)}</span>
+                ${
+                  canDeleteReply
+                    ? `<button type="button" class="btn-del-msg" data-del-reply="${escapeHtml(rep.id)}" title="Smazat reakci">&times;</button>`
+                    : ""
+                }
+              </div>`;
+            })
+            .join("");
+
+          return `<div class="post-card">
+            <div class="post-top">
+              <div>
+                <div style="font-weight:700; font-size:1.05rem;">${escapeHtml(post.city)} · ${escapeHtml(post.place)}</div>
+                <div class="post-meta">${escapeHtml(post.event_date)} · ${escapeHtml(post.event_time)} · autor: <strong>${escapeHtml(post.author_username)}</strong></div>
+              </div>
+              <div class="row">
+                ${
+                  !isOwnPost
+                    ? `<button type="button" class="small" data-dm-user="${escapeHtml(authorLower)}" title="Přímá zpráva uživateli ${escapeHtml(post.author_username)}">&#9829; Přímá zpráva</button>`
+                    : ""
+                }
+                ${
+                  canDeletePost
+                    ? `<button type="button" class="danger small" data-del-post="${escapeHtml(post.id)}">Smazat</button>`
+                    : ""
+                }
+              </div>
+            </div>
+
+            <div class="person-box"><strong>Popis osoby:</strong> ${escapeHtml(post.person_desc)}</div>
+            <div style="white-space:pre-wrap; line-height:1.45; font-weight:400;">${escapeHtml(post.message)}</div>
+
+            <div class="replies-box">
+              ${repliesHtml}
+              <form class="row reply-form" data-post-id="${escapeHtml(post.id)}" style="margin-top:8px;">
+                <div class="col" style="flex:1 1 180px;">
+                  <input type="text" class="reply-input" placeholder="Napsat reakci..." />
+                </div>
+                <button type="submit" class="small">Reagovat</button>
+              </form>
+            </div>
+          </div>`;
+        })
+        .join("");
+
+      postsListEl.querySelectorAll("[data-dm-user]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const targetUser = String(btn.dataset.dmUser || "").trim().toLowerCase();
+          if (!targetUser || targetUser === currentUser) return;
+          dmRecipientInput.value = targetUser;
+          lastRenderedThreadKey = "";
+          await switchTab("dm");
+          dmTextInput.focus();
+        });
+      });
+
+      postsListEl.querySelectorAll("[data-del-post]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Opravdu smazat tento vzkaz?")) return;
+          const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(btn.dataset.delPost)}`, {
+            method: "DELETE",
+            headers: authHeaders(),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setStatus(data.error || "Nepodařilo se smazat vzkaz.", true);
+            return;
+          }
+          await loadPosts({ expandAfter: true });
+          setStatus("Vzkaz byl smazán.");
+        });
+      });
+
+      postsListEl.querySelectorAll("[data-del-reply]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const res = await fetch(`${API_BASE}/replies/${encodeURIComponent(btn.dataset.delReply)}`, {
+            method: "DELETE",
+            headers: authHeaders(),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setStatus(data.error || "Nepodařilo se smazat reakci.", true);
+            return;
+          }
+          await loadPosts({ expandAfter: true });
+        });
+      });
+
+      postsListEl.querySelectorAll(".reply-form").forEach((form) => {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const postId = form.dataset.postId;
+          const input = form.querySelector(".reply-input");
+          const text = input.value.trim();
+          if (!text) return;
+
+          const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(postId)}/replies`, {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({ text }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setStatus(data.error || "Nepodařilo se odeslat reakci.", true);
+            return;
+          }
+          input.value = "";
+          await loadRepliesForPost(postId);
+          renderPosts();
+        });
+      });
+    }
+
+    togglePostsExpandBtn.addEventListener("click", async () => {
+      if (postsExpanded) {
+        postsExpanded = false;
+        syncExpandButtonAndList();
+        return;
+      }
+      postsExpanded = true;
+      if (activeTab === "mine") {
+        markMyRepliesSeen();
+      }
+      syncExpandButtonAndList();
+      if (!allPosts.length) {
+        postsListEl.innerHTML = `<div class="card muted" style="padding:14px;">Načítám vzkazy...</div>`;
+        await loadPosts({ expandAfter: true, loadReplies: true });
+      } else {
+        await Promise.all(allPosts.map((p) => loadRepliesForPost(p.id)));
+        renderPosts();
       }
     });
+
+    cityFilterInput.addEventListener("input", () => {
+      syncExpandButtonAndList();
+      if (postsExpanded) renderPosts();
+    });
+    clearCityFilterBtn.addEventListener("click", () => {
+      cityFilterInput.value = "";
+      syncExpandButtonAndList();
+      if (postsExpanded) renderPosts();
+    });
+    refreshPostsBtn.addEventListener("click", () => loadPosts({ expandAfter: postsExpanded }));
+
+    newPostForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        city: document.getElementById("postCity").value.trim(),
+        place: document.getElementById("postPlace").value.trim(),
+        event_date: document.getElementById("postDate").value.trim(),
+        event_time: document.getElementById("postTime").value.trim(),
+        person_desc: document.getElementById("postPerson").value.trim(),
+        message: document.getElementById("postMessage").value.trim(),
+      };
+
+      const res = await fetch(`${API_BASE}/posts`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(data.error || "Nepodařilo se zveřejnit vzkaz.", true);
+        return;
+      }
+
+      newPostForm.reset();
+      setStatus("Vzkaz byl zveřejněn.");
+      await loadPosts({ expandAfter: false });
+      await switchTab("active");
+    });
+
+    function renderConversationsList() {
+      if (!currentUser) return;
+      const activeRecip = dmRecipientInput.value.trim().toLowerCase();
+
+      const list = cachedConversations
+        .map((c) => ({
+          username: String(c.username || "").trim().toLowerCase(),
+          unreadCount: Number(c.unreadCount ?? c.unread_count ?? 0),
+          receivedCount: Number(c.receivedCount ?? c.received_count ?? 0),
+          messageCount: Number(c.messageCount ?? c.message_count ?? c.receivedCount ?? c.received_count ?? 0),
+        }))
+        .filter((item) => item.username && item.username !== currentUser && item.messageCount > 0)
+        .sort((a, b) => {
+          if (b.unreadCount !== a.unreadCount) return b.unreadCount - a.unreadCount;
+          if (b.receivedCount !== a.receivedCount) return b.receivedCount - a.receivedCount;
+          return a.username.localeCompare(b.username, "cs");
+        });
+
+      const totalUnread = list.reduce((sum, item) => sum + item.unreadCount, 0);
+      dmUnreadBadgeEl.textContent = formatUnreadLabel(totalUnread);
+      dmUnreadBadgeEl.classList.toggle("unread", totalUnread > 0);
+
+      if (!list.length) {
+        dmConversationsEl.innerHTML = `<div class="muted" style="font-size:0.84rem;">Zatím ti nikdo nenapsal a s nikým si nepíšeš.</div>`;
+        return;
+      }
+
+      dmConversationsEl.innerHTML = list
+        .map((item) => {
+          const isActive = activeRecip === item.username;
+          const hasUnread = item.unreadCount > 0;
+          const badgeText = hasUnread
+            ? `${item.unreadCount} nepřečtené`
+            : `${item.messageCount}`;
+          return `<button type="button" class="conv-chip ${isActive ? "active" : ""} ${hasUnread ? "has-unread" : ""}" data-pick-user="${escapeHtml(item.username)}">
+            <span class="heart-icon" aria-hidden="true">&#9829;</span>
+            <span>${escapeHtml(item.username)}</span>
+            <span class="conv-num">${escapeHtml(badgeText)}</span>
+          </button>`;
+        })
+        .join("");
+
+      dmConversationsEl.querySelectorAll("[data-pick-user]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          dmRecipientInput.value = btn.dataset.pickUser;
+          lastRenderedThreadKey = "";
+          renderConversationsList();
+          await loadDirectMessages();
+          await refreshInbox({ silent: true });
+        });
+      });
+    }
+
+    async function refreshInbox({ silent = false } = {}) {
+      if (!authToken || !currentUser) return;
+      try {
+        const res = await fetch(`${API_BASE}/dm/inbox`, {
+          headers: authHeaders(),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (!silent) setStatus(data.error || "Nepodařilo se načíst přehled zpráv.", true);
+          return;
+        }
+
+        const incoming = Array.isArray(data.conversations) ? data.conversations : [];
+        const normalized = incoming
+          .map((c) => ({
+            username: String(c.username || "").trim().toLowerCase(),
+            unreadCount: Number(c.unreadCount ?? c.unread_count ?? 0),
+            receivedCount: Number(c.receivedCount ?? c.received_count ?? 0),
+            messageCount: Number(c.messageCount ?? c.message_count ?? c.receivedCount ?? c.received_count ?? 0),
+          }))
+          .filter((c) => c.username && c.username !== currentUser && c.messageCount > 0);
+
+        const nextTotalUnread = normalized.reduce((sum, item) => sum + item.unreadCount, 0);
+        const unreadSender = normalized.find((item) => item.unreadCount > 0);
+
+        if (
+          lastTotalDmUnread !== null &&
+          nextTotalUnread > lastTotalDmUnread &&
+          activeTab !== "dm"
+        ) {
+          const msg = unreadSender
+            ? `Nová soukromá zpráva od uživatele ${unreadSender.username}.`
+            : `Máš ${nextTotalUnread} nepřečtené zprávy.`;
+          showNotificationBanner(msg, "dm");
+          await sendBrowserNotification("ZnovuSpojení — Nová zpráva", msg);
+        }
+
+        lastTotalDmUnread = nextTotalUnread;
+        cachedConversations = normalized;
+
+        const nextSig = JSON.stringify(cachedConversations);
+        if (nextSig !== lastInboxSignature) {
+          lastInboxSignature = nextSig;
+          renderConversationsList();
+        }
+      } catch {
+        if (!silent) setStatus("Chyba sítě při načítání přehledu zpráv.", true);
+      }
+    }
+
+    async function deleteSingleDirectMessage(msgId) {
+      if (!authToken || !msgId) return;
+      try {
+        const res = await fetch(`${API_BASE}/dm/message/${encodeURIComponent(msgId)}`, {
+          method: "DELETE",
+          headers: authHeaders(),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setStatus(data.error || "Nepodařilo se smazat zprávu.", true);
+          return;
+        }
+
+        lastRenderedThreadKey = "";
+        lastInboxSignature = "";
+        await Promise.all([loadDirectMessages({ silent: true }), refreshInbox({ silent: true })]);
+        setStatus("Zpráva byla smazána.");
+      } catch {
+        setStatus("Chyba sítě při mazání zprávy.", true);
+      }
+    }
+
+    async function loadDirectMessages({ silent = false } = {}) {
+      if (!authToken || !currentUser) return;
+      const partner = dmRecipientInput.value.trim().toLowerCase();
+
+      if (!partner) {
+        if (lastRenderedThreadKey !== "empty") {
+          lastRenderedThreadKey = "empty";
+          dmThreadEl.innerHTML = `<div class="muted" style="font-size:0.86rem;">Vyber uživatele v seznamu nebo zadej příjemce a napiš zprávu.</div>`;
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(partner)}`, {
+          headers: authHeaders(),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (!silent) setStatus(data.error || "Nepodařilo se načíst zprávy.", true);
+          return;
+        }
+
+        cachedConversations = cachedConversations.map((c) =>
+          c.username === partner ? { ...c, unreadCount: 0 } : c
+        );
+        lastTotalDmUnread = cachedConversations.reduce((sum, item) => sum + item.unreadCount, 0);
+        lastInboxSignature = "";
+        renderConversationsList();
+
+        const messages = Array.isArray(data.messages) ? data.messages : [];
+        const threadKey = `${partner}:${JSON.stringify(messages.map((m) => [m.id, m.text]))}`;
+        if (threadKey === lastRenderedThreadKey) return;
+        lastRenderedThreadKey = threadKey;
+
+        if (!messages.length) {
+          dmThreadEl.innerHTML = `<div class="muted" style="font-size:0.86rem;">Zatím žádné zprávy s uživatelem <strong>${escapeHtml(partner)}</strong>.</div>`;
+          return;
+        }
+
+        dmThreadEl.innerHTML = messages
+          .map((m) => {
+            const isMine = String(m.sender_username || "").toLowerCase() === currentUser;
+            const timeLabel = m.created_at
+              ? new Date(m.created_at).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" })
+              : "";
+            return `<div class="dm-bubble ${isMine ? "mine" : "theirs"}">
+              <div class="dm-head">
+                <span><strong>${escapeHtml(m.sender_username)}</strong> · ${escapeHtml(timeLabel)}</span>
+                <button type="button" class="btn-del-msg" data-del-dm-id="${escapeHtml(m.id)}" title="Smazat zprávu">&times;</button>
+              </div>
+              <div style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(m.text)}</div>
+            </div>`;
+          })
+          .join("");
+
+        dmThreadEl.scrollTop = dmThreadEl.scrollHeight;
+
+        dmThreadEl.querySelectorAll("[data-del-dm-id]").forEach((btn) => {
+          btn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            if (!confirm("Opravdu smazat tuto zprávu?")) return;
+            await deleteSingleDirectMessage(btn.dataset.delDmId);
+          });
+        });
+      } catch {
+        if (!silent) setStatus("Chyba sítě při načítání konverzace.", true);
+      }
+    }
+
+    dmSendForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const recipient = dmRecipientInput.value.trim().toLowerCase();
+      const text = dmTextInput.value.trim();
+
+      if (!recipient) {
+        setStatus("Zadej uživatelské jméno příjemce.", true);
+        return;
+      }
+      if (!text) return;
+
+      const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(recipient)}`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ text }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(data.error || "Nepodařilo se odeslat zprávu.", true);
+        return;
+      }
+
+      dmTextInput.value = "";
+      lastRenderedThreadKey = "";
+      lastInboxSignature = "";
+      await Promise.all([loadDirectMessages({ silent: true }), refreshInbox({ silent: true })]);
+    });
+
+    deleteConversationBtn.addEventListener("click", async () => {
+      const partner = dmRecipientInput.value.trim().toLowerCase();
+      if (!partner) {
+        setStatus("Nejdřív vyber nebo zadej konverzaci, kterou chceš smazat.", true);
+        return;
+      }
+      if (!confirm(`Opravdu chceš smazat celou konverzaci s uživatelem „${partner}“?`)) return;
+
+      const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(partner)}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatus(data.error || "Nepodařilo se smazat konverzaci.", true);
+        return;
+      }
+
+      lastRenderedThreadKey = "";
+      lastInboxSignature = "";
+      await Promise.all([refreshInbox({ silent: true }), loadDirectMessages({ silent: true })]);
+      setStatus(`Konverzace s uživatelem ${partner} byla smazána.`);
+    });
+
+    refreshDmBtn.addEventListener("click", async () => {
+      lastRenderedThreadKey = "";
+      lastInboxSignature = "";
+      await Promise.all([refreshInbox(), loadDirectMessages()]);
+    });
+
+    dmRecipientInput.addEventListener("input", () => {
+      lastRenderedThreadKey = "";
+      renderConversationsList();
+      loadDirectMessages({ silent: true });
+    });
+
+    function startPolling() {
+      stopPolling();
+      pollTimer = setInterval(async () => {
+        if (!authToken || !currentUser) return;
+        await refreshInbox({ silent: true });
+        await checkMyPostRepliesForNotifications({ initialLoad: false });
+        if (activeTab === "dm") {
+          await loadDirectMessages({ silent: true });
+        }
+      }, 5000);
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    applySessionUI();
+    if (authToken && currentUser) {
+      Promise.all([
+        loadPosts({ expandAfter: false, loadReplies: true, initialLoad: true }),
+        refreshInbox({ silent: true }),
+      ]);
+    }
   </script>
 </body>
 </html>
