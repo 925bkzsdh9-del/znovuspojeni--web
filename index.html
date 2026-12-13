@@ -658,7 +658,7 @@ Lidé, kteří ti napsali nebo se kterými si píšeš · automatická aktualiza
 
 <script>
 const API_BASE = "https://znovuspojeni-api.onrender.com";
-const VAPID_PUBLIC_KEY = ""; // Volitelně vlož veřejný VAPID klíč, pokud chceš odběr přímo z klienta
+const VAPID_PUBLIC_KEY = "BOhs_k3ur5WXJClgYHc3kWoCBkuSLuWmcvEfm-trmAvyBcIhNjKi225cjWVDL7krXGlsAnJ6BRRRl2a3zgR6kcU";
 const STORAGE_TOKEN_KEY = "znovuspojeni_token";
 const STORAGE_USER_KEY = "znovuspojeni_user";
 const STORAGE_ADMIN_KEY = "znovuspojeni_is_admin";
@@ -707,8 +707,9 @@ swRegistration = registered;
 return registered;
 }
 
-async function syncPushSubscription(reg) {
-if (!authToken || !reg || !("pushManager" in reg)) return;
+async function syncPushSubscription(reg, tokenOverride = null) {
+const activeToken = tokenOverride || authToken;
+if (!activeToken || !reg || !("pushManager" in reg)) return;
 let sub = await reg.pushManager.getSubscription();
 if (!sub && VAPID_PUBLIC_KEY) {
 sub = await reg.pushManager.subscribe({
@@ -717,13 +718,24 @@ applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY.trim()),
 });
 }
 if (sub) {
-await fetch(${API_BASE}/push/subscribe`, {
+await fetch(`${API_BASE}/push/subscribe`, {
 method: "POST",
-headers: authHeaders(),
+headers: {
+"Content-Type": "application/json",
+Authorization: `Bearer ${activeToken}`,
+},
 body: JSON.stringify({ subscription: sub.toJSON() }),
 });
 }
 }
+
+window.onUserAuthenticated = async function(token = null) {
+if (!("Notification" in window) || Notification.permission !== "granted") return;
+const reg = await getSwRegistration();
+if (reg) {
+await syncPushSubscription(reg, token || authToken).catch(() => {});
+}
+};
 
 async function unsubscribePushSubscription() {
 let endpoint = "";
@@ -739,7 +751,7 @@ await sub.unsubscribe().catch(() => {});
 } catch {}
 
 if (authToken) {
-await fetch(``${API_BASE}/push/unsubscribe`, {
+await fetch(`${API_BASE}/push/unsubscribe`, {
 method: "POST",
 headers: authHeaders(),
 body: JSON.stringify({ endpoint }),
@@ -812,35 +824,35 @@ const deleteConversationBtn = document.getElementById("deleteConversationBtn");
 
 function escapeHtml(value) {
 return String(value ?? "")
-.replace(/&/g, "&")
-.replace(/</g, "<")
-.replace(/>/g, ">")
-.replace(/"/g, """)
-.replace(/'/g, "'");
+.replace(/&/g, "&amp;")
+.replace(/</g, "&lt;")
+.replace(/>/g, "&gt;")
+.replace(/"/g, "&quot;")
+.replace(/'/g, "&#39;");
 }
 
 function authHeaders() {
 return {
 "Content-Type": "application/json",
-Authorization: Bearer ${authToken}`,
+Authorization: `Bearer ${authToken}`,
 };
 }
 
 function setAuthStatus(msg, isError = false) {
 authStatus.textContent = msg || "";
-authStatus.className = status${isError ? "error" : "ok"}`;
+authStatus.className = `status ${isError ? "error" : "ok"}`;
 }
 
 function setStatus(msg, isError = false) {
 globalStatus.textContent = msg || "";
-globalStatus.className = status ${isError ? "error" : "ok"}`;
+globalStatus.className = `status ${isError ? "error" : "ok"}`;
 }
 
 function loadSeenRepliesFromStorage() {
 seenReplyIds = new Set();
 if (!currentUser) return;
 try {
-const raw = localStorage.getItem(``${SEEN_REPLIES_PREFIX}${currentUser});
+const raw = localStorage.getItem(`${SEEN_REPLIES_PREFIX}${currentUser}`);
 const arr = JSON.parse(raw || "[]");
 if (Array.isArray(arr)) {
 arr.forEach((id) => seenReplyIds.add(Number(id)));
@@ -852,14 +864,14 @@ function saveSeenRepliesToStorage() {
 if (!currentUser) return;
 try {
 localStorage.setItem(
-``${SEEN_REPLIES_PREFIX}${currentUser},
+`${SEEN_REPLIES_PREFIX}${currentUser}`,
 JSON.stringify(Array.from(seenReplyIds))
 );
 } catch {}
 }
 
 function updateReplyBadgeUI() {
-mineReplyBadgeEl.textContent = ``${newUnseenReplyCount} nové`;
+mineReplyBadgeEl.textContent = `${newUnseenReplyCount} nové`;
 mineReplyBadgeEl.classList.toggle("hidden", newUnseenReplyCount <= 0);
 }
 
@@ -907,9 +919,6 @@ hasActiveSub = Boolean(sub);
 
 if (Notification.permission === "granted" && hasActiveSub) {
 pushPermBtn.textContent = "Vypnout oznámení";
-pushPermBtn.disabled = pushBusy;
-} else if (Notification.permission === "granted") {
-pushPermBtn.textContent = "Zapnout oznámení";
 pushPermBtn.disabled = pushBusy;
 } else {
 pushPermBtn.textContent = "Zapnout oznámení";
@@ -968,7 +977,7 @@ notifBanner.classList.add("hidden");
 
 function formatUnreadLabel(count) {
 const n = Math.max(0, Number(count || 0));
-return ${n} nepřečtené`;
+return `${n} nepřečtené`;
 }
 
 function applySessionUI() {
@@ -1026,6 +1035,7 @@ localStorage.setItem(STORAGE_TOKEN_KEY, authToken);
 localStorage.setItem(STORAGE_USER_KEY, currentUser);
 localStorage.setItem(STORAGE_ADMIN_KEY, String(currentIsAdmin));
 applySessionUI();
+window.onUserAuthenticated?.(authToken);
 }
 
 function clearSession() {
@@ -1066,7 +1076,7 @@ const timeoutId = setTimeout(() => controller.abort(), 45000);
 
 try {
 const endpoint = mode === "login" ? "/auth/login" : "/auth/register";
-const res = await fetch(``${API_BASE}${endpoint}, {
+const res = await fetch(`${API_BASE}${endpoint}`, {
 method: "POST",
 headers: { "Content-Type": "application/json" },
 body: JSON.stringify({ username, password }),
@@ -1079,7 +1089,7 @@ data = await res.json();
 } catch {}
 
 if (!res.ok) {
-setAuthStatus(data.error || Přihlášení selhalo (HTTP${res.status}).`, true);
+setAuthStatus(data.error || `Přihlášení selhalo (HTTP ${res.status}).`, true);
 return;
 }
 
@@ -1092,7 +1102,7 @@ saveSession(data.token, data.username, data.isAdmin);
 resetToHomeView();
 authPassword.value = "";
 setAuthStatus("");
-setStatus(Přihlášen jako ${data.username}.`);
+setStatus(`Přihlášen jako ${data.username}.`);
 const reg = await getSwRegistration();
 if (reg && "Notification" in window && Notification.permission === "granted") {
 await syncPushSubscription(reg).catch(() => {});
@@ -1125,7 +1135,7 @@ setAuthStatus("Byl jsi odhlášen.");
 function getFilteredPosts() {
 const cityQuery = cityFilterInput.value.trim().toLowerCase();
 return allPosts.filter((post) => {
-if (activeTab === "mine" && post.author_username !== currentUser) return false;
+if (activeTab === "mine" && String(post.author_username || "").toLowerCase() !== currentUser) return false;
 if (cityQuery && !String(post.city || "").toLowerCase().includes(cityQuery)) return false;
 return true;
 });
@@ -1135,7 +1145,8 @@ function syncExpandButtonAndList() {
 const count = getFilteredPosts().length;
 postsListEl.classList.toggle("hidden", !postsExpanded);
 togglePostsExpandBtn.textContent = postsExpanded
-? Skrýt vzkazy (${count}):Rozbalit vzkazy (${count});
+? `Skrýt vzkazy (${count})`
+: `Rozbalit vzkazy (${count})`;
 }
 
 function markMyRepliesSeen() {
@@ -1179,7 +1190,7 @@ btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
 
 function updatePostCounts() {
-const mineCount = allPosts.filter((p) => p.author_username === currentUser).length;
+const mineCount = allPosts.filter((p) => String(p.author_username || "").toLowerCase() === currentUser).length;
 activeCountEl.textContent = String(allPosts.length);
 mineCountEl.textContent = String(mineCount);
 syncExpandButtonAndList();
@@ -1188,7 +1199,7 @@ syncExpandButtonAndList();
 async function loadRepliesForPost(postId) {
 if (!authToken) return;
 try {
-const res = await fetch(``${API_BASE}/posts/${encodeURIComponent(postId)}/replies, {
+const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(postId)}/replies`, {
 headers: authHeaders(),
 });
 const data = await res.json();
@@ -1257,7 +1268,8 @@ updateReplyBadgeUI();
 const latest = freshIncoming[freshIncoming.length - 1];
 const msg =
 freshIncoming.length === 1
-? Nová reakce od${latest.rep.author_username} u vzkazu ( {latest.post.place}).:Máš ${freshIncoming.length} nové reakce na své vzkazy.;
+? `Nová reakce od ${latest.rep.author_username} u vzkazu (${latest.post.place}).`
+: `Máš ${freshIncoming.length} nové reakce na své vzkazy.`;
 showNotificationBanner(msg, "mine");
 await sendBrowserNotification("ZnovuSpojení — Nová reakce", msg);
 }
@@ -1266,7 +1278,7 @@ await sendBrowserNotification("ZnovuSpojení — Nová reakce", msg);
 async function loadPosts({ expandAfter = postsExpanded, loadReplies = true, initialLoad = false } = {}) {
 if (!authToken) return;
 try {
-const res = await fetch(``${API_BASE}/posts`, {
+const res = await fetch(`${API_BASE}/posts`, {
 headers: authHeaders(),
 });
 const data = await res.json();
@@ -1298,7 +1310,7 @@ const filtered = getFilteredPosts();
 syncExpandButtonAndList();
 
 if (!filtered.length) {
-postsListEl.innerHTML = <div class="card muted" style="padding:14px;"&gt;Žádné vzkazy neodpovídají filtru.&lt;/div>;
+postsListEl.innerHTML = `<div class="card muted" style="padding:14px;">Žádné vzkazy neodpovídají filtru.</div>`;
 return;
 }
 
@@ -1311,35 +1323,26 @@ const replies = repliesByPostId.get(Number(post.id)) || [];
 
 const repliesHtml = replies
 .map((rep) => {
-const canDeleteReply = rep.author_username === currentUser || currentIsAdmin;
-return <div class="reply-item"&gt; &lt;span&gt;&lt;strong&gt;${escapeHtml(rep.author_username)}:</strong> ${escapeHtml(rep.text)}&lt;/span&gt; ${
+const canDeleteReply = String(rep.author_username || "").toLowerCase() === currentUser || currentIsAdmin;
+return `<div class="reply-item"><span><strong>${escapeHtml(rep.author_username)}:</strong> ${escapeHtml(rep.text)}</span>${
 canDeleteReply
-? <button type="button" class="btn-del-msg" data-del-reply="${escapeHtml(rep.id)}" title="Smazat reakci">×</button>: "" } &lt;/div>;
+? `<button type="button" class="btn-del-msg" data-del-reply="${escapeHtml(rep.id)}" title="Smazat reakci">×</button>`
+: ""
+}</div>`;
 })
 .join("");
 
-return <div class="post-card"&gt; &lt;div class="post-top"&gt; &lt;div&gt; &lt;div style="font-weight:700; font-size:1.05rem;"&gt;${escapeHtml(post.city)} · ${escapeHtml(post.place)}&lt;/div&gt; &lt;div class="post-meta"&gt;${escapeHtml(post.event_date)} · ${escapeHtml(post.event_time)} · autor: &lt;strong&gt;${escapeHtml(post.author_username)}</strong></div>
-</div>
-<div class="row">
-${ !isOwnPost ?<button type="button" class="small" data-dm-user=" {escapeHtml(post.author_username)}">♥ Přímá zpráva</button>: "" } ${
-canDeletePost
-? <button type="button" class="danger small" data-del-post="${escapeHtml(post.id)}">Smazat</button>`
+return `<div class="post-card"><div class="post-top"><div><div style="font-weight:700; font-size:1.05rem;">${escapeHtml(post.city)} · ${escapeHtml(post.place)}</div><div class="post-meta">${escapeHtml(post.event_date)} · ${escapeHtml(post.event_time)} · autor: <strong>${escapeHtml(post.author_username)}</strong></div></div><div class="row">${
+!isOwnPost
+? `<button type="button" class="small" data-dm-user="${escapeHtml(post.author_username)}">♥ Přímá zpráva</button>`
 : ""
-}
-</div>
-</div>
-
-<div class="person-box"><strong>Popis osoby:</strong>  {escapeHtml(post.message)}</div>
-
-<div class="replies-box">
- {escapeHtml(post.id)}" style="margin-top:8px;">
-<div class="col" style="flex:1 1 180px;">
-<input type="text" class="reply-input" placeholder="Napsat reakci..." />
-</div>
-<button type="submit" class="small">Reagovat</button>
-</form>
-</div>
-</div>`;
+}${
+canDeletePost
+? `<button type="button" class="danger small" data-del-post="${escapeHtml(post.id)}">Smazat</button>`
+: ""
+}</div></div><div class="person-box"><strong>Popis osoby:</strong> ${escapeHtml(post.person_desc || post.message)}</div>${
+post.person_desc && post.message ? `<div style="margin:6px 0;">${escapeHtml(post.message)}</div>` : ""
+}<div class="replies-box">${repliesHtml}<form class="row reply-form" data-post-id="${escapeHtml(post.id)}" style="margin-top:8px;"><div class="col" style="flex:1 1 180px;"><input type="text" class="reply-input" placeholder="Napsat reakci..." /></div><button type="submit" class="small">Reagovat</button></form></div></div>`;
 })
 .join("");
 
@@ -1357,7 +1360,7 @@ dmTextInput.focus();
 postsListEl.querySelectorAll("[data-del-post]").forEach((btn) => {
 btn.addEventListener("click", async () => {
 if (!confirm("Opravdu smazat tento vzkaz?")) return;
-const res = await fetch(${API_BASE}/posts/${encodeURIComponent(btn.dataset.delPost)}, {
+const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(btn.dataset.delPost)}`, {
 method: "DELETE",
 headers: authHeaders(),
 });
@@ -1373,7 +1376,7 @@ setStatus("Vzkaz byl smazán.");
 
 postsListEl.querySelectorAll("[data-del-reply]").forEach((btn) => {
 btn.addEventListener("click", async () => {
-const res = await fetch(${API_BASE}/replies/${encodeURIComponent(btn.dataset.delReply)}, {
+const res = await fetch(`${API_BASE}/replies/${encodeURIComponent(btn.dataset.delReply)}`, {
 method: "DELETE",
 headers: authHeaders(),
 });
@@ -1394,7 +1397,7 @@ const input = form.querySelector(".reply-input");
 const text = input.value.trim();
 if (!text) return;
 
-const res = await fetch(${API_BASE}/posts/${encodeURIComponent(postId)}/replies, {
+const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(postId)}/replies`, {
 method: "POST",
 headers: authHeaders(),
 body: JSON.stringify({ text }),
@@ -1423,7 +1426,7 @@ markMyRepliesSeen();
 }
 syncExpandButtonAndList();
 if (!allPosts.length) {
-postsListEl.innerHTML = <div class="card muted" style="padding:14px;"&gt;Načítám vzkazy...&lt;/div>;
+postsListEl.innerHTML = `<div class="card muted" style="padding:14px;">Načítám vzkazy...</div>`;
 await loadPosts({ expandAfter: true, loadReplies: true });
 } else {
 await Promise.all(allPosts.map((p) => loadRepliesForPost(p.id)));
@@ -1453,7 +1456,262 @@ person_desc: document.getElementById("postPerson").value.trim(),
 message: document.getElementById("postMessage").value.trim(),
 };
 
-const res = await fetch(${API_BASE}/posts`, {
+const res = await fetch(`${API_BASE}/posts`, {
 method: "POST",
 headers: authHeaders(),
-body: JS
+body: JSON.stringify(payload),
+});
+const data = await res.json();
+if (!res.ok) {
+setStatus(data.error || "Nepodařilo se zveřejnit vzkaz.", true);
+return;
+}
+
+newPostForm.reset();
+setStatus("Vzkaz byl zveřejněn.");
+await loadPosts({ expandAfter: false });
+await switchTab("active");
+});
+
+function renderConversationsList() {
+if (!currentUser) return;
+const activeRecip = dmRecipientInput.value.trim().toLowerCase();
+
+const list = cachedConversations
+.map((c) => ({
+username: String(c.username || "").trim().toLowerCase(),
+unreadCount: Number(c.unreadCount ?? c.unread_count ?? 0),
+receivedCount: Number(c.receivedCount ?? c.received_count ?? 0),
+messageCount: Number(c.messageCount ?? c.message_count ?? c.receivedCount ?? c.received_count ?? 0),
+}))
+.filter((item) => item.username && item.username !== currentUser && item.messageCount > 0)
+.sort((a, b) => {
+if (b.unreadCount !== a.unreadCount) return b.unreadCount - a.unreadCount;
+if (b.receivedCount !== a.receivedCount) return b.receivedCount - a.receivedCount;
+return a.username.localeCompare(b.username, "cs");
+});
+
+const totalUnread = list.reduce((sum, item) => sum + item.unreadCount, 0);
+dmUnreadBadgeEl.textContent = formatUnreadLabel(totalUnread);
+dmUnreadBadgeEl.classList.toggle("unread", totalUnread > 0);
+
+if (!list.length) {
+dmConversationsEl.innerHTML = `<div class="muted" style="font-size:0.84rem;">Zatím ti nikdo nenapsal a s nikým si nepíšeš.</div>`;
+return;
+}
+
+dmConversationsEl.innerHTML = list
+.map((item) => {
+const isActive = activeRecip === item.username;
+const hasUnread = item.unreadCount > 0;
+const badgeText = hasUnread
+? `${item.username} (${item.unreadCount})`
+: `${item.username}`;
+return `<button type="button" class="conv-chip ${hasUnread ? "has-unread" : ""} ${isActive ? "active" : ""}" data-pick-user="${escapeHtml(item.username)}"><span class="heart-icon" aria-hidden="true">♥</span><span>${escapeHtml(badgeText)}</span></button>`;
+})
+.join("");
+
+dmConversationsEl.querySelectorAll("[data-pick-user]").forEach((btn) => {
+btn.addEventListener("click", async () => {
+dmRecipientInput.value = btn.dataset.pickUser;
+lastRenderedThreadKey = "";
+renderConversationsList();
+await loadDirectMessages();
+await refreshInbox({ silent: true });
+});
+});
+}
+
+async function refreshInbox({ silent = false } = {}) {
+if (!authToken || !currentUser) return;
+try {
+const res = await fetch(`${API_BASE}/dm/inbox`, {
+headers: authHeaders(),
+});
+const data = await res.json();
+if (!res.ok) {
+if (!silent) setStatus(data.error || "Nepodařilo se načíst přehled zpráv.", true);
+return;
+}
+
+const incoming = Array.isArray(data.conversations) ? data.conversations : [];
+const normalized = incoming
+.map((c) => ({
+username: String(c.username || "").trim().toLowerCase(),
+unreadCount: Number(c.unreadCount ?? c.unread_count ?? 0),
+receivedCount: Number(c.receivedCount ?? c.received_count ?? 0),
+messageCount: Number(c.messageCount ?? c.message_count ?? c.receivedCount ?? c.received_count ?? 0),
+}))
+.filter((c) => c.username && c.username !== currentUser && c.messageCount > 0);
+
+const nextTotalUnread = normalized.reduce((sum, item) => sum + item.unreadCount, 0);
+const unreadSender = normalized.find((item) => item.unreadCount > 0);
+
+if (
+lastTotalDmUnread !== null &&
+nextTotalUnread > lastTotalDmUnread &&
+activeTab !== "dm"
+) {
+const msg = unreadSender
+? `Nová soukromá zpráva od uživatele ${unreadSender.username}.`
+: `Máš ${nextTotalUnread} nepřečtených soukromých zpráv.`;
+showNotificationBanner(msg, "dm");
+await sendBrowserNotification("ZnovuSpojení — Nová zpráva", msg);
+}
+
+lastTotalDmUnread = nextTotalUnread;
+const sig = JSON.stringify(normalized);
+if (sig !== lastInboxSignature) {
+lastInboxSignature = sig;
+cachedConversations = normalized;
+renderConversationsList();
+}
+} catch {}
+}
+
+function renderDmThread(messages, peer) {
+const key = `${peer}:${JSON.stringify(messages.map((m) => m.id))}`;
+if (key === lastRenderedThreadKey) return;
+lastRenderedThreadKey = key;
+
+if (!messages.length) {
+dmThreadEl.innerHTML = `<div class="muted" style="font-size:0.86rem;">Zatím žádné zprávy s uživatelem ${escapeHtml(peer)}.</div>`;
+return;
+}
+
+dmThreadEl.innerHTML = messages
+.map((m) => {
+const isMine = String(m.sender_username || "").toLowerCase() === currentUser;
+const canDelete = isMine || currentIsAdmin;
+return `<div class="dm-bubble ${isMine ? "mine" : "theirs"}"><div class="dm-head"><span><strong>${escapeHtml(m.sender_username)}</strong></span>${
+canDelete
+? `<button type="button" class="btn-del-msg" data-del-dm="${escapeHtml(m.id)}" title="Smazat zprávu">×</button>`
+: ""
+}</div><div>${escapeHtml(m.text)}</div></div>`;
+})
+.join("");
+
+dmThreadEl.scrollTop = dmThreadEl.scrollHeight;
+
+dmThreadEl.querySelectorAll("[data-del-dm]").forEach((btn) => {
+btn.addEventListener("click", async () => {
+const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(btn.dataset.delDm)}`, {
+method: "DELETE",
+headers: authHeaders(),
+});
+if (res.ok) {
+lastRenderedThreadKey = "";
+await loadDirectMessages({ silent: true });
+await refreshInbox({ silent: true });
+}
+});
+});
+}
+
+async function loadDirectMessages({ silent = false } = {}) {
+if (!authToken || !currentUser) return;
+const peer = dmRecipientInput.value.trim().toLowerCase();
+if (!peer) return;
+try {
+const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(peer)}`, {
+headers: authHeaders(),
+});
+const data = await res.json();
+if (!res.ok) {
+if (!silent) setStatus(data.error || "Nepodařilo se načíst zprávy.", true);
+return;
+}
+const msgs = Array.isArray(data.messages) ? data.messages : [];
+renderDmThread(msgs, peer);
+} catch {}
+}
+
+dmSendForm.addEventListener("submit", async (e) => {
+e.preventDefault();
+const peer = dmRecipientInput.value.trim().toLowerCase();
+const text = dmTextInput.value.trim();
+if (!peer || !text) return;
+
+const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(peer)}`, {
+method: "POST",
+headers: authHeaders(),
+body: JSON.stringify({ text }),
+});
+const data = await res.json();
+if (!res.ok) {
+setStatus(data.error || "Nepodařilo se odeslat zprávu.", true);
+return;
+}
+dmTextInput.value = "";
+lastRenderedThreadKey = "";
+await loadDirectMessages({ silent: true });
+await refreshInbox({ silent: true });
+});
+
+refreshDmBtn.addEventListener("click", async () => {
+lastRenderedThreadKey = "";
+await refreshInbox({ silent: false });
+await loadDirectMessages({ silent: false });
+});
+
+deleteConversationBtn.addEventListener("click", async () => {
+const peer = dmRecipientInput.value.trim().toLowerCase();
+if (!peer) return;
+if (!confirm(`Opravdu smazat celou konverzaci s uživatelem ${peer}?`)) return;
+const res = await fetch(`${API_BASE}/dm/conversation/${encodeURIComponent(peer)}`, {
+method: "DELETE",
+headers: authHeaders(),
+});
+if (res.ok) {
+dmRecipientInput.value = "";
+lastRenderedThreadKey = "";
+dmThreadEl.innerHTML = `<div class="muted" style="font-size:0.86rem;">Konverzace byla smazána.</div>`;
+await refreshInbox({ silent: true });
+}
+});
+
+function startPolling() {
+stopPolling();
+pollTimer = setInterval(async () => {
+if (!authToken || !currentUser) return;
+await refreshInbox({ silent: true });
+if (activeTab === "dm" && dmRecipientInput.value.trim()) {
+await loadDirectMessages({ silent: true });
+}
+await loadPosts({ expandAfter: postsExpanded, loadReplies: true, initialLoad: false });
+}, 5000);
+}
+
+function stopPolling() {
+if (pollTimer) {
+clearInterval(pollTimer);
+pollTimer = null;
+}
+}
+
+document.addEventListener("visibilitychange", () => {
+if (document.visibilityState === "visible" && authToken && currentUser) {
+getSwRegistration()
+.then((reg) => {
+if (reg && "Notification" in window && Notification.permission === "granted") {
+return syncPushSubscription(reg);
+}
+})
+.catch(() => {});
+refreshInbox({ silent: true });
+loadPosts({ expandAfter: postsExpanded, loadReplies: true, initialLoad: false });
+}
+});
+
+window.addEventListener("DOMContentLoaded", async () => {
+applySessionUI();
+if (authToken && currentUser) {
+await Promise.all([
+loadPosts({ expandAfter: false, loadReplies: true, initialLoad: true }),
+refreshInbox({ silent: true }),
+]);
+}
+});
+</script>
+</body>
+</html>
