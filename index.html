@@ -215,6 +215,9 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
 .dm-bubble.theirs { align-self: flex-start; }
 .dm-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.76rem; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
 
+.dm-actions-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.home-btn { padding: 10px 13px; font-size: 1rem; line-height: 1; }
+
 .btn-del-msg { background: transparent !important; border: none !important; color: rgba(252, 165, 165, 0.9) !important; padding: 0 3px !important; }
 .muted { color: var(--muted); }
 .hidden { display: none !important; }
@@ -381,13 +384,16 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
         <div class="col" style="flex: 1 1 260px;">
           <input id="dmTextInput" type="text" placeholder="Napiš soukromou zprávu..." autocomplete="off" />
         </div>
-        <button type="submit"><span class="heart-icon" aria-hidden="true">♥</span> Odeslat</button>
+        <div class="dm-actions-bar">
+          <button type="submit"><span class="heart-icon" aria-hidden="true">♥</span> Odeslat</button>
+          <button type="button" id="dmHomeBtn" class="secondary home-btn" title="Zpět na domovskou obrazovku" aria-label="Zpět na domovskou obrazovku">🏠</button>
+        </div>
       </form>
     </div>
   </div>
 
   <div class="footer-note">
-    ZnovuSpojení <span class="heart-icon" aria-hidden="true">♥</span> · verze v6.26-pwa-push
+    ZnovuSpojení <span class="heart-icon" aria-hidden="true">♥</span> · verze v6.27-pwa-push
   </div>
 </div>
 
@@ -516,6 +522,7 @@ const dmRecipientInput = document.getElementById("dmRecipient");
 const dmThreadEl = document.getElementById("dmThread");
 const dmSendForm = document.getElementById("dmSendForm");
 const dmTextInput = document.getElementById("dmTextInput");
+const dmHomeBtn = document.getElementById("dmHomeBtn");
 const refreshDmBtn = document.getElementById("refreshDmBtn");
 const deleteConversationBtn = document.getElementById("deleteConversationBtn");
 
@@ -678,6 +685,10 @@ function resetToHomeView() {
   syncExpandButtonAndList();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
+
+dmHomeBtn.addEventListener("click", () => {
+  resetToHomeView();
+});
 
 function saveSession(token, username, isAdmin) {
   authToken = token;
