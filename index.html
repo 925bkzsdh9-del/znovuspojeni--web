@@ -1131,8 +1131,8 @@ async function switchTab(tabName) {
     markMyRepliesSeen();
     syncExpandButtonAndList();
   } else if (activeTab === "dm") {
-    await refreshInbox({ silent: true });
-    await loadDirectMessages({ silent: true });
+    await refreshInbox({ silent: false });
+    await loadDirectMessages({ silent: false });
   }
 }
 
@@ -1319,32 +1319,40 @@ function renderPosts() {
   postsListEl.querySelectorAll("[data-del-post]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       if (!confirm("Opravdu smazat tento vzkaz?")) return;
-      const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(btn.dataset.delPost)}`, {
-        method: "DELETE",
-        headers: authHeaders(),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setStatus(data.error || "Nepodařilo se smazat vzkaz.", true);
-        return;
+      try {
+        const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(btn.dataset.delPost)}`, {
+          method: "DELETE",
+          headers: authHeaders(),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setStatus(data.error || `Nepodařilo se smazat vzkaz (HTTP ${res.status}).`, true);
+          return;
+        }
+        await loadPosts({ expandAfter: true });
+        setStatus("Vzkaz byl smazán.");
+      } catch {
+        setStatus("Chyba sítě při mazání vzkazu.", true);
       }
-      await loadPosts({ expandAfter: true });
-      setStatus("Vzkaz byl smazán.");
     });
   });
 
   postsListEl.querySelectorAll("[data-del-reply]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const res = await fetch(`${API_BASE}/replies/${encodeURIComponent(btn.dataset.delReply)}`, {
-        method: "DELETE",
-        headers: authHeaders(),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setStatus(data.error || "Nepodařilo se smazat reakci.", true);
-        return;
+      try {
+        const res = await fetch(`${API_BASE}/replies/${encodeURIComponent(btn.dataset.delReply)}`, {
+          method: "DELETE",
+          headers: authHeaders(),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setStatus(data.error || `Nepodařilo se smazat reakci (HTTP ${res.status}).`, true);
+          return;
+        }
+        await loadPosts({ expandAfter: true });
+      } catch {
+        setStatus("Chyba sítě při mazání reakce.", true);
       }
-      await loadPosts({ expandAfter: true });
     });
   });
 
@@ -1355,19 +1363,23 @@ function renderPosts() {
       const input = form.querySelector(".reply-input");
       const text = input.value.trim();
       if (!text) return;
-      const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(postId)}/replies`, {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify({ text }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setStatus(data.error || "Nepodařilo se odeslat reakci.", true);
-        return;
+      try {
+        const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(postId)}/replies`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ text }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setStatus(data.error || `Nepodařilo se odeslat reakci (HTTP ${res.status}).`, true);
+          return;
+        }
+        input.value = "";
+        await loadRepliesForPost(postId);
+        renderPosts();
+      } catch {
+        setStatus("Chyba sítě při odesílání reakce.", true);
       }
-      input.value = "";
-      await loadRepliesForPost(postId);
-      renderPosts();
     });
   });
 }
@@ -1415,20 +1427,24 @@ newPostForm.addEventListener("submit", async (e) => {
     person_desc: document.getElementById("postPerson").value.trim(),
     message: document.getElementById("postMessage").value.trim(),
   };
-  const res = await fetch(`${API_BASE}/posts`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify(payload),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    setStatus(data.error || "Nepodařilo se zveřejnit vzkaz.", true);
-    return;
+  try {
+    const res = await fetch(`${API_BASE}/posts`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setStatus(data.error || `Nepodařilo se zveřejnit vzkaz (HTTP ${res.status}).`, true);
+      return;
+    }
+    newPostForm.reset();
+    setStatus("Vzkaz byl zveřejněn.");
+    await switchTab("active");
+    await loadPosts({ expandAfter: true, loadReplies: true });
+  } catch {
+    setStatus("Chyba sítě při zveřejňování vzkazu.", true);
   }
-  newPostForm.reset();
-  setStatus("Vzkaz byl zveřejněn.");
-  await switchTab("active");
-  await loadPosts({ expandAfter: true, loadReplies: true });
 });
 
 function renderConversationsList(conversations) {
@@ -1453,8 +1469,8 @@ function renderConversationsList(conversations) {
     btn.addEventListener("click", async () => {
       dmRecipientInput.value = btn.dataset.peer;
       lastRenderedThreadKey = "";
-      await loadDirectMessages({ silent: true });
-      await refreshInbox({ silent: true });
+      await loadDirectMessages({ silent: false });
+      await refreshInbox({ silent: false });
     });
   });
 }
@@ -1465,9 +1481,9 @@ async function refreshInbox({ silent = false } = {}) {
     const res = await fetch(`${API_BASE}/dm/conversations`, {
       headers: authHeaders(),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      if (!silent) setStatus(data.error || "Nepodařilo se načíst konverzace.", true);
+      if (!silent) setStatus(data.error || `Nepodařilo se načíst konverzace (HTTP ${res.status}).`, true);
       return;
     }
     const conversations = Array.isArray(data.conversations) ? data.conversations : [];
@@ -1513,13 +1529,13 @@ async function loadDirectMessages({ silent = false } = {}) {
     const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(peer)}`, {
       headers: authHeaders(),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      if (!silent) setStatus(data.error || "Nepodařilo se načíst zprávy.", true);
+      if (!silent) setStatus(data.error || `Nepodařilo se načíst zprávy (HTTP ${res.status}).`, true);
       return;
     }
     const messages = Array.isArray(data.messages) ? data.messages : [];
-    const threadKey = `${peer}:${messages.map((m) => m.id).join(",")}`;
+    const threadKey = `${peer}:${messages.map((m, idx) => m.id ?? `${idx}:${m.text}`).join(",")}`;
     renderConversationsList(cachedConversations);
     if (threadKey === lastRenderedThreadKey) return;
     lastRenderedThreadKey = threadKey;
@@ -1536,7 +1552,7 @@ async function loadDirectMessages({ silent = false } = {}) {
         return `<div class="dm-bubble ${isMine ? "mine" : "theirs"}">
           <div class="dm-head">
             <span>${escapeHtml(m.sender_username)}</span>
-            ${canDelete ? `<button type="button" class="btn-del-msg" data-del-dm="${escapeHtml(m.id)}" title="Smazat zprávu">×</button>` : ""}
+            ${canDelete && m.id != null ? `<button type="button" class="btn-del-msg" data-del-dm="${escapeHtml(m.id)}" title="Smazat zprávu">×</button>` : ""}
           </div>
           <div>${escapeHtml(m.text)}</div>
         </div>`;
@@ -1547,18 +1563,22 @@ async function loadDirectMessages({ silent = false } = {}) {
 
     dmThreadEl.querySelectorAll("[data-del-dm]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        const resDel = await fetch(`${API_BASE}/dm/message/${encodeURIComponent(btn.dataset.delDm)}`, {
-          method: "DELETE",
-          headers: authHeaders(),
-        });
-        const dataDel = await resDel.json();
-        if (!resDel.ok) {
-          setStatus(dataDel.error || "Nepodařilo se smazat zprávu.", true);
-          return;
+        try {
+          const resDel = await fetch(`${API_BASE}/dm/message/${encodeURIComponent(btn.dataset.delDm)}`, {
+            method: "DELETE",
+            headers: authHeaders(),
+          });
+          const dataDel = await resDel.json().catch(() => ({}));
+          if (!resDel.ok) {
+            setStatus(dataDel.error || `Nepodařilo se smazat zprávu (HTTP ${resDel.status}).`, true);
+            return;
+          }
+          lastRenderedThreadKey = "";
+          await loadDirectMessages({ silent: false });
+          await refreshInbox({ silent: false });
+        } catch {
+          setStatus("Chyba sítě při mazání zprávy.", true);
         }
-        lastRenderedThreadKey = "";
-        await loadDirectMessages({ silent: true });
-        await refreshInbox({ silent: true });
       });
     });
   } catch {
@@ -1572,29 +1592,41 @@ dmSendForm.addEventListener("submit", async (e) => {
   const text = dmTextInput.value.trim();
   if (!recipient) {
     setStatus("Zadej uživatelské jméno příjemce.", true);
+    dmRecipientInput.focus();
     return;
   }
-  if (!text) return;
-  const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(recipient)}`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify({ text }),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    setStatus(data.error || "Nepodařilo se odeslat zprávu.", true);
+  if (!text) {
+    setStatus("Napiš text zprávy.", true);
+    dmTextInput.focus();
     return;
   }
-  dmTextInput.value = "";
-  lastRenderedThreadKey = "";
-  await loadDirectMessages({ silent: true });
-  await refreshInbox({ silent: true });
+  setStatus("Odesílám zprávu...");
+  try {
+    const res = await fetch(`${API_BASE}/dm/${encodeURIComponent(recipient)}`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ text }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setStatus(data.error || `Nepodařilo se odeslat zprávu (HTTP ${res.status}).`, true);
+      return;
+    }
+    dmTextInput.value = "";
+    lastRenderedThreadKey = "";
+    setStatus("Zpráva odeslána.");
+    await loadDirectMessages({ silent: false });
+    await refreshInbox({ silent: false });
+  } catch {
+    setStatus("Chyba sítě při odesílání zprávy. Zkontroluj připojení nebo backend.", true);
+  }
 });
 
 refreshDmBtn.addEventListener("click", async () => {
   lastRenderedThreadKey = "";
-  await refreshInbox();
-  await loadDirectMessages();
+  setStatus("Obnovuji chat...");
+  await refreshInbox({ silent: false });
+  await loadDirectMessages({ silent: false });
 });
 
 deleteConversationBtn.addEventListener("click", async () => {
@@ -1604,25 +1636,29 @@ deleteConversationBtn.addEventListener("click", async () => {
     return;
   }
   if (!confirm(`Opravdu smazat celou konverzaci s uživatelem ${peer}?`)) return;
-  const res = await fetch(`${API_BASE}/dm/conversation/${encodeURIComponent(peer)}`, {
-    method: "DELETE",
-    headers: authHeaders(),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    setStatus(data.error || "Nepodařilo se smazat konverzaci.", true);
-    return;
+  try {
+    const res = await fetch(`${API_BASE}/dm/conversation/${encodeURIComponent(peer)}`, {
+      method: "DELETE",
+      headers: authHeaders(),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setStatus(data.error || `Nepodařilo se smazat konverzaci (HTTP ${res.status}).`, true);
+      return;
+    }
+    lastRenderedThreadKey = "";
+    setStatus(`Konverzace s ${peer} byla smazána.`);
+    await refreshInbox({ silent: false });
+    await loadDirectMessages({ silent: false });
+  } catch {
+    setStatus("Chyba sítě při mazání konverzace.", true);
   }
-  lastRenderedThreadKey = "";
-  setStatus(`Konverzace s ${peer} byla smazána.`);
-  await refreshInbox({ silent: true });
-  await loadDirectMessages({ silent: true });
 });
 
 dmRecipientInput.addEventListener("change", async () => {
   lastRenderedThreadKey = "";
   renderConversationsList(cachedConversations);
-  await loadDirectMessages({ silent: true });
+  await loadDirectMessages({ silent: false });
 });
 
 function startPolling() {
