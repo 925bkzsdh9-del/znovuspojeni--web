@@ -191,7 +191,6 @@
       return null;
     }
 
-    // Zavolej po úspěšném přihlášení ve tvém kódu: window.onUserAuthenticated?.(token)
     window.onUserAuthenticated = function(token = null) {
       return syncPush({ interactive: false, authToken: token || getAuthToken() }).catch(console.error);
     };
