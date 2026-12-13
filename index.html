@@ -260,7 +260,7 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
             <strong id="currentUserLabel"></strong>
             <span id="adminBadge" class="admin-pill hidden">Správce</span>
           </span>
-          <button type="button" id="pushPermBtn" class="secondary small" style="border-radius:999px;">Povolit oznámení</button>
+          <button type="button" id="pushPermBtn" class="secondary small" style="border-radius:999px;">Zapnout oznámení</button>
           <button type="button" id="logoutBtn" class="secondary small" style="border-radius:999px;">Odhlásit</button>
         </div>
       </div>
@@ -745,13 +745,13 @@ async function updatePushButtonState() {
     return;
   }
   if (Notification.permission === "granted") {
-    pushPermBtn.textContent = "Obnovit odběr";
+    pushPermBtn.textContent = "Oznámení zapnuté";
     pushPermBtn.disabled = pushBusy;
     const reg = await getSwRegistration().catch(() => null);
     if (reg) await syncPushSubscription(reg, null, false).catch(() => {});
     return;
   }
-  pushPermBtn.textContent = "Povolit oznámení";
+  pushPermBtn.textContent = "Zapnout oznámení";
   pushPermBtn.disabled = pushBusy;
 }
 
@@ -765,7 +765,7 @@ pushPermBtn.addEventListener("click", async () => {
     if (perm === "granted") {
       const reg = await getSwRegistration();
       if (reg) await syncPushSubscription(reg, null, wasAlreadyGranted);
-      setStatus("Push odběr byl aktualizován.");
+      setStatus("Oznámení jsou zapnutá.");
     } else {
       setStatus("Oznámení nebyla povolena.", true);
     }
