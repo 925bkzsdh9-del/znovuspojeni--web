@@ -21,9 +21,10 @@
   --danger: rgba(220, 38, 38, 0.70);
   --danger-hover: rgba(220, 38, 38, 0.84);
   --heart: rgba(239, 68, 68, 0.86);
+  --dm-unread-bg: rgba(5, 150, 105, 0.88);
+  --dm-unread-border: rgba(52, 211, 153, 0.65);
   --conv-unread-bg: rgba(16, 185, 129, 0.34);
   --conv-unread-border: rgba(52, 211, 153, 0.68);
-  --conv-unread-badge: rgba(5, 150, 105, 0.88);
 }
 
 * { box-sizing: border-box; }
@@ -179,6 +180,12 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
 
 .badge.unread { background: rgba(220, 38, 38, 0.76); }
 
+#dmUnreadBadge.unread {
+  background: var(--dm-unread-bg);
+  border: 1px solid var(--dm-unread-border);
+  color: rgba(240, 253, 244, 0.96);
+}
+
 .admin-pill {
   background: rgba(202, 138, 4, 0.38);
   color: rgba(254, 240, 138, 0.9);
@@ -213,7 +220,9 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
   background: var(--conv-unread-bg);
 }
 .conv-chip.has-unread .badge.unread {
-  background: var(--conv-unread-badge);
+  background: var(--dm-unread-bg);
+  border: 1px solid var(--dm-unread-border);
+  color: rgba(240, 253, 244, 0.96);
 }
 .conv-chip.active { background: var(--accent); }
 
