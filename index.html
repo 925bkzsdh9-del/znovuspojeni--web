@@ -21,6 +21,9 @@
   --danger: rgba(220, 38, 38, 0.70);
   --danger-hover: rgba(220, 38, 38, 0.84);
   --heart: rgba(239, 68, 68, 0.86);
+  --conv-unread-bg: rgba(16, 185, 129, 0.34);
+  --conv-unread-border: rgba(52, 211, 153, 0.68);
+  --conv-unread-badge: rgba(5, 150, 105, 0.88);
 }
 
 * { box-sizing: border-box; }
@@ -205,7 +208,13 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
 
 .conv-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
 .conv-chip { display: inline-flex; align-items: center; gap: 7px; background: rgba(15, 23, 42, 0.58); border: 1px solid var(--glass-border); border-radius: 999px; padding: 6px 12px; font-size: 0.86rem; }
-.conv-chip.has-unread { border-color: rgba(239, 68, 68, 0.62); background: rgba(239, 68, 68, 0.36); }
+.conv-chip.has-unread {
+  border-color: var(--conv-unread-border);
+  background: var(--conv-unread-bg);
+}
+.conv-chip.has-unread .badge.unread {
+  background: var(--conv-unread-badge);
+}
 .conv-chip.active { background: var(--accent); }
 
 .blocked-box {
