@@ -1,4 +1,4 @@
-const CACHE_NAME = 'znovuspojeni-v3';
+const CACHE_NAME = 'znovuspojeni-v4';
 const ASSETS_TO_CACHE = [
   '/znovuspojeni--web/',
   '/znovuspojeni--web/index.html',
@@ -28,7 +28,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // U HTML a service workeru bereme raději síť a zálohujeme do cache
   if (event.request.mode === 'navigate' || url.pathname.endsWith('service-worker.js')) {
     event.respondWith(
       fetch(event.request)
