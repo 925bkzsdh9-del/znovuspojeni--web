@@ -491,7 +491,7 @@
               <strong id="currentUserLabel"></strong>
               <span id="adminBadge" class="admin-pill hidden">Správce</span>
             </span>
-            <button type="button" id="pushPermBtn" class="secondary small" style="border-radius:999px;">Oznámení</button>
+            <button type="button" id="pushPermBtn" class="secondary small" style="border-radius:999px;">Povolit oznámení</button>
             <button type="button" id="logoutBtn" class="secondary small" style="border-radius:999px;">Odhlásit</button>
           </div>
         </div>
@@ -641,7 +641,7 @@
     </div>
 
     <div class="footer-note">
-      ZnovuSpojení <span class="heart-icon" aria-hidden="true">♥</span> · verze v6.23-pwa-push
+      ZnovuSpojení <span class="heart-icon" aria-hidden="true">♥</span> · verze v6.24-pwa-push
     </div>
   </div>
 
@@ -726,27 +726,6 @@
         await syncPushSubscription(reg, token || authToken).catch(() => {});
       }
     };
-
-    async function unsubscribePushSubscription() {
-      let endpoint = "";
-      try {
-        const reg = await getSwRegistration();
-        if (reg && "pushManager" in reg) {
-          const sub = await reg.pushManager.getSubscription();
-          if (sub) {
-            endpoint = sub.endpoint || "";
-            await sub.unsubscribe().catch(() => {});
-          }
-        }
-      } catch {}
-      if (authToken) {
-        await fetch(`${API_BASE}/push/unsubscribe`, {
-          method: "POST",
-          headers: authHeaders(),
-          body: JSON.stringify({ endpoint }),
-        }).catch(() => {});
-      }
-    }
 
     let activeTab = "active";
     let postsExpanded = false;
@@ -867,13 +846,26 @@
         if (reg && typeof reg.showNotification === "function") {
           await reg.showNotification(title, {
             body,
-            icon: "./1797111012288.jpg",
-            badge: "./1797111012288.jpg",
+            data: { url: "/znovuspojeni--web/" },
           });
           return;
         }
         new Notification(title, { body });
       } catch {}
+    }
+
+    async function notifyUser({ bannerText, targetTab, pushTitle, pushBody }) {
+      const onTargetTab =
+        (targetTab === "mine" && activeTab === "mine") ||
+        (targetTab === "dm" && activeTab === "dm");
+
+      if (!onTargetTab && bannerText) {
+        showNotificationBanner(bannerText, targetTab);
+      }
+
+      if (document.hidden && pushTitle && pushBody) {
+        await sendBrowserNotification(pushTitle, pushBody);
+      }
     }
 
     async function updatePushButtonState() {
@@ -882,25 +874,21 @@
         return;
       }
       if (Notification.permission === "denied") {
-        pushPermBtn.textContent = "Oznámení blokováno";
+        pushPermBtn.textContent = "Oznámení blokována";
         pushPermBtn.disabled = true;
         return;
       }
-      let hasActiveSub = false;
-      try {
-        const reg = await getSwRegistration();
-        if (reg && "pushManager" in reg) {
-          const sub = await reg.pushManager.getSubscription();
-          hasActiveSub = Boolean(sub);
+      if (Notification.permission === "granted") {
+        pushPermBtn.textContent = "Oznámení aktivní";
+        pushPermBtn.disabled = true;
+        const reg = await getSwRegistration().catch(() => null);
+        if (reg) {
+          await syncPushSubscription(reg).catch(() => {});
         }
-      } catch {}
-      if (Notification.permission === "granted" && hasActiveSub) {
-        pushPermBtn.textContent = "Vypnout oznámení";
-        pushPermBtn.disabled = pushBusy;
-      } else {
-        pushPermBtn.textContent = "Zapnout oznámení";
-        pushPermBtn.disabled = pushBusy;
+        return;
       }
+      pushPermBtn.textContent = "Povolit oznámení";
+      pushPermBtn.disabled = pushBusy;
     }
 
     pushPermBtn.addEventListener("click", async () => {
@@ -908,26 +896,20 @@
       pushBusy = true;
       pushPermBtn.disabled = true;
       try {
-        const reg = await getSwRegistration();
-        const existingSub = reg && "pushManager" in reg ? await reg.pushManager.getSubscription() : null;
-        if (Notification.permission === "granted" && existingSub) {
-          await unsubscribePushSubscription();
-          setStatus("Push oznámení byla vypnuta.");
-        } else {
-          const perm = Notification.permission === "granted"
-            ? "granted"
-            : await Notification.requestPermission();
-          if (perm === "granted") {
-            if (reg) {
-              await syncPushSubscription(reg);
-            }
-            setStatus("Oznámení jsou zapnutá.");
-          } else {
-            setStatus("Oznámení nebyla povolena.", true);
+        const perm = Notification.permission === "granted"
+          ? "granted"
+          : await Notification.requestPermission();
+        if (perm === "granted") {
+          const reg = await getSwRegistration();
+          if (reg) {
+            await syncPushSubscription(reg);
           }
+          setStatus("Oznámení jsou zapnutá.");
+        } else {
+          setStatus("Oznámení nebyla povolena.", true);
         }
       } catch {
-        setStatus("Nepodařilo se změnit stav oznámení.", true);
+        setStatus("Nepodařilo se zapnout oznámení.", true);
       } finally {
         pushBusy = false;
         await updatePushButtonState();
@@ -1231,8 +1213,12 @@
         const msg = freshIncoming.length === 1
           ? `Nová reakce od ${latest.rep.author_username} u vzkazu (${latest.post.place}).`
           : `Máš ${freshIncoming.length} nové reakce na své vzkazy.`;
-        showNotificationBanner(msg, "mine");
-        await sendBrowserNotification("ZnovuSpojení – Nová reakce", msg);
+        await notifyUser({
+          bannerText: msg,
+          targetTab: "mine",
+          pushTitle: "ZnovuSpojení – Nová reakce",
+          pushBody: msg,
+        });
       }
     }
 
@@ -1503,8 +1489,12 @@
           const msg = unreadSender
             ? `Nová soukromá zpráva od uživatele ${unreadSender.username}.`
             : `Máš ${nextTotalUnread} nepřečtených soukromých zpráv.`;
-          showNotificationBanner(msg, "dm");
-          await sendBrowserNotification("ZnovuSpojení – Nová zpráva", msg);
+          await notifyUser({
+            bannerText: msg,
+            targetTab: "dm",
+            pushTitle: "ZnovuSpojení – Nová zpráva",
+            pushBody: msg,
+          });
         }
         lastTotalDmUnread = nextTotalUnread;
 
