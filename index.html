@@ -33,16 +33,25 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
-  min-height: 100dvh;
+  min-height: 100%;
   padding: 10px 14px 8px;
+  background-color: var(--bg-fallback);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   background-color: var(--bg-fallback);
   background-image:
     linear-gradient(180deg, rgba(8, 12, 24, 0.26) 0%, rgba(8, 12, 24, 0.16) 50%, rgba(8, 12, 24, 0.34) 100%),
-    url("./pozadi.jpg?v=2");
+    url("./pozadi.jpg?v=3");
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
 }
 
 .app {
@@ -117,7 +126,7 @@ h1 { margin: 0; font-size: 1.35rem; line-height: 1.12; font-weight: 700; }
 }
 
 .feed-filter-card {
-  margin-top: 178px;
+  margin-top: 162px;
 }
 
 .notif-banner {
