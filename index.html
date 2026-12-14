@@ -34,7 +34,7 @@ body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
   min-height: 100dvh;
-  padding: 12px 14px 10px;
+  padding: 10px 14px 8px;
   background-color: var(--bg-fallback);
   background-image:
     linear-gradient(180deg, rgba(8, 12, 24, 0.26) 0%, rgba(8, 12, 24, 0.16) 50%, rgba(8, 12, 24, 0.34) 100%),
@@ -54,8 +54,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 6px;
+  margin-bottom: 8px;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
 }
 
@@ -63,16 +63,16 @@ body {
 
 .logo {
   position: relative;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
   background: rgba(15, 23, 42, 0.60);
   border: 1px solid rgba(255, 255, 255, 0.25);
   backdrop-filter: blur(7px);
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   flex-shrink: 0;
 }
 
@@ -81,18 +81,17 @@ body {
   top: -6px;
   right: -6px;
   color: var(--heart);
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
-h1 { margin: 0; font-size: 1.45rem; line-height: 1.15; font-weight: 700; }
-.subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+h1 { margin: 0; font-size: 1.35rem; line-height: 1.12; font-weight: 700; }
+.subtitle { color: var(--muted); font-size: 0.8rem; margin-top: 2px; line-height: 1.25; }
 
 #sessionBox {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-top: 2px;
 }
 
 .session-pill {
@@ -102,22 +101,22 @@ h1 { margin: 0; font-size: 1.45rem; line-height: 1.15; font-weight: 700; }
   background: rgba(15, 23, 42, 0.60);
   border: 1px solid var(--glass-border);
   border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.82rem;
+  padding: 3px 10px;
+  font-size: 0.8rem;
 }
 
 .card {
   background: var(--glass-card);
   border: 1px solid var(--glass-border);
   border-radius: 18px;
-  padding: 14px;
-  margin-bottom: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
   backdrop-filter: blur(7px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
 }
 
 .feed-filter-card {
-  margin-top: 74px;
+  margin-top: 145px;
 }
 
 .notif-banner {
@@ -128,13 +127,13 @@ h1 { margin: 0; font-size: 1.45rem; line-height: 1.15; font-weight: 700; }
   background: rgba(30, 58, 138, 0.66);
   border: 1px solid rgba(147, 197, 253, 0.42);
   border-radius: 14px;
-  padding: 10px 14px;
-  margin-bottom: 10px;
-  font-size: 0.88rem;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
 }
 
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.col { display: flex; flex-direction: column; gap: 6px; flex: 1 1 200px; }
+.col { display: flex; flex-direction: column; gap: 5px; flex: 1 1 200px; }
 label { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
 
 input, textarea {
@@ -143,8 +142,8 @@ input, textarea {
   color: var(--text);
   border: 1px solid var(--glass-border);
   border-radius: 12px;
-  padding: 9px 12px;
-  font-size: 0.92rem;
+  padding: 8px 11px;
+  font-size: 0.9rem;
   font-family: inherit;
 }
 
@@ -155,8 +154,8 @@ button {
   color: rgba(248, 250, 252, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.20);
   border-radius: 12px;
-  padding: 9px 13px;
-  font-size: 0.9rem;
+  padding: 8px 12px;
+  font-size: 0.88rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -165,25 +164,25 @@ button:hover:not(:disabled) { background: var(--accent-hover); }
 button.secondary { background: rgba(30, 41, 59, 0.62); border: 1px solid var(--glass-border); }
 button.danger { background: var(--danger); }
 button.danger:hover:not(:disabled) { background: var(--danger-hover); }
-button.small { padding: 5px 10px; font-size: 0.8rem; border-radius: 10px; }
+button.small { padding: 4px 9px; font-size: 0.78rem; border-radius: 10px; }
 
 .heart-icon { color: var(--heart); }
-.nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+.nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 6px; }
 
 .nav-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 9px 10px;
-  min-height: 40px;
-  line-height: 1.15;
+  gap: 5px;
+  padding: 7px 9px;
+  min-height: 36px;
+  line-height: 1.1;
   background: rgba(15, 23, 42, 0.58);
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   font-weight: 500;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
 }
 
 .nav-btn.active { background: rgba(59, 130, 246, 0.72); border-color: rgba(255, 255, 255, 0.34); }
@@ -192,7 +191,7 @@ button.small { padding: 5px 10px; font-size: 0.8rem; border-radius: 10px; }
   background: rgba(255, 255, 255, 0.16);
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -209,12 +208,12 @@ button.small { padding: 5px 10px; font-size: 0.8rem; border-radius: 10px; }
   background: rgba(202, 138, 4, 0.38);
   color: rgba(254, 240, 138, 0.9);
   border: 1px solid rgba(250, 204, 21, 0.46);
-  padding: 2px 7px;
+  padding: 1px 7px;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
 }
 
-.status { min-height: 0; font-size: 0.85rem; margin-top: 6px; }
+.status { min-height: 0; font-size: 0.82rem; margin-top: 4px; }
 .status.error { color: rgba(254, 202, 202, 0.92); }
 .status.ok { color: rgba(187, 247, 208, 0.92); }
 
@@ -277,7 +276,7 @@ button.small { padding: 5px 10px; font-size: 0.8rem; border-radius: 10px; }
 .btn-del-msg { background: transparent !important; border: none !important; color: rgba(252, 165, 165, 0.9) !important; padding: 0 3px !important; }
 .muted { color: var(--muted); }
 .hidden { display: none !important; }
-.footer-note { text-align: center; color: var(--muted); font-size: 0.78rem; margin: 8px 0 4px; }
+.footer-note { text-align: center; color: var(--muted); font-size: 0.76rem; margin: 6px 0 2px; }
 </style>
 </head>
 <body>
@@ -356,10 +355,10 @@ button.small { padding: 5px 10px; font-size: 0.8rem; border-radius: 10px; }
 
     <div id="feedSection">
       <div class="card feed-filter-card">
-        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <div class="row" style="justify-content:space-between; margin-bottom:6px;">
           <div>
-            <h2 id="feedTitle" style="margin:0; font-size:1.1rem; font-weight:700;">Hledání</h2>
-            <div class="muted" style="font-size:0.8rem;">Filtr podle města · rozbalení hledání na kliknutí</div>
+            <h2 id="feedTitle" style="margin:0; font-size:1.05rem; font-weight:700;">Hledání</h2>
+            <div class="muted" style="font-size:0.78rem;">Filtr podle města · rozbalení hledání na kliknutí</div>
           </div>
           <button type="button" id="refreshPostsBtn" class="secondary small">Obnovit</button>
         </div>
@@ -369,7 +368,7 @@ button.small { padding: 5px 10px; font-size: 0.8rem; border-radius: 10px; }
           </div>
           <button type="button" id="clearCityFilterBtn" class="secondary small">Vymazat</button>
         </div>
-        <div class="row" style="margin-top:10px;">
+        <div class="row" style="margin-top:8px;">
           <button type="button" id="togglePostsExpandBtn" class="secondary">Rozbalit hledání</button>
         </div>
       </div>
