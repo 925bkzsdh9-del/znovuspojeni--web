@@ -34,7 +34,7 @@ body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
   min-height: 100dvh;
-  padding: 14px 16px 12px;
+  padding: 12px 14px 10px;
   background-color: var(--bg-fallback);
   background-image:
     linear-gradient(180deg, rgba(8, 12, 24, 0.26) 0%, rgba(8, 12, 24, 0.16) 50%, rgba(8, 12, 24, 0.34) 100%),
@@ -52,19 +52,19 @@ body {
 
 .brand-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 10px;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
 }
 
-.brand-left { display: flex; align-items: center; gap: 12px; }
+.brand-left { display: flex; align-items: center; gap: 10px; }
 
 .logo {
   position: relative;
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
   border-radius: 14px;
   background: rgba(15, 23, 42, 0.60);
   border: 1px solid rgba(255, 255, 255, 0.25);
@@ -72,7 +72,7 @@ body {
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   flex-shrink: 0;
 }
 
@@ -81,35 +81,43 @@ body {
   top: -6px;
   right: -6px;
   color: var(--heart);
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
-h1 { margin: 0; font-size: 1.55rem; line-height: 1.15; font-weight: 700; }
-.subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 3px; }
+h1 { margin: 0; font-size: 1.45rem; line-height: 1.15; font-weight: 700; }
+.subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+#sessionBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
 
 .session-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: rgba(15, 23, 42, 0.60);
   border: 1px solid var(--glass-border);
   border-radius: 999px;
-  padding: 5px 12px;
-  font-size: 0.85rem;
+  padding: 4px 10px;
+  font-size: 0.82rem;
 }
 
 .card {
   background: var(--glass-card);
   border: 1px solid var(--glass-border);
   border-radius: 18px;
-  padding: 16px;
-  margin-bottom: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
   backdrop-filter: blur(7px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
 }
 
 .feed-filter-card {
-  margin-top: 135px;
+  margin-top: 74px;
 }
 
 .notif-banner {
@@ -121,11 +129,11 @@ h1 { margin: 0; font-size: 1.55rem; line-height: 1.15; font-weight: 700; }
   border: 1px solid rgba(147, 197, 253, 0.42);
   border-radius: 14px;
   padding: 10px 14px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   font-size: 0.88rem;
 }
 
-.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .col { display: flex; flex-direction: column; gap: 6px; flex: 1 1 200px; }
 label { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
 
@@ -135,8 +143,8 @@ input, textarea {
   color: var(--text);
   border: 1px solid var(--glass-border);
   border-radius: 12px;
-  padding: 10px 12px;
-  font-size: 0.95rem;
+  padding: 9px 12px;
+  font-size: 0.92rem;
   font-family: inherit;
 }
 
@@ -147,8 +155,8 @@ button {
   color: rgba(248, 250, 252, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.20);
   border-radius: 12px;
-  padding: 10px 14px;
-  font-size: 0.92rem;
+  padding: 9px 13px;
+  font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -157,32 +165,36 @@ button:hover:not(:disabled) { background: var(--accent-hover); }
 button.secondary { background: rgba(30, 41, 59, 0.62); border: 1px solid var(--glass-border); }
 button.danger { background: var(--danger); }
 button.danger:hover:not(:disabled) { background: var(--danger-hover); }
-button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
+button.small { padding: 5px 10px; font-size: 0.8rem; border-radius: 10px; }
 
 .heart-icon { color: var(--heart); }
-.nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+.nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
 
 .nav-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 11px 12px;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 10px;
+  min-height: 40px;
+  line-height: 1.15;
   background: rgba(15, 23, 42, 0.58);
   border: 1px solid var(--glass-border);
   border-radius: 999px;
   font-weight: 500;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .nav-btn.active { background: rgba(59, 130, 246, 0.72); border-color: rgba(255, 255, 255, 0.34); }
 
 .badge {
   background: rgba(255, 255, 255, 0.16);
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .badge.unread { background: rgba(220, 38, 38, 0.76); }
@@ -197,12 +209,12 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
   background: rgba(202, 138, 4, 0.38);
   color: rgba(254, 240, 138, 0.9);
   border: 1px solid rgba(250, 204, 21, 0.46);
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
 }
 
-.status { min-height: 20px; font-size: 0.88rem; margin-top: 8px; }
+.status { min-height: 0; font-size: 0.85rem; margin-top: 6px; }
 .status.error { color: rgba(254, 202, 202, 0.92); }
 .status.ok { color: rgba(187, 247, 208, 0.92); }
 
@@ -265,7 +277,7 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
 .btn-del-msg { background: transparent !important; border: none !important; color: rgba(252, 165, 165, 0.9) !important; padding: 0 3px !important; }
 .muted { color: var(--muted); }
 .hidden { display: none !important; }
-.footer-note { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 14px 0 6px; }
+.footer-note { text-align: center; color: var(--muted); font-size: 0.78rem; margin: 8px 0 4px; }
 </style>
 </head>
 <body>
@@ -279,15 +291,15 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
       <div>
         <h1>ZnovuSpojení</h1>
         <div class="subtitle" id="headerSubtitle">Přihlas se pro zobrazení hledání a soukromých zpráv</div>
-        <div id="sessionBox" class="row hidden" style="margin-top:6px;">
-          <span class="session-pill">
-            <strong id="currentUserLabel"></strong>
-            <span id="adminBadge" class="admin-pill hidden">Správce</span>
-          </span>
-          <button type="button" id="pushPermBtn" class="secondary small" style="border-radius:999px;">Zapnout oznámení</button>
-          <button type="button" id="logoutBtn" class="secondary small" style="border-radius:999px;">Odhlásit</button>
-        </div>
       </div>
+    </div>
+    <div id="sessionBox" class="hidden">
+      <span class="session-pill">
+        <strong id="currentUserLabel"></strong>
+        <span id="adminBadge" class="admin-pill hidden">Správce</span>
+      </span>
+      <button type="button" id="pushPermBtn" class="secondary small" style="border-radius:999px;">Zapnout oznámení</button>
+      <button type="button" id="logoutBtn" class="secondary small" style="border-radius:999px;">Odhlásit</button>
     </div>
   </div>
 
@@ -340,24 +352,24 @@ button.small { padding: 6px 11px; font-size: 0.82rem; border-radius: 10px; }
       </button>
     </div>
 
-    <div id="globalStatus" class="status" style="margin-bottom:10px;"></div>
+    <div id="globalStatus" class="status"></div>
 
     <div id="feedSection">
       <div class="card feed-filter-card">
-        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
           <div>
-            <h2 id="feedTitle" style="margin:0; font-size:1.15rem; font-weight:700;">Hledání</h2>
-            <div class="muted" style="font-size:0.84rem;">Filtr podle města · rozbalení hledání na kliknutí</div>
+            <h2 id="feedTitle" style="margin:0; font-size:1.1rem; font-weight:700;">Hledání</h2>
+            <div class="muted" style="font-size:0.8rem;">Filtr podle města · rozbalení hledání na kliknutí</div>
           </div>
           <button type="button" id="refreshPostsBtn" class="secondary small">Obnovit</button>
         </div>
         <div class="row">
-          <div class="col" style="flex: 1 1 220px;">
+          <div class="col" style="flex: 1 1 200px;">
             <input id="cityFilterInput" type="text" placeholder="Město (např. Šenov, Ostrava...)" />
           </div>
           <button type="button" id="clearCityFilterBtn" class="secondary small">Vymazat</button>
         </div>
-        <div class="row" style="margin-top:12px;">
+        <div class="row" style="margin-top:10px;">
           <button type="button" id="togglePostsExpandBtn" class="secondary">Rozbalit hledání</button>
         </div>
       </div>
